@@ -41,7 +41,7 @@ export default function MyApps({ apps }: { apps: MyApp[] }) {
                 </div>
             )}
 
-            <PartnersBanner className="mt-5" />
+            <PartnersBanner sizes="(min-width: 700px) 640px, 100vw" className="mt-5" />
         </AppLayout>
     )
 }

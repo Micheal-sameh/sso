@@ -78,7 +78,7 @@ export default function Welcome({ apps = [] }: { apps?: AccessibleApp[] }) {
             </section>
 
             <section className="container pb-5">
-                <PartnersBanner />
+                <PartnersBanner sizes="(min-width: 920px) 880px, 100vw" />
             </section>
         </PublicLayout>
     )

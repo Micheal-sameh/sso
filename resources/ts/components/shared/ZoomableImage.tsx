@@ -42,6 +42,8 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
     const [zoom, setZoom] = useState(MIN_ZOOM)
     const [baseWidth, setBaseWidth] = useState(width)
     const scrollRef = useRef<HTMLDivElement>(null)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const dialogRef = useRef<HTMLDivElement>(null)
 
     const close = useCallback(() => setOpen(false), [])
 
@@ -56,8 +58,28 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
             return
         }
 
+        const trigger = triggerRef.current
+
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') close()
+            // Keep Tab inside the viewer while it is open.
+            if (e.key === 'Tab' && dialogRef.current) {
+                const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLButtonElement>('button:not([disabled])'))
+                if (focusable.length === 0) return
+                const first = focusable[0]
+                const last = focusable[focusable.length - 1]
+                const active = document.activeElement
+                if (!dialogRef.current.contains(active)) {
+                    e.preventDefault()
+                    first.focus()
+                } else if (e.shiftKey && active === first) {
+                    e.preventDefault()
+                    last.focus()
+                } else if (!e.shiftKey && active === last) {
+                    e.preventDefault()
+                    first.focus()
+                }
+            }
             if (e.key === '+' || e.key === '=') setZoom((z) => clampZoom(z * ZOOM_STEP))
             if (e.key === '-') setZoom((z) => clampZoom(z / ZOOM_STEP))
         }
@@ -72,6 +94,8 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
             document.body.style.overflow = previousOverflow
             window.removeEventListener('keydown', onKey)
             window.removeEventListener('resize', onResize)
+            // Hand focus back to the image that opened the viewer.
+            trigger?.focus()
         }
     }, [open, width, height, close])
 
@@ -134,13 +158,19 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
 
     return (
         <>
-            <button type="button" className="zoomable-image" onClick={openViewer} aria-label={t('actions.zoomImage')}>
+            <button
+                ref={triggerRef}
+                type="button"
+                className="zoomable-image"
+                onClick={openViewer}
+                aria-label={`${t('actions.zoomImage')}: ${alt}`}
+            >
                 {children}
             </button>
 
             {open &&
                 createPortal(
-                    <div className="image-lightbox" role="dialog" aria-modal="true" aria-label={alt} onClick={close}>
+                    <div ref={dialogRef} className="image-lightbox" role="dialog" aria-modal="true" aria-label={alt} onClick={close}>
                         <div className="image-lightbox-toolbar" onClick={(e) => e.stopPropagation()}>
                             <button
                                 type="button"

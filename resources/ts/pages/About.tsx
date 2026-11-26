@@ -39,7 +39,7 @@ export default function About() {
 
                 <h2 className="h4 mb-2">{t('about.servicesTitle')}</h2>
                 <p className="text-ava-muted mb-3">{t('about.servicesDescription')}</p>
-                <PartnersBanner className="mb-3" />
+                <PartnersBanner sizes="(min-width: 920px) 880px, 100vw" className="mb-3" />
                 <ul className="about-services mb-5">
                     {SERVICES.map((key) => (
                         <li key={key}>{t(`about.services.${key}`)}</li>
