@@ -7,7 +7,7 @@ const LOGO_ASPECT_RATIO = 1400 / 1136
 export default function AvaLogo({ size = 40 }: AvaLogoProps) {
     return (
         <img
-            src="/images/logo.png"
+            src="/images/logo-240.webp"
             alt="Avarewase"
             width={size * LOGO_ASPECT_RATIO}
             height={size}

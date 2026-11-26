@@ -44,7 +44,7 @@
 <body>
     <div class="card">
         <div class="logo">
-            <img src="/images/logo.png" alt="Avarewase" width="44" height="36" style="object-fit: contain;">
+            <img src="/images/logo-240.webp" alt="Avarewase" width="44" height="36" style="object-fit: contain;">
         </div>
 
         <div class="icon-tile">

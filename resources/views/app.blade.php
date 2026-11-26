@@ -34,13 +34,26 @@
               imagesizes="{{ $page['component'] === 'Welcome' ? '(min-width: 920px) 880px, 100vw' : '(min-width: 700px) 640px, 100vw' }}">
     @endif
 
+    @php
+        // Bootstrap first so app.css (bundled with app.tsx) overrides it. The
+        // current page's module is included so Vite emits modulepreload tags
+        // for it, instead of the browser discovering it only after app.js runs.
+        $viteEntries = [
+            "resources/ts/styles/bootstrap-{$direction}.css",
+            'resources/ts/app.tsx',
+        ];
+        $pageEntry = 'resources/ts/pages/' . ($page['component'] ?? '') . '.tsx';
+        if (isset($page['component']) && is_file(base_path($pageEntry))) {
+            $viteEntries[] = $pageEntry;
+        }
+    @endphp
     @viteReactRefresh
-    @vite(['resources/ts/app.tsx'])
+    @vite($viteEntries)
     @inertiaHead
 </head>
 <body>
     <div id="app-splash" class="app-splash">
-        <img src="/images/logo.png" alt="" width="120" height="97" style="object-fit: contain;">
+        <img src="/images/logo-240.webp" alt="" width="120" height="87" style="object-fit: contain;">
         <div class="app-splash-spinner"></div>
     </div>
 

@@ -28,7 +28,9 @@ Route::post('/external/users/sync', [\App\Http\Controllers\Api\ExternalUserSyncC
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('/auth/mfa/verify', [AuthController::class, 'verifyMfa'])->middleware('throttle:mfa');
 
-Route::middleware('auth:api')->group(function () {
+// Account management is for this SSO's own apps only: a third-party OAuth
+// client's token (consented for openid/profile/email) must not reach it.
+Route::middleware(['auth:api', 'first-party'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     Route::get('/security', [SecurityController::class, 'show']);

@@ -139,6 +139,9 @@ class ExternalUserSyncService
 
             if (! $created) {
                 $this->oauthClientService->notifyClientsUserUpdated($user);
+
+                // A new stage or group set can take away access to some apps.
+                $this->oauthClientService->revokeLostAccess($user);
             }
 
             return ['user' => $user, 'created' => $created];

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTOs\GroupDTO;
 use App\Models\Group;
+use App\Models\User;
 use App\Repositories\Contracts\GroupRepositoryContract;
 use Illuminate\Support\Collection;
 
@@ -11,6 +12,7 @@ class GroupService
 {
     public function __construct(
         protected GroupRepositoryContract $groupRepository,
+        protected OAuthClientService $oauthClientService,
     ) {}
 
     /**
@@ -48,6 +50,11 @@ class GroupService
      */
     public function delete(Group $group): void
     {
+        $members = $group->users()->get();
+
         $this->groupRepository->delete($group);
+
+        // Members may have reached group-restricted apps only through this group.
+        $members->each(fn (User $user) => $this->oauthClientService->revokeLostAccess($user));
     }
 }

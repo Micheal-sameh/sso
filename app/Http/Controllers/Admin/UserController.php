@@ -173,6 +173,7 @@ class UserController extends BaseController
 
     public function toggleRequiresDataUpdate(User $user): RedirectResponse
     {
+        $this->userService->assertCanManage($user);
         $this->userService->toggleRequiresDataUpdate($user);
 
         return $this->redirectBack(__('messages.user_data_update_requirement_updated'), 'success');
@@ -187,6 +188,7 @@ class UserController extends BaseController
 
     public function grantClientAccess(User $user, string $client): RedirectResponse
     {
+        $this->userService->assertCanManage($user);
         $this->oauthClientService->grantUserAccess($client, $user->id);
 
         return $this->redirectBack(__('messages.access_granted'), 'success');
@@ -194,6 +196,7 @@ class UserController extends BaseController
 
     public function revokeClientAccess(User $user, string $client): RedirectResponse
     {
+        $this->userService->assertCanManage($user);
         $this->oauthClientService->revokeUserAccess($client, $user->id);
 
         return $this->redirectBack(__('messages.access_revoked'), 'success');
@@ -201,6 +204,7 @@ class UserController extends BaseController
 
     public function attachGroup(User $user, Group $group): RedirectResponse
     {
+        $this->userService->assertCanManage($user);
         $this->userService->addToGroup($user, $group->id);
 
         return $this->redirectBack(__('messages.added_to_group'), 'success');
@@ -208,6 +212,7 @@ class UserController extends BaseController
 
     public function detachGroup(User $user, Group $group): RedirectResponse
     {
+        $this->userService->assertCanManage($user);
         $this->userService->removeFromGroup($user, $group->id);
 
         return $this->redirectBack(__('messages.removed_from_group'), 'success');

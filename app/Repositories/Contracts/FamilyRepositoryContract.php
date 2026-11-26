@@ -39,15 +39,17 @@ interface FamilyRepositoryContract
 
     /**
      * Flag every user who belongs to any family as requiring a data update.
+     * With $plainUsersOnly, admin-role accounts are left untouched.
      *
      * @return int number of users updated
      */
-    public function requireDataUpdateForAllFamilies(): int;
+    public function requireDataUpdateForAllFamilies(bool $plainUsersOnly = false): int;
 
     /**
      * Flag every member of the given family as requiring a data update.
+     * With $plainUsersOnly, admin-role accounts are left untouched.
      *
      * @return int number of users updated
      */
-    public function requireDataUpdateForFamily(Family $family): int;
+    public function requireDataUpdateForFamily(Family $family, bool $plainUsersOnly = false): int;
 }

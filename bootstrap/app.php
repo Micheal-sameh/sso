@@ -11,6 +11,7 @@ use App\Exceptions\Auth\UnauthorizedRoleChangeException;
 use App\Exceptions\Auth\UserNotFoundException;
 use App\Exceptions\Family\DuplicateFamilyRoleException;
 use App\Http\Middleware\EnsureCanAccessDashboard;
+use App\Http\Middleware\EnsureFirstPartyToken;
 use App\Http\Middleware\EnsureMfaEnabled;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HideServerFingerprint;
@@ -63,6 +64,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'mfa.required' => EnsureMfaEnabled::class,
             'dashboard' => EnsureCanAccessDashboard::class,
             'superadmin' => SuperAdmin::class,
+            'first-party' => EnsureFirstPartyToken::class,
             'scopes' => CheckToken::class,
             'scope' => CheckTokenForAnyScope::class,
         ]);

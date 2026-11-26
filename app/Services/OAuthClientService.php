@@ -24,7 +24,49 @@ class OAuthClientService
         protected ClientRepository $clientRepository,
         protected ClientMetaRepositoryContract $clientMetaRepository,
         protected TokenRepositoryContract $tokenRepository,
+        protected ClientAccessService $clientAccessService,
     ) {}
+
+    /**
+     * Sign a user out of every app they may no longer use.
+     *
+     * Access rules (stage, group, specific/excluded users) are only checked at
+     * /oauth/authorize; a refresh token is not re-checked. So whenever a change
+     * could take access away, revoke the user's tokens for each client whose
+     * rules now exclude them and send that client its back-channel logout —
+     * otherwise they'd stay signed in (refreshing indefinitely) despite it.
+     *
+     * @param  string|null  $onlyClientId  limit the check to one client
+     * @return int number of clients the user was signed out of
+     */
+    public function revokeLostAccess(User $user, ?string $onlyClientId = null): int
+    {
+        $clientIds = Token::where('user_id', $user->id)
+            ->where('revoked', false)
+            ->when($onlyClientId !== null, fn ($query) => $query->where('client_id', $onlyClientId))
+            ->distinct()
+            ->pluck('client_id');
+
+        // Group membership may have just changed; don't trust a cached relation.
+        $user->unsetRelation('groups');
+
+        $revoked = 0;
+
+        foreach ($clientIds as $clientId) {
+            $meta = $this->clientMetaRepository->findByClientId((string) $clientId);
+
+            // No meta = no access rules (e.g. the first-party mobile client).
+            if ($meta === null || $this->clientAccessService->userCanAccess($user, $meta)) {
+                continue;
+            }
+
+            $this->tokenRepository->revokeAllForUserAndClient($user->id, (string) $clientId);
+            $this->notifyClientLogout((string) $clientId, $user->id);
+            $revoked++;
+        }
+
+        return $revoked;
+    }
 
     /**
      * Register a new OAuth client and its associated metadata.
@@ -128,6 +170,13 @@ class OAuthClientService
         $this->clientMetaRepository->syncExcludedUserAccess(
             $clientId,
             $dto->accessMode === ClientAccessMode::AllExceptUsers ? $dto->excludedUserIds : [],
+        );
+
+        // The new rules may exclude people already signed in to this app.
+        $holderIds = Token::where('client_id', $clientId)->where('revoked', false)->distinct()->pluck('user_id');
+
+        User::whereIn('id', $holderIds)->each(
+            fn (User $user) => $this->revokeLostAccess($user, $clientId),
         );
 
         return ['meta' => $meta, 'logoutSecret' => $newLogoutSecret];

@@ -6,7 +6,8 @@ import { ConfirmProvider } from '@/components/shared/ConfirmDialog'
 import i18n from '@/i18n'
 import type { SharedProps } from '@/types'
 import 'bootstrap-icons/font/bootstrap-icons.css'
-import 'bootstrap/dist/js/bootstrap.bundle.min.js'
+// Only the dropdown plugin is used (UserMenu); the full bundle added ~80 KB.
+import 'bootstrap/js/dist/dropdown'
 import '@/styles/app.css'
 import { initTheme } from '@/lib/theme'
 
@@ -14,12 +15,6 @@ initTheme()
 
 const MIN_SPLASH_MS = 120
 const splashStartedAt = performance.now()
-
-if (document.documentElement.dir === 'rtl') {
-    import('bootstrap/dist/css/bootstrap.rtl.min.css')
-} else {
-    import('bootstrap/dist/css/bootstrap.min.css')
-}
 
 createInertiaApp({
     title: (title) => (title ? `${title} - Avarewase Auth` : 'Avarewase Auth'),

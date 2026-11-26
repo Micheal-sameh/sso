@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquent;
 
 use App\Enums\FamilyRole;
+use App\Enums\UserRole;
 use App\Exceptions\Family\DuplicateFamilyRoleException;
 use App\Models\Family;
 use App\Models\User;
@@ -63,13 +64,17 @@ class FamilyRepository implements FamilyRepositoryContract
         ])->save();
     }
 
-    public function requireDataUpdateForAllFamilies(): int
+    public function requireDataUpdateForAllFamilies(bool $plainUsersOnly = false): int
     {
-        return User::whereNotNull('family_id')->update(['requires_data_update' => true]);
+        return User::whereNotNull('family_id')
+            ->when($plainUsersOnly, fn ($query) => $query->where('role', UserRole::User->value))
+            ->update(['requires_data_update' => true]);
     }
 
-    public function requireDataUpdateForFamily(Family $family): int
+    public function requireDataUpdateForFamily(Family $family, bool $plainUsersOnly = false): int
     {
-        return $family->users()->update(['requires_data_update' => true]);
+        return $family->users()
+            ->when($plainUsersOnly, fn ($query) => $query->where('role', UserRole::User->value))
+            ->update(['requires_data_update' => true]);
     }
 }

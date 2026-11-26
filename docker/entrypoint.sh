@@ -60,6 +60,9 @@ if [ ! -L public/storage ]; then
     php artisan storage:link || echo "WARNING: public/storage link missing; run storage:link on the host."
 fi
 
+# Rebuild config/route/view/event caches for this release (clearing first so a
+# stale cache from a previous image never survives a deploy).
 php artisan optimize:clear
+php artisan optimize
 
 exec "$@"

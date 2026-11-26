@@ -42,6 +42,17 @@ class OdooTokenValidationController extends BaseController
 
         $token = AccessToken::fromPsrRequest($psrRequest);
 
+        // Odoo can't tell which client a token was issued to, so check it here:
+        // otherwise a token the user granted to any other app could be replayed
+        // into Odoo's sign-in to log in as them (token substitution).
+        $odooClientId = (string) config('services.odoo.client_id');
+
+        abort_if(
+            $odooClientId === '' || ! hash_equals($odooClientId, (string) $token->oauth_client_id),
+            401,
+            'Invalid or expired access token.',
+        );
+
         $user = User::find((int) $token->oauth_user_id);
 
         abort_if($user === null, 401, 'Invalid or expired access token.');

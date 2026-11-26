@@ -63,6 +63,13 @@ class MfaService
      */
     public function enableMfa(User $user, string $secret, string $code): void
     {
+        // Never overwrite a live enrolment: replacing the secret without proof
+        // of the current factor would hand the second factor to whoever holds
+        // this session/token. Disabling first requires a current code.
+        if ($user->mfa()->where('is_enabled', true)->exists()) {
+            throw new InvalidMfaCodeException(__('messages.mfa_already_enabled'));
+        }
+
         if ($this->google2fa->verifyKey($secret, $code) === false) {
             throw new InvalidMfaCodeException;
         }

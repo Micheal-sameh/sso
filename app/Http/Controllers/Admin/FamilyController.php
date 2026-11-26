@@ -9,6 +9,7 @@ use App\Http\Traits\HandlesInertiaResponses;
 use App\Models\Family;
 use App\Models\User;
 use App\Services\FamilyService;
+use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
 
@@ -18,6 +19,7 @@ class FamilyController extends BaseController
 
     public function __construct(
         protected FamilyService $familyService,
+        protected UserService $userService,
     ) {}
 
     public function index(): Response
@@ -73,6 +75,7 @@ class FamilyController extends BaseController
     public function addMember(Family $family, AssignFamilyMemberRequest $request): RedirectResponse
     {
         $user = User::findOrFail($request->integer('user_id'));
+        $this->userService->assertCanManage($user);
 
         $this->familyService->addMember($family, $user, FamilyRole::from($request->string('role')->toString()));
 
@@ -81,6 +84,7 @@ class FamilyController extends BaseController
 
     public function removeMember(Family $family, User $user): RedirectResponse
     {
+        $this->userService->assertCanManage($user);
         $this->familyService->removeMember($user);
 
         return $this->redirectBack(__('messages.family_member_removed'), 'success');

@@ -85,6 +85,9 @@ class UserService
 
         $this->oauthClientService->notifyClientsUserUpdated($user);
 
+        // A stage change can take away access to stage-restricted apps.
+        $this->oauthClientService->revokeLostAccess($user);
+
         return $user->fresh(['mfa', 'stage', 'roles']);
     }
 
@@ -203,6 +206,8 @@ class UserService
     public function removeFromGroup(User $user, int $groupId): void
     {
         $this->userRepository->detachGroup($user, $groupId);
+
+        $this->oauthClientService->revokeLostAccess($user);
     }
 
     /**

@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    // The OAuth client registered for Odoo's auth_oauth module. Only its
+    // tokens are accepted by /api/oauth/odoo/validate; unset = reject all.
+    'odoo' => [
+        'client_id' => env('ODOO_CLIENT_ID'),
+    ],
+
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),

@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\AdminPermission;
 use App\Enums\FamilyRole;
 use App\Models\Family;
 use App\Models\User;
 use App\Repositories\Contracts\FamilyRepositoryContract;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class FamilyService
 {
@@ -69,7 +71,7 @@ class FamilyService
      */
     public function requireDataUpdateForAllFamilies(): int
     {
-        return $this->familyRepository->requireDataUpdateForAllFamilies();
+        return $this->familyRepository->requireDataUpdateForAllFamilies($this->plainUsersOnly());
     }
 
     /**
@@ -79,6 +81,15 @@ class FamilyService
      */
     public function requireDataUpdateForFamily(Family $family): int
     {
-        return $this->familyRepository->requireDataUpdateForFamily($family);
+        return $this->familyRepository->requireDataUpdateForFamily($family, $this->plainUsersOnly());
+    }
+
+    /**
+     * Like UserService::assertCanManage(), in bulk: without "manage admin
+     * access", only plain users' accounts may be flagged — never an admin's.
+     */
+    private function plainUsersOnly(): bool
+    {
+        return ! Auth::user()?->can(AdminPermission::ManageAdminAccess->value);
     }
 }

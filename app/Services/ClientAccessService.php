@@ -20,7 +20,15 @@ class ClientAccessService
         return ClientMeta::query()
             ->whereNotNull('homepage_url')
             ->whereHas('oauthClient', fn ($query) => $query->where('revoked', false))
-            ->with(['stages', 'allowedUsers', 'groups', 'excludedUsers'])
+            // Only this user's row matters for the allow/exclude checks, so don't
+            // hydrate every listed user; 'media' avoids a query per app logo.
+            ->with([
+                'stages',
+                'groups',
+                'media',
+                'allowedUsers' => fn ($query) => $query->whereKey($user->id),
+                'excludedUsers' => fn ($query) => $query->whereKey($user->id),
+            ])
             ->orderBy('app_name')
             ->get()
             ->filter(fn (ClientMeta $meta): bool => $this->userCanAccess($user, $meta))

@@ -28,6 +28,7 @@ return [
     'invalid_mfa_code' => 'The verification code is invalid.',
     'mfa_not_enabled' => 'Two-factor authentication is not enabled for this account.',
     'mfa_setup_session_expired' => 'This setup session has expired. Start MFA setup again.',
+    'mfa_already_enabled' => '2FA is already enabled. Disable it with a current code before setting it up again.',
     'mfa_enabled' => '2FA enabled successfully.',
     'mfa_disabled' => '2FA has been disabled.',
     'mfa_verified' => 'Verified successfully.',
