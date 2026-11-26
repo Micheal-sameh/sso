@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, router, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AvatarInitials from '@/components/shared/AvatarInitials'
@@ -12,18 +13,40 @@ export default function UserMenu() {
     const { auth, csrf_token, other_accounts } = usePage<SharedProps>().props
     const user = auth.user
 
+    // Plain React toggle instead of Bootstrap's dropdown JS: this is the only
+    // dropdown in the app, and Bootstrap JS + Popper cost ~30 KB in the bundle.
+    const [open, setOpen] = useState(false)
+    const rootRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        if (!open) return
+        const onPointerDown = (event: PointerEvent) => {
+            if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+        }
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setOpen(false)
+        }
+        document.addEventListener('pointerdown', onPointerDown)
+        document.addEventListener('keydown', onKeyDown)
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown)
+            document.removeEventListener('keydown', onKeyDown)
+        }
+    }, [open])
+
     if (!user) {
         return null
     }
 
     return (
-        <div className="dropdown">
+        <div className="dropdown" ref={rootRef}>
             <button
                 type="button"
                 className="btn btn-link p-0 border-0 d-flex align-items-center gap-2 text-decoration-none"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
+                aria-expanded={open}
+                aria-haspopup="menu"
                 aria-label={t('userMenu.open')}
+                onClick={() => setOpen((value) => !value)}
             >
                 {user.avatar ? (
                     <img src={user.avatar} alt="" width={36} height={36} className="rounded-circle" />
@@ -34,7 +57,17 @@ export default function UserMenu() {
                 <i className="bi bi-chevron-down small text-ava-muted" />
             </button>
 
-            <ul className="dropdown-menu dropdown-menu-end shadow" style={{ minWidth: 280 }}>
+            {/* data-bs-popper="static" applies Bootstrap's CSS-only positioning
+                (below the toggle, aligned to the end edge). Clicking an item
+                closes the menu. */}
+            <ul
+                className={`dropdown-menu dropdown-menu-end shadow${open ? ' show' : ''}`}
+                data-bs-popper="static"
+                style={{ minWidth: 280 }}
+                onClick={(event) => {
+                    if ((event.target as HTMLElement).closest('a, button')) setOpen(false)
+                }}
+            >
                 <li className="px-3 py-2">
                     <div className="d-flex align-items-center gap-2">
                         {user.avatar ? (

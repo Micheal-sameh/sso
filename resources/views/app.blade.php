@@ -22,10 +22,6 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     {{-- Start the hero banner download with the HTML instead of waiting for React to render it.
          Keep in sync with resources/ts/components/shared/HeroImage.tsx. --}}
     @if (in_array($page['component'] ?? null, ['Welcome', 'Account/MyApps'], true))
@@ -38,13 +34,20 @@
         // Bootstrap first so app.css (bundled with app.tsx) overrides it. The
         // current page's module is included so Vite emits modulepreload tags
         // for it, instead of the browser discovering it only after app.js runs.
+        // Translations are code-split too (see resources/ts/i18n/index.ts).
+        $i18nLocale = $locale === 'ar' ? 'ar' : 'en';
         $viteEntries = [
             "resources/ts/styles/bootstrap-{$direction}.css",
             'resources/ts/app.tsx',
+            "resources/ts/i18n/locales/{$i18nLocale}/index.ts",
         ];
-        $pageEntry = 'resources/ts/pages/' . ($page['component'] ?? '') . '.tsx';
-        if (isset($page['component']) && is_file(base_path($pageEntry))) {
+        $component = $page['component'] ?? null;
+        $pageEntry = "resources/ts/pages/{$component}.tsx";
+        if ($component !== null && is_file(base_path($pageEntry))) {
             $viteEntries[] = $pageEntry;
+        }
+        if ($component !== null && str_starts_with($component, 'Admin/')) {
+            $viteEntries[] = "resources/ts/i18n/locales/{$i18nLocale}/admin.json";
         }
     @endphp
     @viteReactRefresh

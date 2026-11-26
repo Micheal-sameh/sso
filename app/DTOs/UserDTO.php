@@ -88,7 +88,32 @@ readonly class UserDTO
     }
 
     /**
-     * Shape used for Inertia shared props / account views.
+     * Slim shape shared with every Inertia page (layouts, menus, admin
+     * permission checks). Deliberately skips stage/groups/mfa/family so a
+     * normal page view doesn't pay ~10 relation queries; pages that need the
+     * full profile get toArray() from their own controller.
+     *
+     * @return array{id: int, name: string, email: ?string, membership_code: string, avatar: ?string, role: string, is_admin: bool, can_manage_admin_access: bool}
+     */
+    public static function sharedArray(User $user): array
+    {
+        $user->loadMissing('roles', 'media');
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'membership_code' => $user->membership_code,
+            'avatar' => $user->avatar_url,
+            'role' => $user->role->value,
+            'is_admin' => $user->hasAnyRole([AdminRole::SuperAdmin->value, AdminRole::Admin->value]),
+            // See fromModel() for why the guard is explicit.
+            'can_manage_admin_access' => $user->hasPermissionTo(AdminPermission::ManageAdminAccess->value, 'web'),
+        ];
+    }
+
+    /**
+     * Full shape used for account views and admin screens.
      */
     public function toArray(): array
     {

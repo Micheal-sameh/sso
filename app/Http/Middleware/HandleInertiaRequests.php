@@ -22,11 +22,12 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
-            'auth' => [
-                'user' => $user ? UserDTO::fromModel($user)->toArray() : null,
+            // Closures so partial reloads (`only: [...]`) skip this work entirely.
+            'auth' => fn () => [
+                'user' => $user ? UserDTO::sharedArray($user) : null,
             ],
             // Other accounts already signed in on this browser (switchable).
-            'other_accounts' => $user
+            'other_accounts' => fn () => $user
                 ? collect(app(AccountSwitcher::class)->others($user->id))
                     ->map(fn ($u) => ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'membership_code' => $u->membership_code])
                     ->values()

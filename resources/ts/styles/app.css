@@ -28,7 +28,7 @@
     --ava-hero-from: #ebeeea;
     --ava-hero-to: #f2efe6;
 
-    --font-sans: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter Variable', 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
 
     --bs-border-radius: 0.625rem;
     --bs-border-radius-lg: 0.875rem;
@@ -1931,7 +1931,7 @@ html[data-theme="dark"] .sidebar-link.active { color: var(--ava-text); }
    ===================================================================== */
 
 :root {
-    --font-display: 'Space Grotesk', 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --font-display: 'Space Grotesk Variable', 'Space Grotesk', 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 
     --ava-primary: #1f2a28;
     --ava-primary-dark: #141c1a;

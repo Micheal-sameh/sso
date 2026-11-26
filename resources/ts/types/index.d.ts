@@ -101,6 +101,12 @@ export interface User {
     family: UserFamilyRef | null
 }
 
+/** Slim user shared with every page (UserDTO::sharedArray). */
+export type SharedUser = Pick<
+    User,
+    'id' | 'name' | 'email' | 'membership_code' | 'avatar' | 'role' | 'is_admin' | 'can_manage_admin_access'
+>
+
 export interface UserMfa {
     id: number
     is_enabled: boolean
@@ -176,7 +182,7 @@ export interface FlashMessage {
 
 export interface SharedProps {
     [key: string]: unknown
-    auth: { user: User | null }
+    auth: { user: SharedUser | null }
     other_accounts: { id: number; name: string; email: string | null; membership_code: string }[]
     flash: FlashMessage
     csrf_token: string

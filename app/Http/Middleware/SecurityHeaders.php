@@ -43,8 +43,9 @@ class SecurityHeaders
         $policy = implode('; ', [
             "default-src 'self'",
             "script-src 'self' https://challenges.cloudflare.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' data: https://fonts.gstatic.com",
+            // Fonts are self-hosted (Fontsource, bundled by Vite).
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self' data:",
             "img-src 'self' data: blob: https:",
             "connect-src 'self'",
             'frame-src https:',

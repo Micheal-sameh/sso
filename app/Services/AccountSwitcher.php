@@ -46,6 +46,13 @@ class AccountSwitcher
     public function others(?int $currentId): array
     {
         $accounts = (array) session(self::KEY, []);
+
+        // Common case: only the current account is remembered, so there is
+        // nothing to list. Skip the query (switchTo() re-validates anyway).
+        if (array_diff(array_keys($accounts), [$currentId]) === []) {
+            return [];
+        }
+
         $valid = [];
         $result = [];
 
@@ -61,7 +68,10 @@ class AccountSwitcher
             }
         }
 
-        session([self::KEY => $valid]);
+        // Loose compare: key order from the query can differ from the session's.
+        if ($valid != $accounts) {
+            session([self::KEY => $valid]);
+        }
 
         return $result;
     }
