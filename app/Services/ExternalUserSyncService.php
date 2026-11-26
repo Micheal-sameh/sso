@@ -22,6 +22,7 @@ class ExternalUserSyncService
         protected ClientRepository $clientRepository,
         protected OAuthClientService $oauthClientService,
         protected CredentialRevocationService $credentialRevocationService,
+        protected EmailVerificationService $emailVerificationService,
     ) {}
 
     /**
@@ -54,6 +55,7 @@ class ExternalUserSyncService
         return DB::transaction(function () use ($data, $client): array {
             $user = User::withTrashed()->where('membership_code', $data['membership_code'])->first();
             $created = $user === null;
+            $emailBefore = $user?->email;
 
             // Never silently modify (or shadow) a deleted account.
             if ($user?->trashed()) {
@@ -121,6 +123,12 @@ class ExternalUserSyncService
             }
 
             $user = $user->fresh(['stage', 'groups']);
+
+            // An email set by sync (new user, or one that had none) is not
+            // proof of ownership: ask the member to confirm it.
+            if (empty($emailBefore) && ! empty($user->email)) {
+                $this->emailVerificationService->send($user);
+            }
 
             // The model's own audit rows carry no actor (no logged-in user), so
             // record which OAuth client made this change and which fields it sent.

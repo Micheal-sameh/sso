@@ -340,6 +340,8 @@
     "mfaNotEnrolled": "Not enrolled yet — they'll be prompted to set it up on next sign-in.",
     "resetMfa": "Reset 2FA",
     "unlockLogin": "Unlock login",
+    "sendVerificationEmail": "Send verification email",
+    "confirmSendVerificationEmail": "Email {{name}} a link to confirm their email address?",
     "unlockLoginHelp": "Clears failed-login lockouts, e.g. if someone kept guessing this account's password.",
     "confirmUnlockLogin": "Unlock login for {{name}}?",
     "confirmResetMfa": "Reset 2FA for {{name}}? They'll be locked out until they set it up again.",
@@ -362,8 +364,8 @@
     "grantAccess": "Grant Access",
     "confirmActivateUser": "Are you sure you want to activate {{name}}?",
     "confirmDeactivateUser": "Are you sure you want to deactivate {{name}}?",
-    "resetLinkWhatsAppMessage": "Hi {{name}}, use this link to reset your Avarewase password: {{link}}",
-    "avatarLinkWhatsAppMessage": "Hi {{name}}, use this link to update your Avarewase profile picture: {{link}}",
+    "resetLinkWhatsAppMessage": "Hi {{name}}, use this link to reset your Ava Rewase password: {{link}}",
+    "avatarLinkWhatsAppMessage": "Hi {{name}}, use this link to update your Ava Rewase profile picture: {{link}}",
     "ageYears": "({{age}} yrs)"
   }
 }

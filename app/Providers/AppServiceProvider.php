@@ -4,11 +4,14 @@ namespace App\Providers;
 
 use App\Enums\OAuthScope;
 use App\Http\Controllers\OAuth\AuthorizationController;
+use App\Http\Middleware\EnsureSessionIsCurrent;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -53,6 +56,15 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Model::preventLazyLoading(! app()->isProduction());
+
+        // Record when each web session signs in (password, MFA, remember-me
+        // cookie, account switch), so EnsureSessionIsCurrent can end sessions
+        // that predate a credential revocation.
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->guard === 'web' && request()->hasSession()) {
+                request()->session()->put(EnsureSessionIsCurrent::SIGNED_IN_AT, microtime(true));
+            }
+        });
 
         // 30 requests/second per authenticated user, falling back to per-IP
         // for unauthenticated requests.

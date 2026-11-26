@@ -169,6 +169,16 @@ export default function Show({ viewedUser, tokens, specificClients, groups }: Sh
         }
     }
 
+    const sendVerificationEmail = async () => {
+        if (
+            await confirm(t('users.confirmSendVerificationEmail', { name: viewedUser.name }), {
+                confirmLabel: t('users.sendVerificationEmail'),
+            })
+        ) {
+            router.post(`/admin/users/${viewedUser.id}/verification-email`, {}, { preserveScroll: true })
+        }
+    }
+
     const unlockLogin = async () => {
         if (
             await confirm(t('users.confirmUnlockLogin', { name: viewedUser.name }), {
@@ -312,10 +322,22 @@ export default function Show({ viewedUser, tokens, specificClients, groups }: Sh
                                     {t('users.verified')}
                                 </span>
                             ) : (
-                                <span className="text-danger">
-                                    <i className="bi bi-exclamation-circle me-1" />
-                                    {t('users.notVerified')}
-                                </span>
+                                <>
+                                    <span className="text-danger">
+                                        <i className="bi bi-exclamation-circle me-1" />
+                                        {t('users.notVerified')}
+                                    </span>
+                                    {viewedUser.email && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-link btn-sm p-0 ms-2 align-baseline"
+                                            onClick={sendVerificationEmail}
+                                        >
+                                            <i className="bi bi-envelope-check me-1" />
+                                            {t('users.sendVerificationEmail')}
+                                        </button>
+                                    )}
+                                </>
                             )}
                         </div>
                     </div>

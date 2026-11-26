@@ -344,6 +344,8 @@
     "mfaNotEnrolled": "لم يتم التسجيل بعد — سيُطلب منه إعداده عند تسجيل الدخول التالي.",
     "resetMfa": "إعادة تعيين المصادقة الثنائية",
     "unlockLogin": "فك قفل الدخول",
+    "sendVerificationEmail": "إرسال رسالة تأكيد البريد",
+    "confirmSendVerificationEmail": "إرسال رابط إلى {{name}} لتأكيد بريده الإلكتروني؟",
     "unlockLoginHelp": "يمسح قفل محاولات الدخول الفاشلة، مثلًا إذا استمر شخص بتخمين كلمة مرور هذا الحساب.",
     "confirmUnlockLogin": "فك قفل الدخول لـ {{name}}؟",
     "confirmResetMfa": "هل تريد إعادة تعيين المصادقة الثنائية لـ {{name}}؟ سيُقفل حسابه حتى يعيد إعدادها.",
@@ -366,8 +368,8 @@
     "grantAccess": "منح الوصول",
     "confirmActivateUser": "هل أنت متأكد من رغبتك في تفعيل {{name}}؟",
     "confirmDeactivateUser": "هل أنت متأكد من رغبتك في إيقاف {{name}}؟",
-    "resetLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لإعادة تعيين كلمة مرور Avarewase الخاصة بك: {{link}}",
-    "avatarLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لتحديث صورة ملفك الشخصي في Avarewase: {{link}}",
+    "resetLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لإعادة تعيين كلمة مرور Ava Rewase الخاصة بك: {{link}}",
+    "avatarLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لتحديث صورة ملفك الشخصي في Ava Rewase: {{link}}",
     "ageYears": "({{age}} سنة)"
   }
 }

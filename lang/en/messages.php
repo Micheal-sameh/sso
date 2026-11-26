@@ -16,8 +16,13 @@ return [
     // Auth / credentials
     'invalid_credentials' => 'Invalid credentials.',
     'login_unlocked' => 'Login attempts reset for :name. They can try again now.',
+    'verification_email_sent' => 'A verification email was sent to :name.',
+    'verification_email_not_needed' => 'This user has no email address, or it is already verified.',
+    'email_verified' => 'Thank you, your email address is verified.',
+    'email_verification_invalid' => 'This verification link is invalid or has expired. Ask an administrator to send a new one.',
     'login_locked' => 'Too many failed attempts. Please try again in :seconds seconds.',
     'account_inactive' => 'Account is inactive.',
+    'session_ended' => 'Your session has ended. Please sign in again.',
     'dashboard_access_denied' => 'Your account does not have access to this dashboard.',
     'invalid_or_expired_verification_session' => 'Invalid or expired verification session.',
     'logged_out' => 'Logged out.',

@@ -60,6 +60,7 @@ class User extends Authenticatable implements HasMedia
             'is_active' => 'boolean',
             'requires_data_update' => 'boolean',
             'email_verified_at' => 'datetime',
+            'credentials_revoked_at' => 'datetime',
             'date_of_birth' => 'date',
             'password' => 'hashed',
         ];

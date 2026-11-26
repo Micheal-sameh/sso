@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Models\Token;
 use App\Models\User;
 use App\Repositories\Contracts\TokenRepositoryContract;
@@ -43,6 +44,20 @@ class CredentialRevocationService
 
         $user->forceFill(['remember_token' => Str::random(60)])->save();
 
+        // Ends every other web session on its next request, with any session
+        // driver (see EnsureSessionIsCurrent). Written directly so the
+        // microseconds survive (Eloquent's date format would drop them).
+        $revokedAt = now();
+        DB::table($user->getTable())->where('id', $user->id)
+            ->update(['credentials_revoked_at' => $revokedAt->format('Y-m-d H:i:s.u')]);
+        $user->setRawAttributes(['credentials_revoked_at' => $revokedAt->format('Y-m-d H:i:s.u')] + $user->getAttributes(), true);
+
+        // The caller's own session (e.g. changing their own password) stays signed in.
+        if ($keepSessionId !== null && request()->hasSession() && request()->session()->getId() === $keepSessionId) {
+            request()->session()->put(EnsureSessionIsCurrent::SIGNED_IN_AT, microtime(true));
+        }
+
+        // With the database driver, also delete other sessions outright.
         if (config('session.driver') === 'database') {
             DB::connection(config('session.connection'))
                 ->table(config('session.table', 'sessions'))

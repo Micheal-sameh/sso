@@ -12,6 +12,7 @@ use App\Exceptions\Auth\UserNotFoundException;
 use App\Exceptions\Family\DuplicateFamilyRoleException;
 use App\Http\Middleware\EnsureCanAccessDashboard;
 use App\Http\Middleware\EnsureFirstPartyToken;
+use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Http\Middleware\EnsureMfaEnabled;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HideServerFingerprint;
@@ -55,6 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
 
         $middleware->web(append: [
+            EnsureSessionIsCurrent::class,
             SetLocale::class,
             HandleInertiaRequests::class,
         ]);

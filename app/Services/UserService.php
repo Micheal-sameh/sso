@@ -26,6 +26,7 @@ class UserService
         protected AvatarUploadTokenRepositoryContract $avatarUploadTokenRepository,
         protected OAuthClientService $oauthClientService,
         protected CredentialRevocationService $credentialRevocationService,
+        protected EmailVerificationService $emailVerificationService,
     ) {}
 
     /**
@@ -43,6 +44,8 @@ class UserService
         if ($dto->role !== UserRole::User) {
             $user->assignRole($dto->role->value);
         }
+
+        $this->emailVerificationService->send($user);
 
         return $user;
     }
@@ -105,6 +108,7 @@ class UserService
         // over (clients link accounts by verified email).
         if ($emailChanged) {
             $user->forceFill(['email_verified_at' => null])->save();
+            $this->emailVerificationService->send($user);
         }
 
         // A stage change can take away access to stage-restricted apps. Revoke

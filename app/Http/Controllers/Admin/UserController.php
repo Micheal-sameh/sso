@@ -14,6 +14,7 @@ use App\Models\ClientMeta;
 use App\Models\Group;
 use App\Models\User;
 use App\Repositories\Contracts\TokenRepositoryContract;
+use App\Services\EmailVerificationService;
 use App\Services\GroupService;
 use App\Services\LoginAttemptLimiter;
 use App\Services\MfaService;
@@ -39,6 +40,7 @@ class UserController extends BaseController
         protected GroupService $groupService,
         protected MfaService $mfaService,
         protected LoginAttemptLimiter $loginAttemptLimiter,
+        protected EmailVerificationService $emailVerificationService,
     ) {}
 
     public function index(Request $request): Response
@@ -238,6 +240,15 @@ class UserController extends BaseController
         $this->userService->removeAvatar($user);
 
         return $this->redirectBack(__('messages.avatar_removed'), 'success');
+    }
+
+    public function sendVerificationEmail(User $user): RedirectResponse
+    {
+        $this->userService->assertCanManage($user);
+
+        return $this->emailVerificationService->send($user)
+            ? $this->redirectBack(__('messages.verification_email_sent', ['name' => $user->name]), 'success')
+            : $this->redirectBack(__('messages.verification_email_not_needed'), 'error');
     }
 
     public function unlockLogin(User $user): RedirectResponse

@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\StageController;
 use App\Http\Controllers\Admin\TokenController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AccountSwitchController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -51,7 +52,11 @@ Route::get('/avatar-upload/{token}', [AvatarUploadController::class, 'show'])->n
 Route::post('/avatar-upload/{token}', [AvatarUploadController::class, 'update'])->middleware('throttle:sensitive')->name('avatar-upload.update');
 Route::delete('/avatar-upload/{token}', [AvatarUploadController::class, 'destroy'])->middleware('throttle:sensitive')->name('avatar-upload.destroy');
 
-Route::get('/reset-password/link/{token}', [ResetPasswordController::class, 'showLink'])->name('password.reset.link');
+Route::get('/email/verify/{user}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:sensitive'])
+    ->name('email.verify');
+
+Route::get('/reset-password/link/{token}',[ResetPasswordController::class, 'showLink'])->name('password.reset.link');
 Route::post('/reset-password/link/{token}', [ResetPasswordController::class, 'resetLink'])->middleware('throttle:sensitive')->name('password.reset.link.update');
 
 Route::middleware('mfa.pending')->group(function () {
@@ -115,6 +120,9 @@ Route::middleware('auth')->group(function () {
                 ->name('users.client-access.revoke');
             Route::post('/users/{user}/reset-link', [UserController::class, 'generateResetLink'])->name('users.reset-link');
             Route::post('/users/{user}/unlock-login', [UserController::class, 'unlockLogin'])->name('users.unlock-login');
+            Route::post('/users/{user}/verification-email', [UserController::class, 'sendVerificationEmail'])
+                ->middleware('throttle:sensitive')
+                ->name('users.verification-email');
             Route::post('/users/{user}/mfa/reset', [UserController::class, 'resetMfa'])->name('users.mfa.reset');
             Route::post('/users/{user}/avatar-upload-link', [UserController::class, 'generateAvatarUploadLink'])
                 ->name('users.avatar-upload-link');

@@ -114,6 +114,9 @@ class AccountSwitcher
 
     private function fingerprint(User $user): string
     {
-        return hash('sha256', $user->id.'|'.$user->password.'|'.$user->role?->value);
+        // credentials_revoked_at: a revocation (e.g. admin MFA reset) also
+        // invalidates the account's remembered entry, so it can't be switched
+        // back into without signing in again.
+        return hash('sha256', $user->id.'|'.$user->password.'|'.$user->role?->value.'|'.$user->getRawOriginal('credentials_revoked_at'));
     }
 }
