@@ -67,6 +67,10 @@ class FamilyController extends BaseController
 
     public function destroy(Family $family): RedirectResponse
     {
+        // Deleting a family unlinks every member, so it needs the same
+        // authority as removing each of them individually.
+        $family->users()->get()->each(fn (User $member) => $this->userService->assertCanManage($member));
+
         $this->familyService->delete($family);
 
         return $this->redirectRoute('admin.families.index', __('messages.family_deleted'));

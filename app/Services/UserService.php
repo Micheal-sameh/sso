@@ -11,6 +11,7 @@ use App\Exceptions\Auth\UnauthorizedRoleChangeException;
 use App\Models\User;
 use App\Repositories\Contracts\AvatarUploadTokenRepositoryContract;
 use App\Repositories\Contracts\UserRepositoryContract;
+use App\Support\MediaFileName;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -67,6 +68,19 @@ class UserService
             throw new UnauthorizedRoleChangeException;
         }
 
+        // Stage decides which stage-restricted apps an account can use, so an
+        // admin or secretary editing their own profile can't move themselves
+        // into another stage (as they can't attach groups or app access to
+        // themselves either).
+        if (Auth::id() === $user->id
+            && (int) $validated['stage_id'] !== (int) $user->stage_id
+            && ! $this->canManageAdminAccess()) {
+            throw new SelfModificationException(__('messages.cannot_change_own_stage'));
+        }
+
+        $roleChanged = $newRole !== $user->role;
+        $emailChanged = strcasecmp((string) $user->email, (string) $validated['email']) !== 0;
+
         $user = $this->userRepository->update($user, [
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -81,12 +95,23 @@ class UserService
             $this->updateAvatar($user, $validated['avatar']);
         }
 
-        $user->syncRoles($newRole === UserRole::User ? [] : [$newRole->value]);
+        // Re-sync admin roles only on an actual role change: an unchanged edit
+        // must not silently strip an Admin role granted via toggleAdminAccess.
+        if ($roleChanged) {
+            $user->syncRoles($newRole === UserRole::User ? [] : [$newRole->value]);
+        }
+
+        // A new address hasn't been verified, so email_verified must not carry
+        // over (clients link accounts by verified email).
+        if ($emailChanged) {
+            $user->forceFill(['email_verified_at' => null])->save();
+        }
+
+        // A stage change can take away access to stage-restricted apps. Revoke
+        // first, so the profile push below only reaches apps still allowed.
+        $this->oauthClientService->revokeLostAccess($user);
 
         $this->oauthClientService->notifyClientsUserUpdated($user);
-
-        // A stage change can take away access to stage-restricted apps.
-        $this->oauthClientService->revokeLostAccess($user);
 
         return $user->fresh(['mfa', 'stage', 'roles']);
     }
@@ -97,7 +122,9 @@ class UserService
      */
     public function updateAvatar(User $user, UploadedFile $avatar): void
     {
-        $user->addMedia($avatar)->toMediaCollection('avatar');
+        $user->addMedia($avatar)
+            ->usingFileName(MediaFileName::for($avatar, 'avatar'))
+            ->toMediaCollection('avatar');
     }
 
     /**
@@ -130,6 +157,17 @@ class UserService
         $user->forceFill(['password' => $password])->save();
 
         $this->credentialRevocationService->revokeAll($user, $keepSessionId, $keepTokenId);
+    }
+
+    /**
+     * End every session and token the user holds (e.g. after an admin MFA reset).
+     */
+    public function revokeAllCredentials(User $user): void
+    {
+        $this->credentialRevocationService->revokeAll(
+            $user,
+            Auth::id() === $user->id ? session()->getId() : null,
+        );
     }
 
     /**
@@ -243,7 +281,7 @@ class UserService
      */
     public function assertCanManage(User $target, bool $allowSelf = false): void
     {
-        if ($target->role === UserRole::User || $this->canManageAdminAccess()) {
+        if ($this->isPlainUser($target) || $this->canManageAdminAccess()) {
             return;
         }
 
@@ -252,6 +290,17 @@ class UserService
         }
 
         throw new UnauthorizedRoleChangeException(__('messages.unauthorized_account_action'));
+    }
+
+    /**
+     * A plain user in both places admin authority lives: the role column and
+     * the spatie roles. toggleAdminAccess grants the spatie Admin role without
+     * changing the column, and that role is what OAuth clients see as is_admin.
+     */
+    protected function isPlainUser(User $user): bool
+    {
+        return $user->role === UserRole::User
+            && $user->roles()->pluck('name')->diff([UserRole::User->value])->isEmpty();
     }
 
     /**

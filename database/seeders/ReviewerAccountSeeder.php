@@ -22,7 +22,9 @@ use Illuminate\Support\Str;
  *
  *   php artisan db:seed --class=ReviewerAccountSeeder --force
  *
- * Optionally override with REVIEWER_MEMBERSHIP_CODE / REVIEWER_PASSWORD.
+ * REVIEWER_MEMBERSHIP_CODE and REVIEWER_PASSWORD are required: there are no
+ * built-in defaults, because a password committed to the repository would
+ * let anyone who can read it sign in to production as this account.
  *
  * Note: MFA_REQUIRED=true still confines a user without MFA to the setup
  * page (EnsureMfaEnabled), so this account only works end-to-end while
@@ -33,9 +35,8 @@ class ReviewerAccountSeeder extends Seeder
 {
     public function run(): void
     {
-        // Defaults are the credentials given to Google's reviewers; env vars override.
-        $code = (string) env('REVIEWER_MEMBERSHIP_CODE', 'E1C1F1NR10');
-        $password = (string) env('REVIEWER_PASSWORD', 'test@avarewase');
+        $code = (string) env('REVIEWER_MEMBERSHIP_CODE', '');
+        $password = (string) env('REVIEWER_PASSWORD', '');
 
         if ($code === '' || strlen($password) < 12) {
             $this->command?->warn('Skipping reviewer account: set REVIEWER_MEMBERSHIP_CODE and a REVIEWER_PASSWORD of at least 12 characters.');

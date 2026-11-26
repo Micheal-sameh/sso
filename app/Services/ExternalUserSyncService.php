@@ -21,6 +21,7 @@ class ExternalUserSyncService
     public function __construct(
         protected ClientRepository $clientRepository,
         protected OAuthClientService $oauthClientService,
+        protected CredentialRevocationService $credentialRevocationService,
     ) {}
 
     /**
@@ -65,6 +66,7 @@ class ExternalUserSyncService
             }
 
             $this->assertEmailAvailable($data['email'] ?? null, $user);
+            $this->assertEmailNotReplaced($data['email'] ?? null, $user);
 
             if ($created && empty($data['name'])) {
                 throw ValidationException::withMessages(['name' => 'The name field is required when creating a user.']);
@@ -106,7 +108,7 @@ class ExternalUserSyncService
                 // A deactivated account must lose access it already holds (tokens,
                 // sessions), exactly as when an admin deactivates it in the panel.
                 if ($wasActive && ! $user->is_active) {
-                    $this->revokeAccess($user);
+                    $this->credentialRevocationService->revokeAll($user);
                 }
             }
 
@@ -138,42 +140,43 @@ class ExternalUserSyncService
             ]);
 
             if (! $created) {
-                $this->oauthClientService->notifyClientsUserUpdated($user);
-
                 // A new stage or group set can take away access to some apps.
+                // Revoke first, so the profile push below only reaches apps
+                // the user can still use.
                 $this->oauthClientService->revokeLostAccess($user);
+
+                $this->oauthClientService->notifyClientsUserUpdated($user);
             }
 
             return ['user' => $user, 'created' => $created];
         });
     }
 
-    /**
-     * Cut off everything a deactivated user could still authenticate with:
-     * OAuth access and refresh tokens, remember-me cookies and (when stored
-     * in the database) browser sessions.
-     */
-    private function revokeAccess(User $user): void
-    {
-        $tokenIds = $user->tokens()->pluck('id');
-
-        $user->tokens()->update(['revoked' => true]);
-        DB::table('oauth_refresh_tokens')->whereIn('access_token_id', $tokenIds)->update(['revoked' => true]);
-
-        $user->forceFill(['remember_token' => Str::random(60)])->save();
-
-        if (config('session.driver') === 'database') {
-            DB::connection(config('session.connection'))
-                ->table(config('session.table', 'sessions'))
-                ->where('user_id', $user->id)
-                ->delete();
-        }
-    }
-
     private function isPlainUser(User $user): bool
     {
         return $user->role === UserRole::User
             && $user->roles->pluck('name')->diff([UserRole::User->value])->isEmpty();
+    }
+
+    /**
+     * A sync client may set the email of a new user, or of an existing user who
+     * has none, but never replace one: the email is where password-reset links
+     * go, so changing it would let the client reset the password and take the
+     * account over. Email changes for existing users go through an admin.
+     *
+     * @throws ValidationException
+     */
+    private function assertEmailNotReplaced(?string $email, ?User $existing): void
+    {
+        if (empty($email) || $existing === null || empty($existing->email)) {
+            return;
+        }
+
+        if (strcasecmp($existing->email, $email) !== 0) {
+            throw ValidationException::withMessages([
+                'email' => 'The email of an existing user cannot be changed through sync; ask an administrator.',
+            ]);
+        }
     }
 
     private function assertEmailAvailable(?string $email, ?User $existing): void

@@ -53,9 +53,14 @@ class OdooTokenValidationController extends BaseController
             'Invalid or expired access token.',
         );
 
-        $user = User::find((int) $token->oauth_user_id);
+        // A client-credentials token's subject is the client's UUID, which
+        // (int) would turn into an unrelated user id: only accept a numeric
+        // user subject. And don't rely solely on revocation having happened:
+        // re-check the account is still active.
+        $subject = (string) $token->oauth_user_id;
+        $user = ctype_digit($subject) ? User::find((int) $subject) : null;
 
-        abort_if($user === null, 401, 'Invalid or expired access token.');
+        abort_if($user === null || ! $user->is_active, 401, 'Invalid or expired access token.');
 
         // The token arrives in the query string, so keep it (and the response)
         // out of caches and out of any Referer header. Also make sure the

@@ -93,7 +93,10 @@ class MfaService
     {
         $mfa = $user->mfa()->firstOrFail();
 
-        if ($this->google2fa->verifyKey($mfa->secret, $code) === false) {
+        // Same single-use rule as verify(): an observed code can't be replayed
+        // within its validity window to switch MFA off.
+        if ($this->google2fa->verifyKey($mfa->secret, $code) === false
+            || ! Cache::add('mfa:used:'.$user->id.':'.$code, true, now()->addSeconds(120))) {
             throw new InvalidMfaCodeException;
         }
 

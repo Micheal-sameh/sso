@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Support\WebhookGuard;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -19,7 +20,7 @@ use InvalidArgumentException;
  * that user (e.g. via the SSO's userinfo endpoint) instead of waiting for
  * the user's next login.
  */
-class NotifyClientUserUpdatedJob implements ShouldQueue
+class NotifyClientUserUpdatedJob implements ShouldBeEncrypted, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -38,7 +39,14 @@ class NotifyClientUserUpdatedJob implements ShouldQueue
         protected array $userInfo,
         protected string $webhookUri,
         protected string $webhookSecret,
-    ) {}
+        protected ?string $changedAt = null,
+    ) {
+        // Fixed when the change happens, not when the (possibly retried)
+        // delivery runs. A client must ignore a user.updated whose changed_at
+        // is older than the last one it applied: a retry of an earlier edit
+        // can arrive after a newer edit's notification.
+        $this->changedAt ??= now()->format('Y-m-d\TH:i:s.uP');
+    }
 
     public function handle(): void
     {
@@ -46,6 +54,8 @@ class NotifyClientUserUpdatedJob implements ShouldQueue
             ...$this->userInfo,
             'event' => 'user.updated',
             'client_id' => $this->clientId,
+            'changed_at' => $this->changedAt,
+            // Delivery time, for the receiver's freshness/replay window.
             'updated_at' => now()->toIso8601String(),
             'nonce' => Str::random(16),
         ];

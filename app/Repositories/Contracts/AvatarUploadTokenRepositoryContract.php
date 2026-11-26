@@ -19,7 +19,9 @@ interface AvatarUploadTokenRepositoryContract
     public function findValid(string $token): ?AvatarUploadToken;
 
     /**
-     * Mark a token as consumed so it cannot be used again.
+     * Atomically claim a token so it cannot be used again.
+     *
+     * @return bool false if another request already claimed it
      */
-    public function markUsed(AvatarUploadToken $token): void;
+    public function markUsed(AvatarUploadToken $token): bool;
 }

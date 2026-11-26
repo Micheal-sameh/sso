@@ -253,6 +253,10 @@ class UserController extends BaseController
         $this->userService->assertCanManage($user);
         $this->mfaService->resetMfa($user);
 
+        // MFA is reset when the second factor is lost or compromised; whoever
+        // held it may already be signed in, so end every existing session too.
+        $this->userService->revokeAllCredentials($user);
+
         return $this->redirectBack(__('messages.mfa_reset_for_user', ['name' => $user->name]), 'success');
     }
 }

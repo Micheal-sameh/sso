@@ -19,7 +19,9 @@ interface PasswordResetLinkTokenRepositoryContract
     public function findValid(string $token): ?PasswordResetLinkToken;
 
     /**
-     * Mark a token as consumed so it cannot be used again.
+     * Atomically claim a token so it cannot be used again.
+     *
+     * @return bool false if another request already claimed it
      */
-    public function markUsed(PasswordResetLinkToken $token): void;
+    public function markUsed(PasswordResetLinkToken $token): bool;
 }

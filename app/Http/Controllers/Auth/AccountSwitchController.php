@@ -53,6 +53,7 @@ class AccountSwitchController extends BaseController
     {
         $intended = (string) $request->input('intended', '');
 
-        return preg_match('#^/oauth/authorize(\?\S*)?$#', $intended) === 1 ? $intended : null;
+        // \z, not $: `$` also matches before a trailing newline.
+        return preg_match('#^/oauth/authorize(\?\S*)?\z#', $intended) === 1 ? $intended : null;
     }
 }

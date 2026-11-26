@@ -45,8 +45,12 @@ class AvatarUploadController extends BaseController
             'avatar' => ['required', 'image', 'max:2048'],
         ]);
 
+        // Claim the link before using it, so concurrent requests can't both succeed.
+        if (! $this->avatarUploadTokenRepository->markUsed($record)) {
+            return $this->inertia('AvatarUpload', ['status' => 'invalid']);
+        }
+
         $this->userService->updateAvatar($record->user, $validated['avatar']);
-        $this->avatarUploadTokenRepository->markUsed($record);
 
         return $this->inertia('AvatarUpload', [
             'status' => 'success',
@@ -63,8 +67,11 @@ class AvatarUploadController extends BaseController
             return $this->inertia('AvatarUpload', ['status' => 'invalid']);
         }
 
+        if (! $this->avatarUploadTokenRepository->markUsed($record)) {
+            return $this->inertia('AvatarUpload', ['status' => 'invalid']);
+        }
+
         $this->userService->removeAvatar($record->user);
-        $this->avatarUploadTokenRepository->markUsed($record);
 
         return $this->inertia('AvatarUpload', [
             'status' => 'success',

@@ -13,6 +13,7 @@ use App\Models\Token;
 use App\Models\User;
 use App\Repositories\Contracts\ClientMetaRepositoryContract;
 use App\Repositories\Contracts\TokenRepositoryContract;
+use App\Support\MediaFileName;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -89,7 +90,9 @@ class OAuthClientService
         $meta = $this->clientMetaRepository->create($client->id, $dto, $logoutSecret);
 
         if ($dto->appLogo !== null) {
-            $meta->addMedia($dto->appLogo)->toMediaCollection('logo');
+            $meta->addMedia($dto->appLogo)
+                ->usingFileName(MediaFileName::for($dto->appLogo, 'logo'))
+                ->toMediaCollection('logo');
         }
 
         if ($dto->accessMode === ClientAccessMode::Stage) {
@@ -149,7 +152,9 @@ class OAuthClientService
         ]);
 
         if ($dto->appLogo !== null) {
-            $meta->addMedia($dto->appLogo)->toMediaCollection('logo');
+            $meta->addMedia($dto->appLogo)
+                ->usingFileName(MediaFileName::for($dto->appLogo, 'logo'))
+                ->toMediaCollection('logo');
         }
 
         $this->clientMetaRepository->syncStageAccess(
@@ -275,24 +280,28 @@ class OAuthClientService
      */
     public function notifyClientsUserUpdated(User $user): void
     {
-        $clientIds = $this->tokenRepository->listForUser($user->id)
-            ->pluck('client_id')
-            ->unique();
+        $tokensByClient = $this->tokenRepository->listForUser($user->id)->groupBy('client_id');
 
-        if ($clientIds->isEmpty()) {
+        if ($tokensByClient->isEmpty()) {
             return;
         }
 
         $userInfo = UserDTO::fromModel($user)->toOidcArray();
 
-        foreach ($clientIds as $clientId) {
-            $meta = $this->clientMetaRepository->findByClientId($clientId);
+        foreach ($tokensByClient as $clientId => $tokens) {
+            $meta = $this->clientMetaRepository->findByClientId((string) $clientId);
 
             if ($meta === null || $meta->logout_uri === null || $meta->logout_secret === null) {
                 continue;
             }
 
-            NotifyClientUserUpdatedJob::dispatch($clientId, $userInfo, $meta->logout_uri, $meta->logout_secret);
+            // Same consent rule as /api/userinfo: a third-party client only
+            // gets the claims covered by the scopes the user granted it.
+            $payload = $meta->is_internal
+                ? $userInfo
+                : UserDTO::claimsForScopes($userInfo, $tokens->flatMap(fn ($token) => $token->scopes ?? [])->unique()->values()->all());
+
+            NotifyClientUserUpdatedJob::dispatch((string) $clientId, $payload, $meta->logout_uri, $meta->logout_secret);
         }
     }
 }

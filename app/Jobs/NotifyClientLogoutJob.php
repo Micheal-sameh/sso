@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Support\WebhookGuard;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -18,7 +19,7 @@ use InvalidArgumentException;
  * access to that client is revoked, so the client can invalidate whatever
  * local session/cookie it keeps independently of the OAuth token.
  */
-class NotifyClientLogoutJob implements ShouldQueue
+class NotifyClientLogoutJob implements ShouldBeEncrypted, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 

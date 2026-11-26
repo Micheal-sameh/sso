@@ -72,7 +72,10 @@ return [
      * in `shell.php.jpg`) is rejected even if the final extension is allowed.
      * Leave `null` to disable allowlisting.
      */
-    'allowed_extensions' => null,
+    // Every collection here is an image (avatars, client logos). Files are also
+    // renamed server-side (App\Support\MediaFileName), so this is a backstop:
+    // nothing like `x.html` can ever land on the public disk.
+    'allowed_extensions' => ['jpg', 'jpeg', 'png', 'webp'],
 
     /*
      * This queue connection will be used to generate derived and responsive images.

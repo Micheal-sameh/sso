@@ -51,6 +51,15 @@ class MfaController extends BaseController
         }
 
         $user = User::findOrFail($session->get('mfa_user_id'));
+
+        // Deactivation can land between the password step and this one, and it
+        // can't revoke a half-finished login (no session user, no token yet).
+        if (! $user->is_active) {
+            $session->forget(['mfa_pending', 'mfa_user_id', 'mfa_remember', 'mfa_started_at', 'mfa_attempts']);
+
+            return $this->redirectRoute('login', __('messages.account_inactive'), 'error');
+        }
+
         $deviceToken = $request->cookie(TrustedDeviceService::COOKIE);
 
         // Same progressive lockout as the password step.

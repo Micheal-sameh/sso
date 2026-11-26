@@ -25,6 +25,16 @@ trait HasAuditLog
 
     protected static function writeAuditLog(Model $model, string $action, ?array $oldValues, ?array $newValues): void
     {
+        // Never copy secrets (password hash, remember token, ...) into the
+        // audit trail: keep only that they changed, not their values.
+        $redact = fn (?array $values) => $values === null ? null : array_map(
+            fn ($value) => '[redacted]',
+            array_intersect_key($values, array_flip($model->getHidden())),
+        ) + array_diff_key($values, array_flip($model->getHidden()));
+
+        $oldValues = $redact($oldValues);
+        $newValues = $redact($newValues);
+
         try {
             AuditLog::create([
                 'user_id' => Auth::id(),

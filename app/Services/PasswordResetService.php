@@ -73,13 +73,14 @@ class PasswordResetService
     {
         $record = $this->passwordResetLinkTokenRepository->findValid($token);
 
-        if ($record === null) {
+        // Claim the link before acting on it, so it works exactly once; a link
+        // for a since-deleted user is simply invalid.
+        if ($record === null || $record->user === null || ! $this->passwordResetLinkTokenRepository->markUsed($record)) {
             throw new PasswordResetException(__('messages.reset_link_invalid'));
         }
 
         $record->user->forceFill(['password' => $password])->save();
         $this->credentialRevocationService->revokeAll($record->user);
-        $this->passwordResetLinkTokenRepository->markUsed($record);
     }
 
     /**

@@ -26,7 +26,9 @@ npm install
 npm run build
 ```
 
-The seeder creates a super admin using `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (defaults to `admin@avarewase.com` / `changeme`). Change these before seeding a production database.
+The seeder creates a super admin from `ADMIN_MEMBERSHIP_CODE` / `ADMIN_PASSWORD` (at least 12 characters) in `.env`. There are no defaults: seeding is skipped until both are set.
+
+If this database was ever seeded by an older version (which fell back to built-in credentials), run `php artisan security:check-default-credentials` and follow its output.
 
 For local development, run `npm run dev` alongside `php artisan serve`.
 

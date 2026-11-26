@@ -55,11 +55,17 @@ class AuthService
         // strangers guessing the code, so they can't lock the real user out.
         $bucket = $user !== null ? $this->bucketFor($user, $deviceToken) : LoginAttemptLimiter::UNKNOWN_BUCKET;
 
-        $this->loginAttemptLimiter->ensureNotLocked($membershipCode, $bucket);
+        // Key the lockout on the account's stored code, not the submitted
+        // spelling: the database matches case/accent/width variants (e.g.
+        // "ÁV-1" finds "AV-1"), so keying on the input would give every
+        // variant a fresh counter and bypass the per-account lockout.
+        $lockKey = $user?->membership_code ?? $membershipCode;
+
+        $this->loginAttemptLimiter->ensureNotLocked($lockKey, $bucket);
 
         // Unknown codes are counted too, so lockouts don't reveal which exist.
         if ($user === null) {
-            $this->loginAttemptLimiter->recordFailure($membershipCode, $bucket);
+            $this->loginAttemptLimiter->recordFailure($lockKey, $bucket);
 
             throw new AuthenticationException(__('messages.invalid_credentials'));
         }
@@ -69,7 +75,7 @@ class AuthService
         }
 
         if (! Hash::check($password, $user->password)) {
-            $this->loginAttemptLimiter->recordFailure($membershipCode, $bucket);
+            $this->loginAttemptLimiter->recordFailure($lockKey, $bucket);
 
             throw new AuthenticationException(__('messages.invalid_credentials'));
         }
@@ -78,7 +84,7 @@ class AuthService
         // until the second factor succeeds, or someone who knows the password
         // could reset it at will and guess MFA codes forever.
         if (! $this->requiresMfa($user)) {
-            $this->loginAttemptLimiter->clear($membershipCode, $bucket);
+            $this->loginAttemptLimiter->clear($lockKey, $bucket);
         }
 
         return $user;
@@ -150,10 +156,17 @@ class AuthService
         }
 
         try {
-            return $this->userRepository->findById((int) ($payload['user_id'] ?? 0));
+            $user = $this->userRepository->findById((int) ($payload['user_id'] ?? 0));
         } catch (ModelNotFoundException) {
             throw new AuthenticationException(__('messages.invalid_or_expired_verification_session'));
         }
+
+        // The account may have been deactivated after the password step.
+        if (! $user->is_active) {
+            throw new AuthenticationException(__('messages.account_inactive'));
+        }
+
+        return $user;
     }
 
     /**

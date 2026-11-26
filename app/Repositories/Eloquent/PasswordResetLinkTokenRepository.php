@@ -38,8 +38,11 @@ class PasswordResetLinkTokenRepository implements PasswordResetLinkTokenReposito
             ->first();
     }
 
-    public function markUsed(PasswordResetLinkToken $token): void
+    public function markUsed(PasswordResetLinkToken $token): bool
     {
-        $token->update(['used_at' => now()]);
+        // Conditional UPDATE: of two concurrent requests only one claims it.
+        return PasswordResetLinkToken::whereKey($token->getKey())
+            ->whereNull('used_at')
+            ->update(['used_at' => now()]) === 1;
     }
 }

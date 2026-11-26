@@ -150,6 +150,36 @@ readonly class UserDTO
     }
 
     /**
+     * OIDC claims each consentable scope releases, matching what the consent
+     * screen tells the user (OAuthScope::description). `sub` is always sent.
+     */
+    public const OIDC_SCOPE_CLAIMS = [
+        'profile' => ['name', 'picture', 'updated_at'],
+        'email' => ['email', 'email_verified'],
+    ];
+
+    /**
+     * Reduce a toOidcArray() payload to the claims the granted scopes cover.
+     * Used for third-party clients; internal clients receive the full array.
+     *
+     * @param  array<string, mixed>  $claims
+     * @param  array<int, string>  $grantedScopes
+     * @return array<string, mixed>
+     */
+    public static function claimsForScopes(array $claims, array $grantedScopes): array
+    {
+        $allowed = ['sub'];
+
+        foreach (self::OIDC_SCOPE_CLAIMS as $scope => $scopeClaims) {
+            if (in_array($scope, $grantedScopes, true)) {
+                $allowed = [...$allowed, ...$scopeClaims];
+            }
+        }
+
+        return array_intersect_key($claims, array_flip($allowed));
+    }
+
+    /**
      * Shape used by the /api/userinfo OIDC endpoint.
      */
     public function toOidcArray(): array

@@ -38,8 +38,11 @@ class AvatarUploadTokenRepository implements AvatarUploadTokenRepositoryContract
             ->first();
     }
 
-    public function markUsed(AvatarUploadToken $token): void
+    public function markUsed(AvatarUploadToken $token): bool
     {
-        $token->update(['used_at' => now()]);
+        // Conditional UPDATE: of two concurrent requests only one claims it.
+        return AvatarUploadToken::whereKey($token->getKey())
+            ->whereNull('used_at')
+            ->update(['used_at' => now()]) === 1;
     }
 }

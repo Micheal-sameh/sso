@@ -25,6 +25,9 @@ class WebhookGuardTest extends TestCase
             'private 192.168.x' => ['https://192.168.1.10/hook'],
             'ftp scheme' => ['ftp://8.8.8.8/hook'],
             'no host' => ['https:///hook'],
+            'carrier-grade NAT' => ['https://100.64.0.1/hook'],
+            'benchmark range' => ['https://198.18.0.1/hook'],
+            'trailing-dot host' => ['https://example.com./hook'],
         ];
     }
 
@@ -33,6 +36,7 @@ class WebhookGuardTest extends TestCase
         $options = WebhookGuard::options('https://8.8.8.8/hook');
 
         $this->assertFalse($options['allow_redirects']);
+        $this->assertSame('', $options['proxy']);
         $this->assertSame(['8.8.8.8:443:8.8.8.8'], $options['curl'][CURLOPT_RESOLVE]);
     }
 }

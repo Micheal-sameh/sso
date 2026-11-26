@@ -11,7 +11,8 @@ return [
     'required' => env('MFA_REQUIRED', true),
 
     // Membership codes exempt from the requirement above (comma-separated in
-    // MFA_EXEMPT_CODES). Defaults to the app-review account only; accounts that
-    // enable MFA themselves are still challenged at login regardless.
-    'exempt_codes' => array_values(array_filter(array_map('trim', explode(',', (string) env('MFA_EXEMPT_CODES', 'E1C1F1NR10'))))),
+    // MFA_EXEMPT_CODES, e.g. the app-review account while a review is running).
+    // Empty by default: an exemption must be an explicit, temporary opt-in.
+    // Accounts that enable MFA themselves are still challenged at login.
+    'exempt_codes' => array_values(array_filter(array_map('trim', explode(',', (string) env('MFA_EXEMPT_CODES', ''))))),
 ];

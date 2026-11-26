@@ -35,12 +35,14 @@ Route::middleware(['auth:api', 'first-party'])->group(function () {
 
     Route::get('/security', [SecurityController::class, 'show']);
     Route::post('/security/mfa/enable', [SecurityController::class, 'mfaEnable']);
-    Route::post('/security/mfa/confirm', [SecurityController::class, 'mfaConfirm']);
-    Route::post('/security/mfa/disable', [SecurityController::class, 'mfaDisable']);
+    // Code-checking routes share the web twins' throttle:mfa limiter, so a
+    // stolen token can't brute-force the TOTP code or the current password.
+    Route::post('/security/mfa/confirm', [SecurityController::class, 'mfaConfirm'])->middleware('throttle:mfa');
+    Route::post('/security/mfa/disable', [SecurityController::class, 'mfaDisable'])->middleware('throttle:mfa');
 
     Route::middleware('mfa.required')->group(function () {
         Route::get('/me', [ProfileController::class, 'me']);
-        Route::post('/security/password', [SecurityController::class, 'updatePassword']);
+        Route::post('/security/password', [SecurityController::class, 'updatePassword'])->middleware('throttle:mfa');
         Route::get('/connected-apps', [ConnectedAppsController::class, 'index']);
         Route::delete('/connected-apps/{tokenId}', [ConnectedAppsController::class, 'revoke']);
     });
