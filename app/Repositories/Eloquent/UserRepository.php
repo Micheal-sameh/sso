@@ -99,6 +99,7 @@ class UserRepository implements UserRepositoryContract
             'email' => $dto->email,
             'phone' => $dto->phone,
             'date_of_birth' => $dto->dateOfBirth,
+            'gender' => $dto->gender,
             'password' => $dto->password,
             'role' => $dto->role,
             'stage_id' => $dto->stageId,

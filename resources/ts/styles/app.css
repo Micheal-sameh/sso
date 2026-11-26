@@ -591,6 +591,25 @@ html .btn.btn-outline-primary:hover {
     padding-right: var(--safe-right);
 }
 
+/* Keep the logo pinned while the link list scrolls. The row cancels the sidebar's
+   top padding (py-4) so it can sit flush against the top edge. */
+.sidebar-main {
+    /* Sticky children stop at the container's padding edge, so the top padding
+       lives on the logo row instead (otherwise links show through above it). */
+    padding-top: 0 !important;
+}
+
+.sidebar-logo-row {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-top: calc(1.5rem + var(--safe-top, 0px));
+    /* Padding instead of the mb-4 margin, so links never show through a gap below the logo. */
+    margin-bottom: 0 !important;
+    padding-bottom: 1.5rem;
+    background: var(--ava-surface);
+}
+
 .sidebar-overlay {
     position: fixed;
     inset: 0;
@@ -620,6 +639,24 @@ html .btn.btn-outline-primary:hover {
     [dir="rtl"] .main-content-area {
         margin-left: 0;
         margin-right: 64px;
+    }
+
+    /* The rail is only 64px wide: a visible scrollbar eats into it and clips the icons,
+       so hide it (the rail still scrolls) and keep the logo inside the rail. */
+    .sidebar-main {
+        scrollbar-width: none;
+    }
+    .sidebar-main::-webkit-scrollbar {
+        display: none;
+    }
+    .sidebar-main:not(:hover) .sidebar-logo-row {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        justify-content: center;
+    }
+    .sidebar-logo-row img {
+        max-width: 100%;
+        height: auto;
     }
 
     .sidebar-main:hover {
@@ -1301,6 +1338,19 @@ html[data-theme="dark"] .step-badge-active { color: var(--ava-bg); }
     justify-content: center;
     gap: 17px;
     color: var(--ava-muted);
+}
+
+/* Welcome hero image */
+.hero-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 20px;
+    box-shadow: var(--ava-shadow);
+}
+.hero-image-sm {
+    max-width: 640px;
+    margin-inline: auto;
 }
 
 /* Launcher hero + app cards */

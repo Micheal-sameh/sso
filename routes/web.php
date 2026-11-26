@@ -6,6 +6,7 @@ use App\Http\Controllers\Account\MyAppsController;
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\BirthdayController;
+use App\Http\Controllers\Admin\BirthdayTemplateController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\GroupController;
@@ -85,12 +86,13 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/apps/{tokenId}', [ConnectedAppsController::class, 'revoke'])->name('apps.revoke');
             });
 
-            Route::get('/more', fn () => Inertia::render('More/Index'))->name('more.index');
-            Route::get('/liturgy', fn () => Inertia::render('Liturgy/Index'))->name('liturgy.index');
-            Route::get('/liturgy/agpeya', fn () => Inertia::render('Liturgy/Agpeya/Index'))->name('liturgy.agpeya.index');
 
             Route::middleware('superadmin')->prefix('admin')->name('admin.')->group(function () {
             Route::get('/birthdays', [BirthdayController::class, 'index'])->name('birthdays.index');
+            Route::get('/birthday-templates', [BirthdayTemplateController::class, 'index'])->name('birthday-templates.index');
+            Route::post('/birthday-templates', [BirthdayTemplateController::class, 'store'])->name('birthday-templates.store');
+            Route::put('/birthday-templates/{birthdayTemplate}', [BirthdayTemplateController::class, 'update'])->name('birthday-templates.update');
+            Route::delete('/birthday-templates/{birthdayTemplate}', [BirthdayTemplateController::class, 'destroy'])->name('birthday-templates.destroy');
 
             Route::get('/users', [UserController::class, 'index'])->name('users.index');
             Route::get('/users/create', [UserController::class, 'create'])->name('users.create');

@@ -1,13 +1,13 @@
 {
   "nav": {
     "birthdays": "أعياد الميلاد",
+    "birthdayTemplates": "قوالب التهنئة",
     "identity": "الهوية",
     "security": "الأمان",
     "myApps": "تطبيقاتي",
     "connectedApps": "التطبيقات المرتبطة",
     "profile": "الملف الشخصي",
     "apps": "التطبيقات",
-    "more": "المزيد",
     "manageSso": "إدارة SSO",
     "adminConsole": "لوحة الإدارة",
     "home": "الرئيسية",

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\FamilyRole;
+use App\Enums\Gender;
 use App\Enums\UserRole;
 use App\Notifications\ResetPasswordNotification;
 use App\Traits\HasAuditLog;
@@ -34,6 +35,7 @@ class User extends Authenticatable implements HasMedia
         'email',
         'phone',
         'date_of_birth',
+        'gender',
         'password',
         'role',
         'stage_id',
@@ -54,6 +56,7 @@ class User extends Authenticatable implements HasMedia
         return [
             'role' => UserRole::class,
             'family_role' => FamilyRole::class,
+            'gender' => Gender::class,
             'is_active' => 'boolean',
             'requires_data_update' => 'boolean',
             'email_verified_at' => 'datetime',

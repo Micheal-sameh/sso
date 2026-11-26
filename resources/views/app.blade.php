@@ -26,6 +26,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+    {{-- Start the hero banner download with the HTML instead of waiting for React to render it.
+         Keep in sync with resources/ts/components/shared/HeroImage.tsx. --}}
+    @if (in_array($page['component'] ?? null, ['Welcome', 'Account/MyApps'], true))
+        <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+              imagesrcset="/images/hero-banner-768.webp 768w, /images/hero-banner-1376.webp 1376w"
+              imagesizes="{{ $page['component'] === 'Welcome' ? '(min-width: 1400px) 1296px, 100vw' : '(min-width: 700px) 640px, 100vw' }}">
+    @endif
+
     @viteReactRefresh
     @vite(['resources/ts/app.tsx'])
     @inertiaHead

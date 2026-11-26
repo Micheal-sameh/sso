@@ -82,6 +82,7 @@ export interface User {
     email: string | null
     phone: string | null
     date_of_birth: string | null
+    gender: 'male' | 'female' | null
     avatar: string | null
     role: 'superadmin' | 'admin' | 'secretary' | 'user'
     is_active: boolean

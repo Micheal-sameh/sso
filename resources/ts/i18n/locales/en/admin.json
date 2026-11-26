@@ -171,11 +171,47 @@
     "onDateDescription": "Users whose birthday falls on {{date}} (any year).",
     "empty": "No birthdays on this day.",
     "wish": "Wish",
+    "noPhone": "No phone number saved: WhatsApp will open with the message so you can pick the contact.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyPrompt": "Copy this message:",
     "wishWhatsAppMessage": "Happy Birthday, {{name}}! 🎉 Wishing you a wonderful day.",
     "table": {
       "birthday": "Birthday",
       "dob": "Date of Birth",
       "age": "Age"
+    }
+  },
+  "birthdayTemplates": {
+    "title": "Birthday Templates",
+    "description": "Messages sent with the Wish button on the Birthdays page. When several templates match a user, the one with the highest priority is used; with no match, the default message is used.",
+    "add": "Add Template",
+    "empty": "No birthday templates yet.",
+    "confirmDelete": "Delete the template \"{{name}}\"?",
+    "placeholders": "Placeholders: {name} full name, {first_name} first name, {age} age turned.",
+    "table": {
+      "name": "Name",
+      "targets": "Applies to",
+      "priority": "Priority",
+      "status": "Status"
+    },
+    "everyone": "Everyone",
+    "active": "Active",
+    "inactive": "Inactive",
+    "modal": {
+      "createTitle": "New Birthday Template",
+      "editTitle": "Edit \"{{name}}\"",
+      "name": "Name",
+      "message": "Message",
+      "stage": "Stage",
+      "group": "Group",
+      "gender": "Gender",
+      "anyStage": "Any stage",
+      "anyGroup": "Any group",
+      "anyGender": "Any gender",
+      "priority": "Priority",
+      "priorityHelp": "Higher numbers win when several templates match.",
+      "isActive": "Active"
     }
   },
   "groupShow": {
@@ -232,11 +268,17 @@
     "backToUsers": "Back to Users",
     "happyBirthday": "🎉 Happy Birthday, {{name}}!",
     "removePhoto": "Remove photo",
+    "gender": {
+      "unspecified": "Not specified",
+      "male": "Male",
+      "female": "Female"
+    },
     "fields": {
       "name": "Name",
       "email": "Email",
       "phone": "Phone",
       "dob": "Date of Birth",
+      "gender": "Gender",
       "membershipCode": "Membership Code",
       "password": "Password",
       "confirmPassword": "Confirm Password",

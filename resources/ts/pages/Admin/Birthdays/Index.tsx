@@ -8,7 +8,7 @@ import { calculateAge, formatDateDMY } from '@/lib/date'
 import type { User } from '@/types'
 
 interface IndexProps {
-    users: User[]
+    users: (User & { wish_message: string | null })[]
     date: string
     to: string | null
     today: string
@@ -17,6 +17,7 @@ interface IndexProps {
 export default function Index({ users, date, to, today }: IndexProps) {
     const { t } = useTranslation('admin')
     const [rangeMode, setRangeMode] = useState(to !== null)
+    const [copiedId, setCopiedId] = useState<number | null>(null)
     const isRange = to !== null
     const isToday = !isRange && date === today
 
@@ -60,14 +61,27 @@ export default function Index({ users, date, to, today }: IndexProps) {
         return candidate >= date ? candidate : `${startYear + 1}-${month}-${day}`
     }
 
-    const wishHappyBirthday = (user: User) => {
-        if (!user.phone) {
-            return
-        }
+    type BirthdayUser = User & { wish_message: string | null }
 
-        const message = t('birthdays.wishWhatsAppMessage', { name: user.name })
-        const phoneDigits = user.phone.replace(/\D/g, '')
-        window.open(`https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
+    const messageFor = (user: BirthdayUser) => user.wish_message ?? t('birthdays.wishWhatsAppMessage', { name: user.name })
+
+    // Opens the user's WhatsApp chat with the message prefilled; without a saved phone,
+    // WhatsApp opens with the message and lets the admin pick the contact.
+    const sendWhatsApp = (user: BirthdayUser) => {
+        const phoneDigits = user.phone?.replace(/\D/g, '') ?? ''
+        window.open(`https://wa.me/${phoneDigits}?text=${encodeURIComponent(messageFor(user))}`, '_blank', 'noopener,noreferrer')
+    }
+
+    const copyMessage = (user: BirthdayUser) => {
+        const message = messageFor(user)
+
+        navigator.clipboard
+            ?.writeText(message)
+            .then(() => {
+                setCopiedId(user.id)
+                window.setTimeout(() => setCopiedId((current) => (current === user.id ? null : current)), 2000)
+            })
+            .catch(() => window.prompt(t('birthdays.copyPrompt'), message))
     }
 
     return (
@@ -172,16 +186,19 @@ export default function Index({ users, date, to, today }: IndexProps) {
                                         {calculateAge(user.date_of_birth, birthdayInRange(user.date_of_birth) ?? date)}
                                     </td>
                                     <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
-                                        {user.phone && (
-                                            <button
-                                                type="button"
-                                                className="btn btn-sm btn-outline-primary"
-                                                onClick={() => wishHappyBirthday(user)}
-                                            >
-                                                <i className="bi bi-whatsapp me-1" />
-                                                {t('birthdays.wish')}
-                                            </button>
-                                        )}
+                                        <button
+                                            type="button"
+                                            className="btn btn-sm btn-outline-primary me-1"
+                                            onClick={() => sendWhatsApp(user)}
+                                            title={user.phone ? undefined : t('birthdays.noPhone')}
+                                        >
+                                            <i className="bi bi-whatsapp me-1" />
+                                            {t('birthdays.wish')}
+                                        </button>
+                                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => copyMessage(user)}>
+                                            <i className={`bi ${copiedId === user.id ? 'bi-check2' : 'bi-clipboard'} me-1`} />
+                                            {copiedId === user.id ? t('birthdays.copied') : t('birthdays.copy')}
+                                        </button>
                                     </td>
                                 </tr>
                             ))}

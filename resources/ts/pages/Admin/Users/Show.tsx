@@ -266,6 +266,12 @@ export default function Show({ viewedUser, tokens, specificClients, groups }: Sh
                                 {formatDateDMY(viewedUser.date_of_birth) ?? t('users.dobNotSet')}
                                 {dobAge !== null && <span>&nbsp;{t('users.ageYears', { age: dobAge })}</span>}
                             </span>
+                            {viewedUser.gender && (
+                                <span className="d-inline-flex align-items-center gap-1">
+                                    <i className={`bi ${viewedUser.gender === 'male' ? 'bi-gender-male' : 'bi-gender-female'}`} />
+                                    {t(`users.gender.${viewedUser.gender}`)}
+                                </span>
+                            )}
                         </div>
                         <div className="d-flex flex-wrap gap-2 chips-lg">
                             <span className="code-chip text-uppercase">{viewedUser.membership_code}</span>

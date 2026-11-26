@@ -13,6 +13,7 @@ interface CreateForm {
     email: string
     phone: string
     date_of_birth: string
+    gender: string
     membership_code: string
     password: string
     password_confirmation: string
@@ -29,6 +30,7 @@ export default function Create({ stages }: CreateProps) {
         email: '',
         phone: '',
         date_of_birth: '',
+        gender: '',
         membership_code: '',
         password: '',
         password_confirmation: '',
@@ -92,6 +94,21 @@ export default function Create({ stages }: CreateProps) {
                         {form.errors.date_of_birth && (
                             <div className="text-danger small mt-1">{form.errors.date_of_birth}</div>
                         )}
+                    </div>
+
+                    <div className="mb-3">
+                        <label className="form-label" htmlFor="gender">{t('users.fields.gender')}</label>
+                        <select
+                            id="gender"
+                            className="form-select"
+                            value={form.data.gender}
+                            onChange={(e) => form.setData('gender', e.target.value)}
+                        >
+                            <option value="">{t('users.gender.unspecified')}</option>
+                            <option value="male">{t('users.gender.male')}</option>
+                            <option value="female">{t('users.gender.female')}</option>
+                        </select>
+                        {form.errors.gender && <div className="text-danger small mt-1">{form.errors.gender}</div>}
                     </div>
 
                     <div className="mb-3">

@@ -1,8 +1,7 @@
-import { usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import HeroImage from '@/components/shared/HeroImage'
 import AppLayout from '@/components/layouts/AppLayout'
 import AppCard from '@/components/shared/AppCard'
-import type { SharedProps } from '@/types'
 
 interface MyApp {
     id: string
@@ -13,30 +12,10 @@ interface MyApp {
 
 export default function MyApps({ apps }: { apps: MyApp[] }) {
     const { t } = useTranslation('common')
-    const user = usePage<SharedProps>().props.auth.user
-    const firstName = user?.name.trim().split(/\s+/)[0] ?? ''
 
     return (
         <AppLayout>
-            <section className="hero-banner mb-4">
-                <div>
-                    <span className="hero-pill">
-                        <i className="bi bi-stars" />
-                        {t('brand.welcomeBack', { name: firstName })}
-                    </span>
-                    <h2 className="mb-2">{t('welcome.heroTitle')}</h2>
-                    <p className="mb-0">{t('welcome.heroDescription')}</p>
-                </div>
-                <div className="hero-art d-none d-sm-grid">
-                    <i className="bi bi-shield-check" />
-                    <span className="hero-orbit hero-orbit-one">
-                        <i className="bi bi-person" />
-                    </span>
-                    <span className="hero-orbit hero-orbit-two">
-                        <i className="bi bi-key" />
-                    </span>
-                </div>
-            </section>
+            <HeroImage alt={t('welcome.heroTitle')} sizes="(min-width: 700px) 640px, 100vw" className="hero-image-sm mb-4" />
 
             <div className="section-heading">
                 <div>

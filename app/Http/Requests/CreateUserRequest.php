@@ -18,6 +18,7 @@ class CreateUserRequest extends FormRequest
             'email' => ['nullable', 'email', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', 'in:male,female'],
             'membership_code' => ['required', 'string', 'max:255', 'unique:users,membership_code'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'in:superadmin,admin,secretary,user'],

@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AppCard from '@/components/shared/AppCard'
 import AvaLogo from '@/components/shared/AvaLogo'
+import HeroImage from '@/components/shared/HeroImage'
 import UserMenu from '@/components/shared/UserMenu'
 import type { SharedProps } from '@/types'
 
@@ -41,41 +42,16 @@ export default function Welcome({ apps = [] }: { apps?: AccessibleApp[] }) {
             </header>
 
             <section className="container pt-4 pt-md-5 pb-4">
-                <div className="hero-banner">
-                    <div>
-                        <span className="hero-pill">
-                            <i className="bi bi-stars" />
-                            {t('welcome.eyebrow')}
-                        </span>
-                        <h1 className="mb-3">{t('welcome.heroTitle')}</h1>
-                        <p className="mb-4">{t('welcome.heroDescription')}</p>
-                        {user && (
-                            <p className="mb-4">
-                                <strong className="text-white">{t('welcome.signedInAs', { name: user.name })}</strong>
-                                <br />
-                                {t('welcome.signedInHint')}
-                            </p>
-                        )}
-                        <div className="d-flex gap-2 flex-wrap">
-                            {!user && (
-                                <Link href="/login" className="btn btn-primary">
-                                    {t('welcome.signInToYourAccount')}
-                                </Link>
-                            )}
-                            <a href="#features" className="btn btn-outline-primary">
-                                {t('welcome.learnMore')}
-                            </a>
-                        </div>
-                    </div>
-                    <div className="hero-art d-none d-md-grid">
-                        <i className="bi bi-shield-check" />
-                        <span className="hero-orbit hero-orbit-one">
-                            <i className="bi bi-person" />
-                        </span>
-                        <span className="hero-orbit hero-orbit-two">
-                            <i className="bi bi-key" />
-                        </span>
-                    </div>
+                <HeroImage alt={t('welcome.heroTitle')} sizes="(min-width: 1400px) 1296px, 100vw" />
+                <div className="d-flex gap-2 flex-wrap justify-content-center mt-3">
+                    {!user && (
+                        <Link href="/login" className="btn btn-primary">
+                            {t('welcome.signInToYourAccount')}
+                        </Link>
+                    )}
+                    <a href="#features" className="btn btn-outline-primary">
+                        {t('welcome.learnMore')}
+                    </a>
                 </div>
             </section>
 

@@ -76,6 +76,11 @@ return [
     'stage_updated' => 'تم تحديث المرحلة بنجاح.',
     'stage_deleted' => 'تم حذف المرحلة.',
 
+    // Birthday templates
+    'birthday_template_created' => 'تم إنشاء قالب عيد الميلاد بنجاح.',
+    'birthday_template_updated' => 'تم تحديث قالب عيد الميلاد بنجاح.',
+    'birthday_template_deleted' => 'تم حذف قالب عيد الميلاد.',
+
     // Groups
     'group_created' => 'تم إنشاء المجموعة بنجاح.',
     'group_updated' => 'تم تحديث المجموعة بنجاح.',

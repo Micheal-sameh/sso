@@ -72,6 +72,7 @@ class UserService
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
             'date_of_birth' => $validated['date_of_birth'] ?? null,
+            'gender' => $validated['gender'] ?? null,
             'stage_id' => $validated['stage_id'],
             'role' => $newRole,
         ]);

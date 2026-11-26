@@ -22,6 +22,7 @@ export default function AdminLayout({ children, title, action }: AdminLayoutProp
             links: [
                 { href: '/admin/users', label: t('nav.users'), icon: 'bi-people' },
                 { href: '/admin/birthdays', label: t('nav.birthdays'), icon: 'bi-cake2' },
+                { href: '/admin/birthday-templates', label: t('nav.birthdayTemplates'), icon: 'bi-chat-heart' },
                 { href: '/admin/admins', label: t('nav.ssoAdmins'), icon: 'bi-shield-check' },
                 { href: '/admin/groups', label: t('nav.groups'), icon: 'bi-collection' },
                 { href: '/admin/families', label: t('nav.families'), icon: 'bi-house-heart' },

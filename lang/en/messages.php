@@ -76,6 +76,11 @@ return [
     'stage_updated' => 'Stage updated successfully.',
     'stage_deleted' => 'Stage deleted.',
 
+    // Birthday templates
+    'birthday_template_created' => 'Birthday template created successfully.',
+    'birthday_template_updated' => 'Birthday template updated successfully.',
+    'birthday_template_deleted' => 'Birthday template deleted.',
+
     // Groups
     'group_created' => 'Group created successfully.',
     'group_updated' => 'Group updated successfully.',

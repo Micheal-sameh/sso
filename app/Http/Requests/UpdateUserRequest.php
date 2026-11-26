@@ -21,6 +21,7 @@ class UpdateUserRequest extends FormRequest
             'email' => ['nullable', 'email', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:30'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', 'in:male,female'],
             'role' => ['required', 'in:superadmin,admin,secretary,user'],
             'stage_id' => ['required', 'integer', 'exists:stages,id'],
             'avatar' => ['nullable', 'image', 'max:2048'],

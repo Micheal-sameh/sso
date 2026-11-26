@@ -2,8 +2,10 @@
 // (Inertia pages carrying CSRF tokens and session-scoped props), so we never
 // cache navigations or API/data responses — only the versioned, immutable
 // Vite build assets (hashed filenames) are safe to cache aggressively.
-const CACHE_NAME = 'avarewase-static-v1';
+const CACHE_NAME = 'avarewase-static-v2';
 const STATIC_PATH_PREFIXES = ['/build/', '/icons/'];
+// Public images keep stable names, so serve them from cache but refresh them in the background.
+const REVALIDATED_PATH_PREFIXES = ['/images/'];
 
 self.addEventListener('install', (event) => {
     self.skipWaiting();
@@ -38,6 +40,28 @@ self.addEventListener('fetch', (event) => {
                 const response = await fetch(event.request);
                 if (response.ok) cache.put(event.request, response.clone());
                 return response;
+            }),
+        );
+        return;
+    }
+
+    if (REVALIDATED_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+        event.respondWith(
+            caches.open(CACHE_NAME).then(async (cache) => {
+                const cached = await cache.match(event.request);
+                const network = fetch(event.request)
+                    .then((response) => {
+                        if (response.ok) cache.put(event.request, response.clone());
+                        return response;
+                    })
+                    .catch(() => cached);
+
+                if (cached) {
+                    event.waitUntil(network);
+                    return cached;
+                }
+
+                return network;
             }),
         );
         return;
