@@ -30,7 +30,7 @@
     "logOutConfirm": "Are you sure you want to log out?"
   },
   "brand": {
-    "securedBy": "Secured by Avarewase Identity",
+    "securedBy": "Secured by Ava Rewase Identity",
     "welcomeBack": "Welcome back, {{name}}",
     "connectedServices": "Connected services",
     "appsAvailable_one": "{{count}} available",
@@ -102,8 +102,8 @@
   "welcome": {
     "signIn": "Sign In",
     "eyebrow": "Identity & Access Management",
-    "heroTitle": "One identity for every Avarewase app",
-    "heroDescription": "Avarewase Auth is the central sign-on provider for your organization — a single secure account that connects to every app you use, protected by two-factor authentication and managed from one admin console.",
+    "heroTitle": "One identity for every Ava Rewase app",
+    "heroDescription": "Ava Rewase Auth is the central sign-on provider for your organization — a single secure account that connects to every app you use, protected by two-factor authentication and managed from one admin console.",
     "signInToYourAccount": "Sign In to Your Account",
     "signedInAs": "Signed in as {{name}}",
     "signedInHint": "You are signed in. Return to your app to continue.",
@@ -112,7 +112,7 @@
     "noApps": "No apps have been shared with your account yet.",
     "openApp": "Open",
     "learnMore": "Learn More",
-    "footer": "© {{year}} Avarewase Auth. All rights reserved.",
+    "footer": "© {{year}} Ava Rewase Auth. All rights reserved.",
     "features": {
       "sso": {
         "title": "Single Sign-On",
@@ -149,12 +149,12 @@
     "choosePhoto": "Choose a photo",
     "uploadPhoto": "Upload Photo",
     "removePhoto": "Remove photo",
-    "poweredBy": "Powered by Avarewase Auth"
+    "poweredBy": "Powered by Ava Rewase Auth"
   },
   "about": {
     "eyebrow": "About",
-    "title": "About Avarewase Account",
-    "intro": "Avarewase Account is the single sign-in for the church services of Ava Rewase. One account, protected by two-factor authentication, opens every service you have been given access to, so you no longer need a separate username and password for each one.",
+    "title": "About Ava Rewase Account",
+    "intro": "Ava Rewase Account is the single sign-in for the church services of Ava Rewase. One account, protected by two-factor authentication, opens every service you have been given access to, so you no longer need a separate username and password for each one.",
     "points": {
       "oneAccount": {
         "title": "One account",
@@ -170,7 +170,7 @@
       }
     },
     "servicesTitle": "Our services",
-    "servicesDescription": "Avarewase Account connects you to the church services below.",
+    "servicesDescription": "Ava Rewase Account connects you to the church services below.",
     "services": {
       "arcdb": "Ava Rewase Church Database (ARCDB)",
       "kenisty": "Kenisty",
@@ -181,7 +181,7 @@
       "odoo": "Odoo"
     },
     "builtByTitle": "Who builds it",
-    "builtBy": "Avarewase Account is developed and maintained by the AvaRewase Development Center.",
+    "builtBy": "Ava Rewase Account is developed and maintained by the Ava Rewase Development Center.",
     "goHome": "Go to my apps"
   }
 }

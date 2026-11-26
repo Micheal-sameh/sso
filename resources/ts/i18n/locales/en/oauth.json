@@ -1,21 +1,21 @@
 {
   "accessDenied": {
     "title": "Access Denied",
-    "description": "Your Avarewase account doesn't have access to <strong>{{clientName}}</strong>. Contact an administrator if you believe this is a mistake.",
+    "description": "Your Ava Rewase account doesn't have access to <strong>{{clientName}}</strong>. Contact an administrator if you believe this is a mistake.",
     "backToAccount": "Back to My Account"
   },
   "authorize": {
-    "wantsToAccess": "{{clientName}} wants to access your Avarewase account",
+    "wantsToAccess": "{{clientName}} wants to access your Ava Rewase account",
     "thisWillAllow": "This will allow {{clientName}} to:",
     "deny": "Deny",
     "allowAccess": "Allow Access",
     "switchAccount": "Switch to a signed-in account",
     "useAnotherAccount": "Not you? Sign in with another account",
-    "revokeNotice": "You can revoke access at any time in your Avarewase Security Settings."
+    "revokeNotice": "You can revoke access at any time in your Ava Rewase Security Settings."
   },
   "profileUpdateRequired": {
     "title": "Update Your Data",
-    "description": "Your Avarewase account needs to be updated before you can sign in to <strong>{{clientName}}</strong>. Contact an administrator to update your details, then try again.",
+    "description": "Your Ava Rewase account needs to be updated before you can sign in to <strong>{{clientName}}</strong>. Contact an administrator to update your details, then try again.",
     "backToAccount": "Back to My Account"
   }
 }

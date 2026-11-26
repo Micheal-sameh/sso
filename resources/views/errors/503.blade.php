@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Down for Maintenance - {{ config('app.name', 'Avarewase Auth') }}</title>
+    <title>Down for Maintenance - {{ config('app.name', 'Ava Rewase Auth') }}</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -44,7 +44,7 @@
 <body>
     <div class="card">
         <div class="logo">
-            <img src="/images/logo-240.webp" alt="Avarewase" width="44" height="36" style="object-fit: contain;">
+            <img src="/images/logo-240.webp" alt="Ava Rewase" width="44" height="36" style="object-fit: contain;">
         </div>
 
         <div class="icon-tile">

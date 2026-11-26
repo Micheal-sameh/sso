@@ -1,21 +1,21 @@
 {
   "accessDenied": {
     "title": "تم رفض الوصول",
-    "description": "لا يملك حسابك في Avarewase صلاحية الوصول إلى <strong>{{clientName}}</strong>. تواصل مع أحد المسؤولين إذا كنت تعتقد أن هذا خطأ.",
+    "description": "لا يملك حسابك في Ava Rewase صلاحية الوصول إلى <strong>{{clientName}}</strong>. تواصل مع أحد المسؤولين إذا كنت تعتقد أن هذا خطأ.",
     "backToAccount": "العودة إلى حسابي"
   },
   "authorize": {
-    "wantsToAccess": "يريد {{clientName}} الوصول إلى حسابك في Avarewase",
+    "wantsToAccess": "يريد {{clientName}} الوصول إلى حسابك في Ava Rewase",
     "thisWillAllow": "سيتيح هذا لتطبيق {{clientName}}:",
     "deny": "رفض",
     "allowAccess": "السماح بالوصول",
     "switchAccount": "التبديل إلى حساب مسجَّل الدخول",
     "useAnotherAccount": "لست أنت؟ سجّل الدخول بحساب آخر",
-    "revokeNotice": "يمكنك إلغاء الوصول في أي وقت من إعدادات الأمان في Avarewase."
+    "revokeNotice": "يمكنك إلغاء الوصول في أي وقت من إعدادات الأمان في Ava Rewase."
   },
   "profileUpdateRequired": {
     "title": "حدّث بياناتك",
-    "description": "يحتاج حسابك في Avarewase إلى التحديث قبل أن تتمكن من تسجيل الدخول إلى <strong>{{clientName}}</strong>. تواصل مع أحد المسؤولين لتحديث بياناتك، ثم أعد المحاولة.",
+    "description": "يحتاج حسابك في Ava Rewase إلى التحديث قبل أن تتمكن من تسجيل الدخول إلى <strong>{{clientName}}</strong>. تواصل مع أحد المسؤولين لتحديث بياناتك، ثم أعد المحاولة.",
     "backToAccount": "العودة إلى حسابي"
   }
 }

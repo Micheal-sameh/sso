@@ -8,7 +8,7 @@ export default function AvaLogo({ size = 40 }: AvaLogoProps) {
     return (
         <img
             src="/images/logo-240.webp"
-            alt="Avarewase"
+            alt="Ava Rewase"
             width={size * LOGO_ASPECT_RATIO}
             height={size}
             style={{ objectFit: 'contain' }}

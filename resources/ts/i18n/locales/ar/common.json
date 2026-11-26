@@ -30,7 +30,7 @@
     "logOutConfirm": "هل أنت متأكد أنك تريد تسجيل الخروج؟"
   },
   "brand": {
-    "securedBy": "محمي بواسطة هوية Avarewase",
+    "securedBy": "محمي بواسطة هوية Ava Rewase",
     "welcomeBack": "مرحبًا بعودتك، {{name}}",
     "connectedServices": "الخدمات المتصلة",
     "appsAvailable_zero": "لا يوجد",
@@ -106,8 +106,8 @@
   "welcome": {
     "signIn": "تسجيل الدخول",
     "eyebrow": "إدارة الهوية والوصول",
-    "heroTitle": "هوية واحدة لكل تطبيقات Avarewase",
-    "heroDescription": "Avarewase Auth هو مزود تسجيل الدخول المركزي لمؤسستك — حساب آمن واحد يتصل بكل التطبيقات التي تستخدمها، محمي بالتحقق بخطوتين ومُدار من لوحة تحكم واحدة.",
+    "heroTitle": "هوية واحدة لكل تطبيقات Ava Rewase",
+    "heroDescription": "Ava Rewase Auth هو مزود تسجيل الدخول المركزي لمؤسستك — حساب آمن واحد يتصل بكل التطبيقات التي تستخدمها، محمي بالتحقق بخطوتين ومُدار من لوحة تحكم واحدة.",
     "signInToYourAccount": "سجّل الدخول إلى حسابك",
     "signedInAs": "تم تسجيل الدخول باسم {{name}}",
     "signedInHint": "أنت مسجّل الدخول. ارجع إلى تطبيقك للمتابعة.",
@@ -116,7 +116,7 @@
     "noApps": "لم تتم مشاركة أي تطبيق مع حسابك بعد.",
     "openApp": "فتح",
     "learnMore": "اعرف المزيد",
-    "footer": "© {{year}} Avarewase Auth. جميع الحقوق محفوظة.",
+    "footer": "© {{year}} Ava Rewase Auth. جميع الحقوق محفوظة.",
     "features": {
       "sso": {
         "title": "تسجيل الدخول الموحد",
@@ -153,12 +153,12 @@
     "choosePhoto": "اختر صورة",
     "uploadPhoto": "رفع الصورة",
     "removePhoto": "حذف الصورة",
-    "poweredBy": "بدعم من Avarewase Auth"
+    "poweredBy": "بدعم من Ava Rewase Auth"
   },
   "about": {
     "eyebrow": "من نحن",
-    "title": "عن حساب Avarewase",
-    "intro": "حساب Avarewase هو تسجيل الدخول الموحد لخدمات كنيسة الأنبا رويس. حساب واحد، محمي بالتحقق بخطوتين، يفتح لك كل الخدمات المتاحة لك، فلا تحتاج إلى اسم مستخدم وكلمة مرور منفصلين لكل خدمة.",
+    "title": "عن حساب Ava Rewase",
+    "intro": "حساب Ava Rewase هو تسجيل الدخول الموحد لخدمات كنيسة الأنبا رويس. حساب واحد، محمي بالتحقق بخطوتين، يفتح لك كل الخدمات المتاحة لك، فلا تحتاج إلى اسم مستخدم وكلمة مرور منفصلين لكل خدمة.",
     "points": {
       "oneAccount": {
         "title": "حساب واحد",
@@ -174,7 +174,7 @@
       }
     },
     "servicesTitle": "خدماتنا",
-    "servicesDescription": "يربطك حساب Avarewase بخدمات الكنيسة التالية.",
+    "servicesDescription": "يربطك حساب Ava Rewase بخدمات الكنيسة التالية.",
     "services": {
       "arcdb": "قاعدة بيانات الكنيسة بالأنبا رويس (ARCDB)",
       "kenisty": "كنيستي",
@@ -185,7 +185,7 @@
       "odoo": "Odoo"
     },
     "builtByTitle": "من يطوّره",
-    "builtBy": "يطوّر حساب Avarewase ويديره AvaRewase Development Center.",
+    "builtBy": "يطوّر حساب Ava Rewase ويديره Ava Rewase Development Center.",
     "goHome": "الذهاب إلى تطبيقاتي"
   }
 }
