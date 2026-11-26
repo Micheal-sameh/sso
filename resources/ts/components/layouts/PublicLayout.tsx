@@ -13,7 +13,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="welcome-page">
-            <header className="welcome-header d-flex align-items-center justify-content-between px-4 py-3">
+            <header className="welcome-header d-flex align-items-center justify-content-between px-4 pb-3">
                 <Link href="/" className="text-decoration-none" aria-label={t('nav.home')}>
                     <AvaLogo size={36} />
                 </Link>

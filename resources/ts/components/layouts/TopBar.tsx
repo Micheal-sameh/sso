@@ -14,7 +14,7 @@ export default function TopBar({ onToggleSidebar }: TopBarProps) {
     const { auth } = usePage<SharedProps>().props
 
     return (
-        <div className="topbar d-flex justify-content-between align-items-center border-bottom px-3 px-md-4 py-3 gap-2">
+        <div className="topbar d-flex justify-content-between align-items-center border-bottom px-3 px-md-4 pb-3 gap-2">
             {auth.user?.is_admin && (
                 <button
                     type="button"

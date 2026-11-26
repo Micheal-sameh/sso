@@ -523,6 +523,8 @@ html .btn.btn-outline-primary:hover {
     position: sticky;
     top: 0;
     z-index: 10;
+    /* Clear the iOS status bar (black-translucent + viewport-fit=cover). */
+    padding-top: calc(1rem + var(--safe-top));
 }
 .welcome-hero {
     background:
@@ -772,7 +774,7 @@ html .btn.btn-outline-primary:hover {
     position: sticky;
     top: 0;
     z-index: 10;
-    padding-top: calc(0.75rem + max(var(--safe-top), 24px));
+    padding-top: calc(1rem + var(--safe-top));
     background: color-mix(in srgb, var(--ava-surface) 88%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
