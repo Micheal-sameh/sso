@@ -107,6 +107,21 @@ class User extends Authenticatable implements HasMedia
         return $query->where('role', $role);
     }
 
+    /**
+     * Plain "user" accounts exist only to sign in to other apps via OAuth;
+     * every other role can use this app's own dashboard.
+     */
+    public function canAccessDashboard(): bool
+    {
+        return $this->role !== UserRole::User;
+    }
+
+    /** Where this user lands after signing in or opening "/". */
+    public function homeRoute(): string
+    {
+        return $this->canAccessDashboard() ? 'account.my-apps' : 'welcome';
+    }
+
     public function getAvatarUrlAttribute(): ?string
     {
         $media = $this->getFirstMedia('avatar');

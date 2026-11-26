@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\UserRole;
 use App\Services\ClientAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +15,7 @@ class WelcomeController extends BaseController
     ) {}
 
     /**
-     * Landing page. Dashboard users go straight to their account; guests see
+     * Landing page. Dashboard users go straight to their home (My Apps); guests see
      * the marketing page; plain "user" accounts (no dashboard) see the apps
      * they have been given access to so they can sign in to one from here.
      */
@@ -24,8 +23,8 @@ class WelcomeController extends BaseController
     {
         $user = $request->user();
 
-        if ($user !== null && $user->role !== UserRole::User) {
-            return redirect()->route('account.show');
+        if ($user?->canAccessDashboard()) {
+            return redirect()->route($user->homeRoute());
         }
 
         return Inertia::render('Welcome', [

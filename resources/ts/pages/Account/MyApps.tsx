@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import HeroImage from '@/components/shared/HeroImage'
+import PartnersBanner from '@/components/shared/PartnersBanner'
 import AppLayout from '@/components/layouts/AppLayout'
 import AppCard from '@/components/shared/AppCard'
 
@@ -39,6 +40,8 @@ export default function MyApps({ apps }: { apps: MyApp[] }) {
                     ))}
                 </div>
             )}
+
+            <PartnersBanner className="mt-5" />
         </AppLayout>
     )
 }

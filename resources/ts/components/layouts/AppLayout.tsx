@@ -24,16 +24,16 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
         { href: '/account/mfa', label: t('nav.security'), icon: 'bi-shield-lock' },
         { href: '/account/my-apps', label: t('nav.myApps'), icon: 'bi-box-arrow-up-right' },
         { href: '/account/apps', label: t('nav.connectedApps'), icon: 'bi-grid' },
+        { href: '/about', label: t('nav.about'), icon: 'bi-info-circle' },
     ]
 
     const adminLink: SidebarLink = { href: '/admin/users', label: t('nav.manageSso'), icon: 'bi-speedometer2' }
 
-    // Figma's mobile tabs: Home / Account (/ Admin for admins).
+    // Mobile tabs, with Home in the middle. Admins reach the console from the sidebar.
     const bottomNavLinks: SidebarLink[] = [
-        { href: '/account/my-apps', label: t('nav.home'), icon: 'bi-grid-1x2' },
         { href: '/account', label: t('nav.account'), icon: 'bi-person' },
-        ...(auth.user?.is_admin ? [{ href: '/admin/users', label: t('nav.admin'), icon: 'bi-gear' }] : []),
-    ]
+        { href: '/account/my-apps', label: t('nav.home'), icon: 'bi-house-door' },
+        { href: '/account/mfa', label: t('nav.security'), icon: 'bi-shield-lock' },    ]
 
     const footerLinks = auth.user?.is_admin ? [adminLink] : undefined
 

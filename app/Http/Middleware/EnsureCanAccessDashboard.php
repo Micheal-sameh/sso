@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\UserRole;
 use App\Services\AuthService;
 use Closure;
 use Illuminate\Http\Request;
@@ -24,7 +23,7 @@ class EnsureCanAccessDashboard
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->role !== UserRole::User) {
+        if ($request->user()?->canAccessDashboard() ?? true) {
             return $next($request);
         }
 

@@ -1,9 +1,9 @@
 import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import PublicLayout from '@/components/layouts/PublicLayout'
 import AppCard from '@/components/shared/AppCard'
-import AvaLogo from '@/components/shared/AvaLogo'
 import HeroImage from '@/components/shared/HeroImage'
-import UserMenu from '@/components/shared/UserMenu'
+import PartnersBanner from '@/components/shared/PartnersBanner'
 import type { SharedProps } from '@/types'
 
 const FEATURE_KEYS = ['sso', 'mfa', 'directory', 'accessControl', 'recovery', 'integrations'] as const
@@ -29,20 +29,9 @@ export default function Welcome({ apps = [] }: { apps?: AccessibleApp[] }) {
     const user = usePage<SharedProps>().props.auth.user
 
     return (
-        <div className="welcome-page">
-            <header className="welcome-header d-flex align-items-center justify-content-between px-4 py-3">
-                <AvaLogo size={36} />
-                {user ? (
-                    <UserMenu />
-                ) : (
-                    <Link href="/login" className="btn btn-primary btn-sm">
-                        {t('welcome.signIn')}
-                    </Link>
-                )}
-            </header>
-
+        <PublicLayout>
             <section className="container pt-4 pt-md-5 pb-4">
-                <HeroImage alt={t('welcome.heroTitle')} sizes="(min-width: 1400px) 1296px, 100vw" />
+                <HeroImage alt={t('welcome.heroTitle')} sizes="(min-width: 920px) 880px, 100vw" className="hero-image-md" />
                 <div className="d-flex gap-2 flex-wrap justify-content-center mt-3">
                     {!user && (
                         <Link href="/login" className="btn btn-primary">
@@ -88,9 +77,9 @@ export default function Welcome({ apps = [] }: { apps?: AccessibleApp[] }) {
                 </div>
             </section>
 
-            <footer className="text-center text-ava-muted text-tiny py-4 border-top">
-                {t('welcome.footer', { year: new Date().getFullYear() })}
-            </footer>
-        </div>
+            <section className="container pb-5">
+                <PartnersBanner />
+            </section>
+        </PublicLayout>
     )
 }

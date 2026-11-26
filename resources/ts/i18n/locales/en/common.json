@@ -22,7 +22,8 @@
     "tokens": "Tokens",
     "backToAccount": "Back to Account",
     "groupPeople": "People",
-    "groupAccessSecurity": "Access & Security"
+    "groupAccessSecurity": "Access & Security",
+    "about": "About"
   },
   "topbar": {
     "openMenu": "Open menu",
@@ -53,7 +54,10 @@
     "confirm": "Confirm",
     "delete": "Delete",
     "edit": "Edit",
-    "back": "Back"
+    "back": "Back",
+    "zoomImage": "Enlarge image",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   },
   "sidebar": {
     "closeMenu": "Close menu"
@@ -135,7 +139,8 @@
         "title": "Built for Integrations",
         "description": "A standards-based identity provider that any OAuth2/OIDC client app can plug into in minutes."
       }
-    }
+    },
+    "partnersAlt": "Church services: ARCDB, Kenisty, Rashi & Rafi, TEGI, Eftekad, Finance and Odoo"
   },
   "avatarUpload": {
     "linkExpired": "This link has expired or was already used. Ask an administrator for a new one.",
@@ -146,5 +151,38 @@
     "uploadPhoto": "Upload Photo",
     "removePhoto": "Remove photo",
     "poweredBy": "Powered by Avarewase Auth"
+  },
+  "about": {
+    "eyebrow": "About",
+    "title": "About Avarewase Account",
+    "intro": "Avarewase Account is the single sign-in for the church services of Ava Rewase. One account, protected by two-factor authentication, opens every service you have been given access to, so you no longer need a separate username and password for each one.",
+    "points": {
+      "oneAccount": {
+        "title": "One account",
+        "description": "Sign in once with your membership code and use the same account across every connected service."
+      },
+      "secure": {
+        "title": "Kept secure",
+        "description": "Two-factor authentication and one-time recovery codes protect your account, and you can see and revoke the apps connected to it."
+      },
+      "access": {
+        "title": "The right access",
+        "description": "Each service is shared with everyone, a specific stage, or chosen members, so you see the services meant for you."
+      }
+    },
+    "servicesTitle": "Our services",
+    "servicesDescription": "Avarewase Account connects you to the church services below.",
+    "services": {
+      "arcdb": "Ava Rewase Church Database (ARCDB)",
+      "kenisty": "Kenisty",
+      "rashiRafi": "Rashi & Rafi",
+      "tegi": "TEGI",
+      "eftekad": "Eftekad",
+      "finance": "Finance",
+      "odoo": "Odoo"
+    },
+    "builtByTitle": "Who builds it",
+    "builtBy": "Avarewase Account is developed and maintained by the AvaRewase Development Center.",
+    "goHome": "Go to my apps"
   }
 }

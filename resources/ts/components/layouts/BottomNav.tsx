@@ -13,7 +13,14 @@ interface BottomNavProps {
 export default function BottomNav({ links }: BottomNavProps) {
     const { url } = usePage()
 
-    const isActive = (href: string) => (href === '/' ? url === '/' : url.startsWith(href))
+    const path = url.split('?')[0]
+    const matches = (href: string) => path === href || (href !== '/' && path.startsWith(`${href}/`))
+    // Only the most specific matching tab is active, so /account doesn't light up on /account/mfa.
+    const activeHref = links
+        .map((link) => link.href)
+        .filter(matches)
+        .sort((a, b) => b.length - a.length)[0]
+    const isActive = (href: string) => href === activeHref
 
     return (
         <nav className="bottom-nav d-lg-none">

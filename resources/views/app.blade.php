@@ -6,7 +6,7 @@
 <html lang="{{ $locale }}" dir="{{ $direction }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title inertia>{{ config('app.name', 'Avarewase Auth') }}</title>
@@ -31,7 +31,7 @@
     @if (in_array($page['component'] ?? null, ['Welcome', 'Account/MyApps'], true))
         <link rel="preload" as="image" type="image/webp" fetchpriority="high"
               imagesrcset="/images/hero-banner-768.webp 768w, /images/hero-banner-1376.webp 1376w"
-              imagesizes="{{ $page['component'] === 'Welcome' ? '(min-width: 1400px) 1296px, 100vw' : '(min-width: 700px) 640px, 100vw' }}">
+              imagesizes="{{ $page['component'] === 'Welcome' ? '(min-width: 920px) 880px, 100vw' : '(min-width: 700px) 640px, 100vw' }}">
     @endif
 
     @viteReactRefresh

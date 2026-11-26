@@ -16,9 +16,6 @@ export default function UserMenu() {
         return null
     }
 
-    // Plain "user" accounts have no profile page (opening it signs them out).
-    const hasProfilePage = user.role !== 'user'
-
     return (
         <div className="dropdown">
             <button
@@ -52,15 +49,6 @@ export default function UserMenu() {
                         </div>
                     </div>
                 </li>
-                {hasProfilePage && (
-                    <li>
-                        <Link href="/account" className="dropdown-item">
-                            <i className="bi bi-person me-2" />
-                            {t('nav.profile')}
-                        </Link>
-                    </li>
-                )}
-
                 {user.is_admin && (
                     <li>
                         <Link href="/admin/users" className="dropdown-item">

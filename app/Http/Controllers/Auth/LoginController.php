@@ -45,6 +45,6 @@ class LoginController extends BaseController
         Cookie::queue($this->trustedDeviceService->cookie($user, $request));
         $this->accountSwitcher->remember($user);
 
-        return $this->redirectIntended('account.show', __('messages.welcome_back', ['name' => $user->name]));
+        return $this->redirectIntendedHome(__('messages.welcome_back', ['name' => $user->name]));
     }
 }

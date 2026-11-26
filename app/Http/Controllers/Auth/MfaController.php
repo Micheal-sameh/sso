@@ -71,6 +71,6 @@ class MfaController extends BaseController
 
         $session->forget(['mfa_pending', 'mfa_user_id', 'mfa_remember', 'mfa_started_at', 'mfa_attempts']);
 
-        return $this->redirectIntended('account.show', __('messages.mfa_verified'));
+        return $this->redirectIntendedHome(__('messages.mfa_verified'));
     }
 }

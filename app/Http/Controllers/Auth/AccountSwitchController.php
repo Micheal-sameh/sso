@@ -45,7 +45,7 @@ class AccountSwitchController extends BaseController
 
         return $intended !== null
             ? redirect($intended)
-            : $this->redirectIntended('account.show');
+            : $this->redirectIntendedHome();
     }
 
     /** Only a same-site /oauth/authorize path is honoured (no open redirect). */
