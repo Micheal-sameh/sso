@@ -1,9 +1,7 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import FlashMessage from '@/components/shared/FlashMessage'
-import Sidebar, { type SidebarGroup, type SidebarLink } from '@/components/layouts/Sidebar'
-import TopBar from '@/components/layouts/TopBar'
+import LayoutShell from '@/components/layouts/LayoutShell'
+import type { SidebarGroup, SidebarLink } from '@/components/layouts/Sidebar'
 
 interface AdminLayoutProps {
     children: ReactNode
@@ -13,7 +11,6 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children, title, action }: AdminLayoutProps) {
     const { t } = useTranslation('common')
-    const [sidebarOpen, setSidebarOpen] = useState(false)
 
     const navGroups: SidebarGroup[] = [
         {
@@ -41,28 +38,21 @@ export default function AdminLayout({ children, title, action }: AdminLayoutProp
 
     const accountLink: SidebarLink = { href: '/account', label: t('nav.backToAccount'), icon: 'bi-arrow-left' }
 
-    return (
-        <div className="d-flex">
-            <Sidebar groups={navGroups} footerLinks={[accountLink]} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-            <main className="flex-grow-1 main-content-area">
-                <TopBar onToggleSidebar={() => setSidebarOpen((o) => !o)} />
-                <div className="p-3 p-md-4 page-content">
-                    <FlashMessage />
-                    {(title || action) && (
-                        <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                            {title && (
-                                <div>
-                                    <span className="eyebrow admin-eyebrow">{t('nav.adminConsole')}</span>
-                                    <h3 className="mb-0">{title}</h3>
-                                </div>
-                            )}
-                            {action && <div className="d-flex flex-wrap gap-2">{action}</div>}
-                        </div>
-                    )}
-                    {children}
+    const header = (title || action) && (
+        <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            {title && (
+                <div>
+                    <span className="eyebrow admin-eyebrow">{t('nav.adminConsole')}</span>
+                    <h3 className="mb-0">{title}</h3>
                 </div>
-            </main>
+            )}
+            {action && <div className="d-flex flex-wrap gap-2">{action}</div>}
         </div>
+    )
+
+    return (
+        <LayoutShell groups={navGroups} footerLinks={[accountLink]} header={header}>
+            {children}
+        </LayoutShell>
     )
 }

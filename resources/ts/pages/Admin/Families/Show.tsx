@@ -3,7 +3,9 @@ import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import FamilyMemberPicker from '@/components/admin/families/FamilyMemberPicker'
 import { ChildMembers, FamilyRoleCard, ParentMember } from '@/components/admin/families/FamilyRoleCard'
+import SummaryCard from '@/components/admin/SummaryCard'
 import AdminLayout from '@/components/layouts/AdminLayout'
+import BackButton from '@/components/shared/BackButton'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import { familyCodeBase, familyMemberCount, type FamilyRole } from '@/lib/familyCode'
 import type { Family, FamilyMemberOption } from '@/types'
@@ -65,28 +67,20 @@ export default function Show({ family, users }: ShowProps) {
     return (
         <AdminLayout
             title={t('families.manageMembers')}
-            action={
-                <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => router.visit('/admin/families')}>
-                    <i className="bi bi-arrow-left me-1" />
-                    {t('familyShow.backToFamilies')}
-                </button>
-            }
+            action={<BackButton href="/admin/families" label={t('familyShow.backToFamilies')} />}
         >
-            <div className="ava-card mb-4">
-                <div className="card-accent card-accent-primary" />
-                <div className="p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div>
-                        <h3 className="mb-1">{family.display_name}</h3>
-                        <span className="role-chip">{t('familyShow.memberCount', { count: memberCount })}</span>
-                    </div>
-                    {memberCount > 0 && (
-                        <button type="button" className="btn btn-outline-danger btn-sm" onClick={requireDataUpdate}>
-                            <i className="bi bi-exclamation-triangle me-1" />
-                            {t('familyShow.requireDataUpdate')}
-                        </button>
-                    )}
+            <SummaryCard bodyClassName="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h3 className="mb-1">{family.display_name}</h3>
+                    <span className="role-chip">{t('familyShow.memberCount', { count: memberCount })}</span>
                 </div>
-            </div>
+                {memberCount > 0 && (
+                    <button type="button" className="btn btn-outline-danger btn-sm" onClick={requireDataUpdate}>
+                        <i className="bi bi-exclamation-triangle me-1" />
+                        {t('familyShow.requireDataUpdate')}
+                    </button>
+                )}
+            </SummaryCard>
 
             <div className="row g-3">
                 <div className="col-md-6">

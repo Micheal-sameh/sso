@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { MembershipPanel, TokensPanel, toggleMembership } from '@/components/admin/UserAppAccess'
+import BackButton from '@/components/shared/BackButton'
 import type { SpecificClientAccess, Token, User, UserGroupOption } from '@/types'
 
 interface UserShowHeaderActionsProps {
@@ -23,10 +24,7 @@ export function UserShowHeaderActions({ user, activeToggleLabel, onToggleActive 
                 <i className={`bi ${user.is_active ? 'bi-slash-circle' : 'bi-check-circle'} me-1`} />
                 {activeToggleLabel}
             </button>
-            <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => router.visit('/admin/users')}>
-                <i className="bi bi-arrow-left me-1" />
-                {t('users.backToUsers')}
-            </button>
+            <BackButton href="/admin/users" label={t('users.backToUsers')} />
         </div>
     )
 }

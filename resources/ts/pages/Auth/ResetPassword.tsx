@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
+import EmailField from '@/components/auth/EmailField'
 import NewPasswordFields from '@/components/auth/NewPasswordFields'
 import TurnstileField, { useTurnstile } from '@/components/auth/TurnstileField'
 import AuthLayout from '@/components/layouts/AuthLayout'
@@ -41,18 +42,12 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
             <AuthHeading title={t('resetPassword.chooseNewPassword')} subtitle={t('resetPassword.chooseSubtitle')} />
 
             <form onSubmit={submit}>
-                <div className="mb-3">
-                    <label className="form-label" htmlFor="email">{t('resetPassword.email')}</label>
-                    <input
-                        id="email"
-                        type="email"
-                        className="form-control"
-                        placeholder={t('placeholders.email')}
-                        value={form.data.email}
-                        onChange={(e) => form.setData('email', e.target.value)}
-                    />
-                    {form.errors.email && <div className="text-danger small mt-1">{form.errors.email}</div>}
-                </div>
+                <EmailField
+                    label={t('resetPassword.email')}
+                    value={form.data.email}
+                    error={form.errors.email}
+                    onChange={(value) => form.setData('email', value)}
+                />
 
                 <NewPasswordFields
                     password={form.data.password}

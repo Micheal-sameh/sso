@@ -1,13 +1,11 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import type { SharedProps } from '@/types'
 import BottomNav from '@/components/layouts/BottomNav'
-import FlashMessage from '@/components/shared/FlashMessage'
+import LayoutShell from '@/components/layouts/LayoutShell'
 import PullToRefresh from '@/components/shared/PullToRefresh'
-import Sidebar, { type SidebarLink } from '@/components/layouts/Sidebar'
-import TopBar from '@/components/layouts/TopBar'
+import type { SidebarLink } from '@/components/layouts/Sidebar'
 
 interface AppLayoutProps {
     children: ReactNode
@@ -17,7 +15,6 @@ interface AppLayoutProps {
 export default function AppLayout({ children, title }: AppLayoutProps) {
     const { t } = useTranslation('common')
     const { auth } = usePage<SharedProps>().props
-    const [sidebarOpen, setSidebarOpen] = useState(false)
 
     // Plain "user" accounts only reach this layout to set up MFA (often in the middle of an
     // OAuth sign-in). The dashboard pages would sign them out, so they get Security and About only.
@@ -54,25 +51,14 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
     const footerLinks = auth.user?.is_admin ? [adminLink] : undefined
 
     return (
-        <div className="d-flex">
-            <PullToRefresh />
-            <Sidebar
-                groups={[{ id: 'main', label: '', links: navLinks }]}
-                footerLinks={footerLinks}
-                open={sidebarOpen}
-                onClose={() => setSidebarOpen(false)}
-            />
-
-            <main className="flex-grow-1 main-content-area has-bottom-nav">
-                <TopBar onToggleSidebar={() => setSidebarOpen((o) => !o)} />
-                <div className="p-3 p-md-4 page-content">
-                    <FlashMessage />
-                    {title && <h3 className="mb-4">{title}</h3>}
-                    {children}
-                </div>
-            </main>
-
-            <BottomNav links={bottomNavLinks} />
-        </div>
+        <LayoutShell
+            groups={[{ id: 'main', label: '', links: navLinks }]}
+            footerLinks={footerLinks}
+            header={title && <h3 className="mb-4">{title}</h3>}
+            leading={<PullToRefresh />}
+            bottomNav={<BottomNav links={bottomNavLinks} />}
+        >
+            {children}
+        </LayoutShell>
     )
 }

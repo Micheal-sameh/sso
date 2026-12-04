@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
 import AuthLayout from '@/components/layouts/AuthLayout'
-import AvaLogo from '@/components/shared/AvaLogo'
 import OtpInput from '@/components/shared/OtpInput'
 
 interface MfaForm {
@@ -30,9 +30,7 @@ export default function Mfa() {
 
     return (
         <AuthLayout>
-            <div className="text-center mb-3">
-                <AvaLogo size={56} />
-            </div>
+            <AuthLogo className="mb-3" />
             <button type="button" className="back-link" onClick={() => router.visit('/login')}>
                 <i className="bi bi-arrow-left" />
                 {t('mfa.returnToSignIn')}
@@ -42,10 +40,10 @@ export default function Mfa() {
                     <i className="bi bi-fingerprint" />
                 </div>
             </div>
-            <div className="auth-heading">
-                <h1>{t('mfa.title')}</h1>
-                <p>{mode === 'totp' ? t('mfa.totpDescription') : t('mfa.recoveryDescription')}</p>
-            </div>
+            <AuthHeading
+                title={t('mfa.title')}
+                subtitle={mode === 'totp' ? t('mfa.totpDescription') : t('mfa.recoveryDescription')}
+            />
 
             <form onSubmit={submit}>
                 {mode === 'totp' ? (

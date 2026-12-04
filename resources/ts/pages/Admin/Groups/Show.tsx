@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import SummaryCard from '@/components/admin/SummaryCard'
 import AdminLayout from '@/components/layouts/AdminLayout'
+import BackButton from '@/components/shared/BackButton'
 import type { Group, GroupMemberOption } from '@/types'
 
 interface ShowProps {
@@ -33,21 +35,13 @@ export default function Show({ group, users }: ShowProps) {
     return (
         <AdminLayout
             title={group.name}
-            action={
-                <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => router.visit('/admin/groups')}>
-                    <i className="bi bi-arrow-left me-1" />
-                    {t('groupShow.backToGroups')}
-                </button>
-            }
+            action={<BackButton href="/admin/groups" label={t('groupShow.backToGroups')} />}
         >
-            <div className="ava-card mb-4">
-                <div className="card-accent card-accent-primary" />
-                <div className="p-4">
-                    <h3 className="mb-1">{group.name}</h3>
-                    {group.description && <p className="text-ava-muted mb-2">{group.description}</p>}
-                    <span className="role-chip">{t('groupShow.memberCount', { count: memberCount })}</span>
-                </div>
-            </div>
+            <SummaryCard>
+                <h3 className="mb-1">{group.name}</h3>
+                {group.description && <p className="text-ava-muted mb-2">{group.description}</p>}
+                <span className="role-chip">{t('groupShow.memberCount', { count: memberCount })}</span>
+            </SummaryCard>
 
             <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="mb-0">{t('table.users')}</h5>
