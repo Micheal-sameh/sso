@@ -3,7 +3,7 @@ import OtpCodeForm from './OtpCodeForm'
 import type { MfaSetup } from './useMfa'
 
 /**
- * Show the QR code through <img> rather than injecting the markup: an SVG
+ * Show the QR code through an image element rather than injecting the markup: an SVG
  * loaded as an image can never run scripts or event handlers. The backend
  * returns raw SVG (Bacon) or an image data URI (other renderers).
  */
