@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 interface UserRoleFieldProps {
     value: string
-    /** The user's saved role; always offered so the select can show it. */
-    currentRole: string
+    /** The user's saved role, always offered so the select can show it; omit it when creating a user. */
+    currentRole?: string
     canManageAdminAccess: boolean
     error?: string
     onChange: (value: string) => void
@@ -15,8 +15,14 @@ interface UserRoleFieldProps {
  */
 export default function UserRoleField({ value, currentRole, canManageAdminAccess, error, onChange }: UserRoleFieldProps) {
     const { t } = useTranslation('admin')
-    const roleLocked = !canManageAdminAccess && currentRole !== 'user'
+    const creating = currentRole === undefined
+    const roleLocked = !canManageAdminAccess && !creating && currentRole !== 'user'
     const offers = (role: string) => canManageAdminAccess || currentRole === role
+    const help = roleLocked
+        ? t('users.roleHelpCannotManageEdit')
+        : creating && !canManageAdminAccess
+          ? t('users.roleHelpCannotManageCreate')
+          : t('users.roleHelpCanManage')
 
     return (
         <div className="mb-4">
@@ -33,9 +39,7 @@ export default function UserRoleField({ value, currentRole, canManageAdminAccess
                 {offers('admin') && <option value="admin">{t('roles.admin')}</option>}
                 {offers('superadmin') && <option value="superadmin">{t('roles.superadmin')}</option>}
             </select>
-            <p className="text-ava-muted text-tiny mt-1 mb-0">
-                {roleLocked ? t('users.roleHelpCannotManageEdit') : t('users.roleHelpCanManage')}
-            </p>
+            <p className="text-ava-muted text-tiny mt-1 mb-0">{help}</p>
             {error && <div className="text-danger small mt-1">{error}</div>}
         </div>
     )

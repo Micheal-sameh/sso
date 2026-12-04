@@ -21,14 +21,7 @@ export function StageTable({ stages, onEdit, onDelete }: StageListProps) {
 
     return (
         <DataTable
-            head={
-                <>
-                    <th>{t('table.name')}</th>
-                    <th>{t('table.code')}</th>
-                    <th>{t('table.users')}</th>
-                    <th />
-                </>
-            }
+            columns={[t('table.name'), t('table.code'), t('table.users')]}
             footer={stages.length === 0 && <EmptyState icon="bi-signpost-split" message={t('stages.empty')} />}
         >
             {stages.map((stage) => (

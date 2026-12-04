@@ -27,17 +27,14 @@ export default function Index({ tokens }: IndexProps) {
         <AdminLayout title={t('tokens.title')}>
             {/* Table view (md and up) */}
             <DataTable
-                head={
-                    <>
-                        <th>{t('tokens.table.user')}</th>
-                        <th>{t('tokens.table.client')}</th>
-                        <th>{t('tokens.table.scopes')}</th>
-                        <th>{t('tokens.table.created')}</th>
-                        <th>{t('tokens.table.expires')}</th>
-                        <th>{t('table.status')}</th>
-                        <th />
-                    </>
-                }
+                columns={[
+                    t('tokens.table.user'),
+                    t('tokens.table.client'),
+                    t('tokens.table.scopes'),
+                    t('tokens.table.created'),
+                    t('tokens.table.expires'),
+                    t('table.status'),
+                ]}
             >
                 {tokens.data.map((token) => (
                     <tr key={token.id}>

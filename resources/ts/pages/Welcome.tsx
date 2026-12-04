@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import PublicLayout from '@/components/layouts/PublicLayout'
 import AppCard from '@/components/shared/AppCard'
+import FeatureCard from '@/components/shared/FeatureCard'
 import HeroImage from '@/components/shared/HeroImage'
 import PartnersBanner from '@/components/shared/PartnersBanner'
 import type { SharedProps } from '@/types'
@@ -65,13 +66,11 @@ export default function Welcome({ apps = [] }: { apps?: AccessibleApp[] }) {
                 <div className="row g-4">
                     {FEATURE_KEYS.map((key) => (
                         <div key={key} className="col-md-6 col-lg-4">
-                            <div className="feature-card">
-                                <div className="icon-tile text-ava-secondary mb-3">
-                                    <i className={`bi ${FEATURE_ICONS[key]}`} />
-                                </div>
-                                <h5 className="mb-2">{t(`welcome.features.${key}.title`)}</h5>
-                                <p className="text-ava-muted small mb-0">{t(`welcome.features.${key}.description`)}</p>
-                            </div>
+                            <FeatureCard
+                                icon={FEATURE_ICONS[key]}
+                                title={t(`welcome.features.${key}.title`)}
+                                description={t(`welcome.features.${key}.description`)}
+                            />
                         </div>
                     ))}
                 </div>

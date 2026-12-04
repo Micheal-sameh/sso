@@ -6,6 +6,7 @@ import UserAvatarField from '@/components/admin/users/UserAvatarField'
 import UserRoleField from '@/components/admin/users/UserRoleField'
 import { useUserEditForm } from '@/components/admin/users/useUserEditForm'
 import AdminLayout from '@/components/layouts/AdminLayout'
+import FormActions from '@/components/shared/FormActions'
 import FormField from '@/components/shared/FormField'
 import type { SharedProps, Stage, User } from '@/types'
 
@@ -58,18 +59,11 @@ export default function Edit({ viewedUser, stages }: EditProps) {
                         onChange={(value) => form.setData('role', value)}
                     />
 
-                    <div className="d-flex gap-2">
-                        <button type="submit" className="btn btn-primary" disabled={form.processing}>
-                            {t('actions.saveChanges')}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn btn-outline-primary"
-                            onClick={() => router.visit(`/admin/users/${viewedUser.id}`)}
-                        >
-                            {t('common:actions.cancel')}
-                        </button>
-                    </div>
+                    <FormActions
+                        submitLabel={t('actions.saveChanges')}
+                        processing={form.processing}
+                        onCancel={() => router.visit(`/admin/users/${viewedUser.id}`)}
+                    />
                 </form>
             </div>
         </AdminLayout>

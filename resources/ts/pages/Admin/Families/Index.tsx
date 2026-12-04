@@ -54,14 +54,7 @@ export default function Index({ families, totalFamilies }: IndexProps) {
 
             {/* Table view (md and up) */}
             <DataTable
-                head={
-                    <>
-                        <th>{t('families.table.father')}</th>
-                        <th>{t('families.table.mother')}</th>
-                        <th>{t('families.table.children')}</th>
-                        <th />
-                    </>
-                }
+                columns={[t('families.table.father'), t('families.table.mother'), t('families.table.children')]}
                 footer={families.length === 0 && <EmptyState icon="bi-house-heart" message={t('families.empty')} />}
             >
                 {families.map((family) => (

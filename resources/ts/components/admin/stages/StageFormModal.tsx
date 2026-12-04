@@ -23,12 +23,9 @@ export default function StageFormModal({ form, editing, onSubmit, onClose }: Sta
     return (
         <NamedRecordFormModal
             section="stages"
-            editingName={editing?.name ?? null}
             createLabel={t('stages.addStage')}
-            name={form.data.name}
-            nameError={form.errors.name}
-            onNameChange={(value) => form.setData('name', value)}
-            processing={form.processing}
+            form={form}
+            editing={editing}
             onSubmit={onSubmit}
             onClose={onClose}
         >

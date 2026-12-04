@@ -30,14 +30,7 @@ export function GroupTable({ groups, onEdit, onDelete }: GroupListProps) {
 
     return (
         <DataTable
-            head={
-                <>
-                    <th>{t('table.name')}</th>
-                    <th>{t('table.description')}</th>
-                    <th>{t('table.users')}</th>
-                    <th />
-                </>
-            }
+            columns={[t('table.name'), t('table.description'), t('table.users')]}
             footer={groups.length === 0 && <EmptyState icon="bi-collection" message={t('groups.empty')} />}
         >
             {groups.map((group) => (

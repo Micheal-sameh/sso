@@ -47,15 +47,12 @@ export function TemplateTable({ templates, onEdit, onDelete }: TemplateListProps
 
     return (
         <DataTable
-            head={
-                <>
-                    <th>{t('birthdayTemplates.table.name')}</th>
-                    <th>{t('birthdayTemplates.table.targets')}</th>
-                    <th>{t('birthdayTemplates.table.priority')}</th>
-                    <th>{t('birthdayTemplates.table.status')}</th>
-                    <th />
-                </>
-            }
+            columns={[
+                t('birthdayTemplates.table.name'),
+                t('birthdayTemplates.table.targets'),
+                t('birthdayTemplates.table.priority'),
+                t('birthdayTemplates.table.status'),
+            ]}
             footer={templates.length === 0 && <EmptyState icon="bi-chat-heart" message={t('birthdayTemplates.empty')} />}
         >
             {templates.map((template) => (

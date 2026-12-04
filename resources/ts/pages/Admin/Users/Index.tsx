@@ -74,27 +74,26 @@ export default function Index({ users, stages, filters }: IndexProps) {
 
             {/* Table view (md and up) */}
             <DataTable
-                head={
-                    <>
-                        <th className="table-check-col">
-                            <input
-                                type="checkbox"
-                                className="form-check-input"
-                                aria-label={t('users.bulk.selectAll')}
-                                checked={selection.allSelected}
-                                disabled={selection.selectableIds.length === 0}
-                                onChange={selection.toggleAll}
-                            />
-                        </th>
-                        <th>{t('table.name')}</th>
-                        <th>{t('table.membership')}</th>
-                        <th>{t('table.stage')}</th>
-                        <th>{t('table.role')}</th>
-                        <th>{t('table.status')}</th>
-                        <th>{t('users.table.adminAccess')}</th>
-                        <th />
-                    </>
+                leadingHead={
+                    <th className="table-check-col">
+                        <input
+                            type="checkbox"
+                            className="form-check-input"
+                            aria-label={t('users.bulk.selectAll')}
+                            checked={selection.allSelected}
+                            disabled={selection.selectableIds.length === 0}
+                            onChange={selection.toggleAll}
+                        />
+                    </th>
                 }
+                columns={[
+                    t('table.name'),
+                    t('table.membership'),
+                    t('table.stage'),
+                    t('table.role'),
+                    t('table.status'),
+                    t('users.table.adminAccess'),
+                ]}
             >
                 {users.data.map((user) => (
                     <UserTableRow key={user.id} {...itemProps(user)} />

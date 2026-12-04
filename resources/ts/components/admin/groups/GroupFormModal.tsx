@@ -23,12 +23,9 @@ export default function GroupFormModal({ form, editing, onSubmit, onClose }: Gro
     return (
         <NamedRecordFormModal
             section="groups"
-            editingName={editing?.name ?? null}
             createLabel={t('groups.addGroup')}
-            name={form.data.name}
-            nameError={form.errors.name}
-            onNameChange={(value) => form.setData('name', value)}
-            processing={form.processing}
+            form={form}
+            editing={editing}
             onSubmit={onSubmit}
             onClose={onClose}
         >

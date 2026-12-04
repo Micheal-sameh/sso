@@ -3,7 +3,9 @@ import { router, useForm, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import StageSelectField from '@/components/admin/StageSelectField'
 import UserProfileFields from '@/components/admin/UserProfileFields'
+import UserRoleField from '@/components/admin/users/UserRoleField'
 import AdminLayout from '@/components/layouts/AdminLayout'
+import FormActions from '@/components/shared/FormActions'
 import FormField from '@/components/shared/FormField'
 import type { SharedProps, Stage } from '@/types'
 
@@ -27,7 +29,6 @@ interface CreateForm {
 export default function Create({ stages }: CreateProps) {
     const { t } = useTranslation(['admin', 'common'])
     const { auth } = usePage<SharedProps>().props
-    const canManageAdminAccess = auth.user?.can_manage_admin_access ?? false
     const form = useForm<CreateForm>({
         name: '',
         email: '',
@@ -88,43 +89,18 @@ export default function Create({ stages }: CreateProps) {
                         onChange={(value) => form.setData('stage_id', value)}
                     />
 
-                    <div className="mb-4">
-                        <label className="form-label" htmlFor="role">{t('users.fields.role')}</label>
-                        <select
-                            id="role"
-                            className="form-select"
-                            value={form.data.role}
-                            onChange={(e) => form.setData('role', e.target.value)}
-                        >
-                            <option value="user">{t('roles.user')}</option>
-                            {canManageAdminAccess && (
-                                <>
-                                    <option value="secretary">{t('roles.secretary')}</option>
-                                    <option value="admin">{t('roles.admin')}</option>
-                                    <option value="superadmin">{t('roles.superadmin')}</option>
-                                </>
-                            )}
-                        </select>
-                        <p className="text-ava-muted text-tiny mt-1 mb-0">
-                            {canManageAdminAccess
-                                ? t('users.roleHelpCanManage')
-                                : t('users.roleHelpCannotManageCreate')}
-                        </p>
-                        {form.errors.role && <div className="text-danger small mt-1">{form.errors.role}</div>}
-                    </div>
+                    <UserRoleField
+                        value={form.data.role}
+                        canManageAdminAccess={auth.user?.can_manage_admin_access ?? false}
+                        error={form.errors.role}
+                        onChange={(value) => form.setData('role', value)}
+                    />
 
-                    <div className="d-flex gap-2">
-                        <button type="submit" className="btn btn-primary" disabled={form.processing}>
-                            {t('users.createUser')}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn btn-outline-primary"
-                            onClick={() => router.visit('/admin/users')}
-                        >
-                            {t('common:actions.cancel')}
-                        </button>
-                    </div>
+                    <FormActions
+                        submitLabel={t('users.createUser')}
+                        processing={form.processing}
+                        onCancel={() => router.visit('/admin/users')}
+                    />
                 </form>
             </div>
         </AdminLayout>

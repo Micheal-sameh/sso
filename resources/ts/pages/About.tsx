@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import PublicLayout from '@/components/layouts/PublicLayout'
+import FeatureCard from '@/components/shared/FeatureCard'
 import PartnersBanner from '@/components/shared/PartnersBanner'
 import type { SharedProps } from '@/types'
 
@@ -26,13 +27,12 @@ export default function About() {
                 <div className="row g-3 mb-5">
                     {POINTS.map(({ key, icon }) => (
                         <div key={key} className="col-md-4">
-                            <div className="feature-card h-100">
-                                <div className="icon-tile text-ava-secondary mb-3">
-                                    <i className={`bi ${icon}`} />
-                                </div>
-                                <h5 className="mb-2">{t(`about.points.${key}.title`)}</h5>
-                                <p className="text-ava-muted small mb-0">{t(`about.points.${key}.description`)}</p>
-                            </div>
+                            <FeatureCard
+                                className="h-100"
+                                icon={icon}
+                                title={t(`about.points.${key}.title`)}
+                                description={t(`about.points.${key}.description`)}
+                            />
                         </div>
                     ))}
                 </div>

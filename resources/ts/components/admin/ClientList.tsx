@@ -44,17 +44,14 @@ function ClientTable({ clients, onEdit, onRevoke }: ClientListProps) {
 
     return (
         <DataTable
-            head={
-                <>
-                    <th>{t('clients.table.appName')}</th>
-                    <th>{t('clients.table.clientId')}</th>
-                    <th>{t('clients.table.type')}</th>
-                    <th>{t('clients.table.access')}</th>
-                    <th>{t('table.status')}</th>
-                    <th>{t('clients.table.redirectUri')}</th>
-                    <th />
-                </>
-            }
+            columns={[
+                t('clients.table.appName'),
+                t('clients.table.clientId'),
+                t('clients.table.type'),
+                t('clients.table.access'),
+                t('table.status'),
+                t('clients.table.redirectUri'),
+            ]}
         >
             {clients.map((client) => (
                 <tr key={client.id}>

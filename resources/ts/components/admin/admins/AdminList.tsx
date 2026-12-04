@@ -18,17 +18,14 @@ export function AdminTable({ admins, actions }: AdminListProps) {
 
     return (
         <DataTable
-            head={
-                <>
-                    <th>{t('table.name')}</th>
-                    <th>{t('table.membership')}</th>
-                    <th>{t('table.stage')}</th>
-                    <th>{t('table.role')}</th>
-                    <th>{t('table.status')}</th>
-                    <th>{t('admins.table.granted')}</th>
-                    <th />
-                </>
-            }
+            columns={[
+                t('table.name'),
+                t('table.membership'),
+                t('table.stage'),
+                t('table.role'),
+                t('table.status'),
+                t('admins.table.granted'),
+            ]}
         >
             {admins.map((user) => (
                 <tr key={user.id} role="button" className="cursor-pointer" onClick={() => actions.view(user)}>

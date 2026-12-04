@@ -3,16 +3,21 @@ import { useTranslation } from 'react-i18next'
 import FormField from '@/components/shared/FormField'
 import FormModal from '@/components/shared/FormModal'
 
+/** The parts of an Inertia form with a `name` field that this modal uses. */
+interface NameForm {
+    data: { name: string }
+    errors: { name?: string }
+    processing: boolean
+    setData: (key: 'name', value: string) => void
+}
+
 interface NamedRecordFormModalProps {
     /** The `admin` translation section holding `modal.createTitle`, `modal.editTitle`, `modal.name` and `modal.namePlaceholder`. */
     section: string
-    /** Name of the record being edited, or null when creating one. */
-    editingName: string | null
+    /** The record being edited, or null when creating one. */
+    editing: { name: string } | null
     createLabel: string
-    name: string
-    nameError?: string
-    onNameChange: (value: string) => void
-    processing: boolean
+    form: NameForm
     onSubmit: (e: FormEvent) => void
     onClose: () => void
     /** The fields that follow the name field. */
@@ -22,12 +27,9 @@ interface NamedRecordFormModalProps {
 /** The create/edit modal of a simple admin record that has a name plus a few more fields. */
 export default function NamedRecordFormModal({
     section,
-    editingName,
+    editing,
     createLabel,
-    name,
-    nameError,
-    onNameChange,
-    processing,
+    form,
     onSubmit,
     onClose,
     children,
@@ -36,19 +38,19 @@ export default function NamedRecordFormModal({
 
     return (
         <FormModal
-            title={editingName !== null ? t(`${section}.modal.editTitle`, { name: editingName }) : t(`${section}.modal.createTitle`)}
-            submitLabel={editingName !== null ? t('actions.saveChanges') : createLabel}
-            processing={processing}
+            title={editing !== null ? t(`${section}.modal.editTitle`, { name: editing.name }) : t(`${section}.modal.createTitle`)}
+            submitLabel={editing !== null ? t('actions.saveChanges') : createLabel}
+            processing={form.processing}
             onSubmit={onSubmit}
             onClose={onClose}
         >
-            <FormField label={t(`${section}.modal.name`)} htmlFor="name" error={nameError}>
+            <FormField label={t(`${section}.modal.name`)} htmlFor="name" error={form.errors.name}>
                 <input
                     id="name"
                     className="form-control"
                     placeholder={t(`${section}.modal.namePlaceholder`)}
-                    value={name}
-                    onChange={(e) => onNameChange(e.target.value)}
+                    value={form.data.name}
+                    onChange={(e) => form.setData('name', e.target.value)}
                 />
             </FormField>
             {children}
