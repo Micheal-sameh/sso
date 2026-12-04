@@ -24,6 +24,15 @@ function useAccessModeLabels(): Record<ClientMeta['access_mode'], string> {
     }
 }
 
+const CLIENT_COLUMNS = [
+    'clients.table.appName',
+    'clients.table.clientId',
+    'clients.table.type',
+    'clients.table.access',
+    'table.status',
+    'clients.table.redirectUri',
+] as const
+
 const copyId = (id: string) => {
     navigator.clipboard.writeText(id)
 }
@@ -43,16 +52,7 @@ function ClientTable({ clients, onEdit, onRevoke }: ClientListProps) {
     const accessModeLabels = useAccessModeLabels()
 
     return (
-        <DataTable
-            columns={[
-                t('clients.table.appName'),
-                t('clients.table.clientId'),
-                t('clients.table.type'),
-                t('clients.table.access'),
-                t('table.status'),
-                t('clients.table.redirectUri'),
-            ]}
-        >
+        <DataTable columns={CLIENT_COLUMNS.map((key) => t(key))}>
             {clients.map((client) => (
                 <tr key={client.id}>
                     <td>

@@ -1,13 +1,12 @@
 import type { FormEvent } from 'react'
-import { router, useForm, usePage } from '@inertiajs/react'
+import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import StageSelectField from '@/components/admin/StageSelectField'
 import UserProfileFields from '@/components/admin/UserProfileFields'
-import UserRoleField from '@/components/admin/users/UserRoleField'
+import UserAccessFields from '@/components/admin/users/UserAccessFields'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import FormActions from '@/components/shared/FormActions'
 import FormField from '@/components/shared/FormField'
-import type { SharedProps, Stage } from '@/types'
+import type { Stage } from '@/types'
 
 interface CreateProps {
     stages: Stage[]
@@ -28,7 +27,6 @@ interface CreateForm {
 
 export default function Create({ stages }: CreateProps) {
     const { t } = useTranslation(['admin', 'common'])
-    const { auth } = usePage<SharedProps>().props
     const form = useForm<CreateForm>({
         name: '',
         email: '',
@@ -82,19 +80,7 @@ export default function Create({ stages }: CreateProps) {
                         />
                     </FormField>
 
-                    <StageSelectField
-                        stages={stages}
-                        value={form.data.stage_id}
-                        error={form.errors.stage_id}
-                        onChange={(value) => form.setData('stage_id', value)}
-                    />
-
-                    <UserRoleField
-                        value={form.data.role}
-                        canManageAdminAccess={auth.user?.can_manage_admin_access ?? false}
-                        error={form.errors.role}
-                        onChange={(value) => form.setData('role', value)}
-                    />
+                    <UserAccessFields stages={stages} data={form.data} errors={form.errors} setData={(key, value) => form.setData(key, value)} />
 
                     <FormActions
                         submitLabel={t('users.createUser')}

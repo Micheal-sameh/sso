@@ -71,3 +71,5 @@ export function useCrudModal<TRecord extends CrudRecord, TForm extends FormDataT
 
     return { form, showModal, editing, openCreateModal, openEditModal, closeModal, submit, remove }
 }
+
+export type CrudModal<TRecord extends CrudRecord, TForm extends FormDataType<TForm>> = ReturnType<typeof useCrudModal<TRecord, TForm>>

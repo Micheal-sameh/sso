@@ -11,30 +11,28 @@ interface NameForm {
     setData: (key: 'name', value: string) => void
 }
 
+/** The parts of a `useCrudModal` result that this modal uses. */
+interface NamedRecordCrud {
+    form: NameForm
+    /** The record being edited, or null when creating one. */
+    editing: { name: string } | null
+    submit: (e: FormEvent) => void
+    closeModal: () => void
+}
+
 interface NamedRecordFormModalProps {
     /** The `admin` translation section holding `modal.createTitle`, `modal.editTitle`, `modal.name` and `modal.namePlaceholder`. */
     section: string
-    /** The record being edited, or null when creating one. */
-    editing: { name: string } | null
     createLabel: string
-    form: NameForm
-    onSubmit: (e: FormEvent) => void
-    onClose: () => void
+    crud: NamedRecordCrud
     /** The fields that follow the name field. */
     children: ReactNode
 }
 
 /** The create/edit modal of a simple admin record that has a name plus a few more fields. */
-export default function NamedRecordFormModal({
-    section,
-    editing,
-    createLabel,
-    form,
-    onSubmit,
-    onClose,
-    children,
-}: NamedRecordFormModalProps) {
+export default function NamedRecordFormModal({ section, createLabel, crud, children }: NamedRecordFormModalProps) {
     const { t } = useTranslation(['admin', 'common'])
+    const { form, editing, submit: onSubmit, closeModal: onClose } = crud
 
     return (
         <FormModal

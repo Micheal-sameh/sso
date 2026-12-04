@@ -1,14 +1,13 @@
-import { router, usePage } from '@inertiajs/react'
+import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import StageSelectField from '@/components/admin/StageSelectField'
 import UserProfileFields from '@/components/admin/UserProfileFields'
+import UserAccessFields from '@/components/admin/users/UserAccessFields'
 import UserAvatarField from '@/components/admin/users/UserAvatarField'
-import UserRoleField from '@/components/admin/users/UserRoleField'
 import { useUserEditForm } from '@/components/admin/users/useUserEditForm'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import FormActions from '@/components/shared/FormActions'
 import FormField from '@/components/shared/FormField'
-import type { SharedProps, Stage, User } from '@/types'
+import type { Stage, User } from '@/types'
 
 interface EditProps {
     viewedUser: User
@@ -17,7 +16,6 @@ interface EditProps {
 
 export default function Edit({ viewedUser, stages }: EditProps) {
     const { t } = useTranslation(['admin', 'common'])
-    const { auth } = usePage<SharedProps>().props
     const { form, submit } = useUserEditForm(viewedUser)
 
     return (
@@ -44,19 +42,12 @@ export default function Edit({ viewedUser, stages }: EditProps) {
                         </p>
                     </FormField>
 
-                    <StageSelectField
+                    <UserAccessFields
                         stages={stages}
-                        value={form.data.stage_id}
-                        error={form.errors.stage_id}
-                        onChange={(value) => form.setData('stage_id', value)}
-                    />
-
-                    <UserRoleField
-                        value={form.data.role}
                         currentRole={viewedUser.role}
-                        canManageAdminAccess={auth.user?.can_manage_admin_access ?? false}
-                        error={form.errors.role}
-                        onChange={(value) => form.setData('role', value)}
+                        data={form.data}
+                        errors={form.errors}
+                        setData={(key, value) => form.setData(key, value)}
                     />
 
                     <FormActions

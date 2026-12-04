@@ -13,20 +13,13 @@ interface AdminListProps {
     actions: AdminRowActions
 }
 
+const ADMIN_COLUMNS = ['table.name', 'table.membership', 'table.stage', 'table.role', 'table.status', 'admins.table.granted'] as const
+
 export function AdminTable({ admins, actions }: AdminListProps) {
     const { t } = useTranslation('admin')
 
     return (
-        <DataTable
-            columns={[
-                t('table.name'),
-                t('table.membership'),
-                t('table.stage'),
-                t('table.role'),
-                t('table.status'),
-                t('admins.table.granted'),
-            ]}
-        >
+        <DataTable columns={ADMIN_COLUMNS.map((key) => t(key))}>
             {admins.map((user) => (
                 <tr key={user.id} role="button" className="cursor-pointer" onClick={() => actions.view(user)}>
                     <td>

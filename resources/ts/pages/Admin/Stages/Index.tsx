@@ -33,7 +33,7 @@ export default function Index({ stages }: IndexProps) {
             <StageCards stages={stages} onEdit={crud.openEditModal} onDelete={crud.remove} />
 
             {crud.showModal && (
-                <StageFormModal form={crud.form} editing={crud.editing} onSubmit={crud.submit} onClose={crud.closeModal} />
+                <StageFormModal crud={crud} />
             )}
         </AdminLayout>
     )

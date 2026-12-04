@@ -33,7 +33,7 @@ export default function Index({ groups }: IndexProps) {
             <GroupCards groups={groups} onEdit={crud.openEditModal} onDelete={crud.remove} />
 
             {crud.showModal && (
-                <GroupFormModal form={crud.form} editing={crud.editing} onSubmit={crud.submit} onClose={crud.closeModal} />
+                <GroupFormModal crud={crud} />
             )}
         </AdminLayout>
     )

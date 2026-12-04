@@ -49,14 +49,23 @@ class OAuthClientRequest extends FormRequest
             'is_public_client' => ['boolean'],
             'grant_type' => ['nullable', 'in:'.(config('passport.implicit_grant') ? 'authorization_code,implicit' : 'authorization_code')],
             'access_mode' => ['required', 'in:all,stage,specific,group,all_except_users'],
-            'stage_ids' => ['required_if:access_mode,stage', 'array'],
-            'stage_ids.*' => ['integer', 'exists:stages,id'],
-            'user_ids' => ['required_if:access_mode,specific', 'array'],
-            'user_ids.*' => ['integer', 'exists:users,id'],
-            'group_ids' => ['required_if:access_mode,group', 'array'],
-            'group_ids.*' => ['integer', 'exists:groups,id'],
-            'excluded_user_ids' => ['required_if:access_mode,all_except_users', 'array'],
-            'excluded_user_ids.*' => ['integer', 'exists:users,id'],
+            ...$this->idListRules('stage_ids', 'stage', 'stages'),
+            ...$this->idListRules('user_ids', 'specific', 'users'),
+            ...$this->idListRules('group_ids', 'group', 'groups'),
+            ...$this->idListRules('excluded_user_ids', 'all_except_users', 'users'),
+        ];
+    }
+
+    /**
+     * Rules for a list of record ids that the given access mode requires.
+     *
+     * @return array<string, array<int, string>>
+     */
+    private function idListRules(string $field, string $accessMode, string $table): array
+    {
+        return [
+            $field => ["required_if:access_mode,{$accessMode}", 'array'],
+            "{$field}.*" => ['integer', "exists:{$table},id"],
         ];
     }
 }
