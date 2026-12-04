@@ -65,7 +65,6 @@ export default function OtpInput({ value, onChange, length = 6, autoFocus }: Otp
                         maxLength={1}
                         className="form-control otp-box"
                         value={digit}
-                        // eslint-disable-next-line jsx-a11y/no-autofocus -- single-purpose auth form; the field is the next step
                         autoFocus={autoFocus && index === 0}
                         onChange={(e) => onDigitChange(index, e)}
                         onKeyDown={(e) => onKeyDown(index, e)}

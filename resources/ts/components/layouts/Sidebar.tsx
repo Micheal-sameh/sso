@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AvaLogo from '@/components/shared/AvaLogo'
@@ -38,9 +38,10 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
     const { url } = usePage()
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsedGroups)
 
+    // Close the mobile drawer after navigating; reads the latest onClose without re-running on its identity.
+    const closeAfterNavigation = useEffectEvent(onClose)
     useEffect(() => {
-        onClose()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        closeAfterNavigation()
     }, [url])
 
     useEffect(() => {

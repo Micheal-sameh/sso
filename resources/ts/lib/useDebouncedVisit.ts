@@ -9,12 +9,12 @@ export function useDebouncedVisit(url: string, params: Record<string, string>) {
     const key = JSON.stringify(params)
 
     useEffect(() => {
+        // Rebuild params from `key`: the `params` argument is a new object on every render.
+        const query: Record<string, string> = JSON.parse(key)
         const timer = setTimeout(() => {
-            router.get(url, params, { preserveState: true, replace: true })
+            router.get(url, query, { preserveState: true, replace: true })
         }, 300)
 
         return () => clearTimeout(timer)
-        // `key` stands in for `params`, which is a new object on every render.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [url, key])
 }

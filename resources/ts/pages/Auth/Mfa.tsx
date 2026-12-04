@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import type { FormEvent } from 'react'
 import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
@@ -15,12 +15,13 @@ export default function Mfa() {
     const [mode, setMode] = useState<'totp' | 'recovery'>('totp')
     const form = useForm<MfaForm>({ code: '' })
 
+    const autoSubmit = useEffectEvent(() => {
+        if (!form.processing) form.post('/mfa')
+    })
+
     // Auto-submit as soon as the 6th authenticator digit is entered (typed or pasted).
     useEffect(() => {
-        if (mode === 'totp' && /^\d{6}$/.test(form.data.code) && !form.processing) {
-            form.post('/mfa')
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        if (mode === 'totp' && /^\d{6}$/.test(form.data.code)) autoSubmit()
     }, [form.data.code, mode])
 
     const submit = (e: FormEvent) => {
@@ -55,7 +56,6 @@ export default function Mfa() {
                         className="form-control mb-3"
                         placeholder={t('mfa.recoveryCodePlaceholder')}
                         maxLength={9}
-                        // eslint-disable-next-line jsx-a11y/no-autofocus -- single-purpose auth form; the field is the next step
                         autoFocus
                         value={form.data.code}
                         onChange={(e) => form.setData('code', e.target.value)}

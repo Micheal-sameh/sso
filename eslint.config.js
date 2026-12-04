@@ -38,4 +38,12 @@ export default tseslint.config(
             'jsx-a11y/no-autofocus': ['error', { ignoreNonDOM: true }],
         },
     },
+    {
+        // Sign-in, password and MFA screens are single-purpose forms: focusing the one field the
+        // user has to fill next helps keyboard and screen-reader users rather than disorienting them.
+        files: ['resources/ts/pages/Auth/**/*.tsx', 'resources/ts/components/auth/**/*.tsx', 'resources/ts/components/shared/OtpInput.tsx'],
+        rules: {
+            'jsx-a11y/no-autofocus': 'off',
+        },
+    },
 );

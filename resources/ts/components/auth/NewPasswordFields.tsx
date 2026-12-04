@@ -23,7 +23,6 @@ export default function NewPasswordFields({ password, confirmation, error, onPas
                     placeholder={t('placeholders.newPassword')}
                     value={password}
                     onChange={(e) => onPasswordChange(e.target.value)}
-                    // eslint-disable-next-line jsx-a11y/no-autofocus -- single-purpose auth form; the field is the next step
                     autoFocus
                 />
                 {error && <div className="text-danger small mt-1">{error}</div>}
