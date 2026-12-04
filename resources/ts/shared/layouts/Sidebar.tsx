@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useState } from 'react'
 import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AvaLogo from '@/shared/ui/AvaLogo'
+import { useDrawerDismiss } from './useDrawerDismiss'
+import { useSidebarGroups } from './useSidebarGroups'
 
 export interface SidebarLink {
     href: string
@@ -22,48 +23,11 @@ interface SidebarProps {
     onClose: () => void
 }
 
-const COLLAPSED_GROUPS_KEY = 'admin-sidebar-collapsed-groups'
-
-function readCollapsedGroups(): Record<string, boolean> {
-    try {
-        const raw = localStorage.getItem(COLLAPSED_GROUPS_KEY)
-        return raw ? JSON.parse(raw) : {}
-    } catch {
-        return {}
-    }
-}
-
 export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarProps) {
     const { t } = useTranslation('common')
     const { url } = usePage()
-    const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsedGroups)
-
-    // Close the mobile drawer after navigating; reads the latest onClose without re-running on its identity.
-    const closeAfterNavigation = useEffectEvent(onClose)
-    useEffect(() => {
-        closeAfterNavigation()
-    }, [url])
-
-    useEffect(() => {
-        if (!open) return
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose()
-        }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-    }, [open, onClose])
-
-    const toggleGroup = (id: string) => {
-        setCollapsed((prev) => {
-            const next = { ...prev, [id]: !prev[id] }
-            try {
-                localStorage.setItem(COLLAPSED_GROUPS_KEY, JSON.stringify(next))
-            } catch {
-                // localStorage unavailable, ignore
-            }
-            return next
-        })
-    }
+    const { isCollapsed: isGroupCollapsed, toggleGroup } = useSidebarGroups()
+    useDrawerDismiss(url, open, onClose)
 
     return (
         <>
@@ -83,7 +47,7 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
                 </div>
                 <nav className="flex-grow-1">
                     {groups.map((group) => {
-                        const isCollapsed = !!collapsed[group.id]
+                        const isCollapsed = isGroupCollapsed(group.id)
                         const items = group.links.map((link) => (
                             <Link
                                 key={link.href}
