@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
 
 class ExternalUserSyncService
@@ -41,31 +42,12 @@ class ExternalUserSyncService
      */
     public function sync(string $clientId, string $clientSecret, array $data): array
     {
-        $client = $this->clientRepository->find($clientId);
-
-        if ($client === null || $client->revoked || ! Hash::check($clientSecret, $client->secret)) {
-            throw new OAuthClientException(__('messages.invalid_client_credentials'));
-        }
-
-        // Valid credentials alone are not enough: only explicitly allowlisted clients may sync users.
-        if (! ExternalSyncClient::isAllowed((string) $client->getKey())) {
-            throw OAuthClientException::forbidden(__('messages.sync_client_not_allowed'));
-        }
+        $client = $this->authenticateClient($clientId, $clientSecret);
 
         return DB::transaction(function () use ($data, $client): array {
-            $user = User::withTrashed()->where('membership_code', $data['membership_code'])->first();
+            $user = $this->findSyncableUser($data['membership_code']);
             $created = $user === null;
             $emailBefore = $user?->email;
-
-            // Never silently modify (or shadow) a deleted account.
-            if ($user?->trashed()) {
-                throw ValidationException::withMessages(['membership_code' => 'This membership code belongs to a deleted user.']);
-            }
-
-            // Only plain users may be modified from outside; never admins, secretaries or super admins.
-            if (! $created && ! $this->isPlainUser($user)) {
-                throw OAuthClientException::forbidden(__('messages.sync_privileged_user'));
-            }
 
             $this->assertEmailAvailable($data['email'] ?? null, $user);
             $this->assertEmailNotReplaced($data['email'] ?? null, $user);
@@ -75,51 +57,18 @@ class ExternalUserSyncService
             }
 
             $attributes = array_intersect_key($data, array_flip(['name', 'email', 'phone', 'date_of_birth', 'is_active']));
+            $stageId = $this->resolveStageId($data, $created);
 
-            if (! empty($data['stage'])) {
-                $attributes['stage_id'] = Stage::firstOrCreate(
-                    ['code' => $data['stage']],
-                    ['name' => $data['stage_name'] ?? $data['stage']],
-                )->id;
-            } elseif ($created) {
-                $stageId = Stage::query()->orderBy('sort_order')->value('id');
-
-                if ($stageId === null) {
-                    throw ValidationException::withMessages(['stage' => 'A stage is required when creating a user.']);
-                }
-
+            if ($stageId !== null) {
                 $attributes['stage_id'] = $stageId;
             }
 
-            if ($created) {
-                $user = new User([
-                    ...$attributes,
-                    'membership_code' => $data['membership_code'],
-                    'uuid' => Str::uuid()->toString(),
-                    // Never synced from outside: random and unusable until the
-                    // user sets their own via a reset link.
-                    'password' => Str::random(40),
-                    'role' => UserRole::User,
-                ]);
-                $user->save();
-            } else {
-                $wasActive = $user->is_active;
-
-                $user->fill($attributes)->save();
-
-                // A deactivated account must lose access it already holds (tokens,
-                // sessions), exactly as when an admin deactivates it in the panel.
-                if ($wasActive && ! $user->is_active) {
-                    $this->credentialRevocationService->revokeAll($user);
-                }
-            }
+            $user = $created
+                ? $this->createUser($data['membership_code'], $attributes)
+                : $this->updateUser($user, $attributes);
 
             if (array_key_exists('groups', $data)) {
-                $groupIds = collect($data['groups'])
-                    ->map(fn (string $name) => Group::firstOrCreate(['name' => $name])->id)
-                    ->all();
-
-                $user->groups()->sync($groupIds);
+                $this->syncGroups($user, $data['groups']);
             }
 
             $user = $user->fresh(['stage', 'groups']);
@@ -130,22 +79,7 @@ class ExternalUserSyncService
                 $this->emailVerificationService->send($user);
             }
 
-            // The model's own audit rows carry no actor (no logged-in user), so
-            // record which OAuth client made this change and which fields it sent.
-            AuditLog::create([
-                'user_id' => null,
-                'action' => $created ? 'external_sync_created' : 'external_sync_updated',
-                'model_type' => User::class,
-                'model_id' => $user->getKey(),
-                'old_values' => null,
-                'new_values' => [
-                    'client_id' => (string) $client->getKey(),
-                    'fields' => array_keys(Arr::except($data, ['membership_code'])),
-                    'groups' => $user->groups->pluck('name')->all(),
-                ],
-                'ip_address' => request()?->ip(),
-                'user_agent' => request()?->userAgent(),
-            ]);
+            $this->recordAudit($client, $user, $data, $created);
 
             if (! $created) {
                 // A new stage or group set can take away access to some apps.
@@ -158,6 +92,147 @@ class ExternalUserSyncService
 
             return ['user' => $user, 'created' => $created];
         });
+    }
+
+    /**
+     * @throws OAuthClientException
+     */
+    private function authenticateClient(string $clientId, string $clientSecret): Client
+    {
+        $client = $this->clientRepository->find($clientId);
+
+        if ($client === null || $client->revoked || ! Hash::check($clientSecret, $client->secret)) {
+            throw new OAuthClientException(__('messages.invalid_client_credentials'));
+        }
+
+        // Valid credentials alone are not enough: only explicitly allowlisted clients may sync users.
+        if (! ExternalSyncClient::isAllowed((string) $client->getKey())) {
+            throw OAuthClientException::forbidden(__('messages.sync_client_not_allowed'));
+        }
+
+        return $client;
+    }
+
+    /**
+     * The existing user with this membership code, or null when it is a new one.
+     *
+     * @throws OAuthClientException
+     * @throws ValidationException
+     */
+    private function findSyncableUser(string $membershipCode): ?User
+    {
+        $user = User::withTrashed()->where('membership_code', $membershipCode)->first();
+
+        if ($user === null) {
+            return null;
+        }
+
+        // Never silently modify (or shadow) a deleted account.
+        if ($user->trashed()) {
+            throw ValidationException::withMessages(['membership_code' => 'This membership code belongs to a deleted user.']);
+        }
+
+        // Only plain users may be modified from outside; never admins, secretaries or super admins.
+        if (! $this->isPlainUser($user)) {
+            throw OAuthClientException::forbidden(__('messages.sync_privileged_user'));
+        }
+
+        return $user;
+    }
+
+    /**
+     * The stage to set: the one named by code (created if unknown), the first stage
+     * for a new user who names none, or null to leave an existing user's stage alone.
+     *
+     * @throws ValidationException
+     */
+    private function resolveStageId(array $data, bool $creating): ?int
+    {
+        if (! empty($data['stage'])) {
+            return Stage::firstOrCreate(
+                ['code' => $data['stage']],
+                ['name' => $data['stage_name'] ?? $data['stage']],
+            )->id;
+        }
+
+        if (! $creating) {
+            return null;
+        }
+
+        $stageId = Stage::query()->orderBy('sort_order')->value('id');
+
+        if ($stageId === null) {
+            throw ValidationException::withMessages(['stage' => 'A stage is required when creating a user.']);
+        }
+
+        return $stageId;
+    }
+
+    private function createUser(string $membershipCode, array $attributes): User
+    {
+        $user = new User([
+            ...$attributes,
+            'membership_code' => $membershipCode,
+            'uuid' => Str::uuid()->toString(),
+            // Never synced from outside: random and unusable until the
+            // user sets their own via a reset link.
+            'password' => Str::random(40),
+            'role' => UserRole::User,
+        ]);
+        $user->save();
+
+        return $user;
+    }
+
+    private function updateUser(User $user, array $attributes): User
+    {
+        $wasActive = $user->is_active;
+
+        $user->fill($attributes)->save();
+
+        // A deactivated account must lose access it already holds (tokens,
+        // sessions), exactly as when an admin deactivates it in the panel.
+        if ($wasActive && ! $user->is_active) {
+            $this->credentialRevocationService->revokeAll($user);
+        }
+
+        return $user;
+    }
+
+    /**
+     * Replace the user's memberships with these groups, creating any that are missing.
+     *
+     * @param  array<int, string>  $names
+     */
+    private function syncGroups(User $user, array $names): void
+    {
+        $groupIds = collect($names)
+            ->map(fn (string $name) => Group::firstOrCreate(['name' => $name])->id)
+            ->all();
+
+        $user->groups()->sync($groupIds);
+    }
+
+    /**
+     * The model's own audit rows carry no actor (no logged-in user), so
+     * record which OAuth client made this change and which fields it sent.
+     */
+    private function recordAudit(Client $client, User $user, array $data, bool $created): void
+    {
+        AuditLog::create([
+            'user_id' => null,
+            'action' => $created ? 'external_sync_created' : 'external_sync_updated',
+            'model_type' => User::class,
+            'model_id' => $user->getKey(),
+            'old_values' => null,
+            'new_values' => [
+                'client_id' => (string) $client->getKey(),
+                'fields' => array_keys(Arr::except($data, ['membership_code'])),
+                'groups' => $user->groups->pluck('name')->all(),
+            ],
+            'ip_address' => request()?->ip(),
+            'user_agent' => request()?->userAgent(),
+        ]);
     }
 
     private function isPlainUser(User $user): bool

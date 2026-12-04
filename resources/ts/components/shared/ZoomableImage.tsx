@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { Dispatch, ReactNode, RefObject, SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -53,108 +53,8 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
         setOpen(true)
     }
 
-    useEffect(() => {
-        if (!open) {
-            return
-        }
-
-        const trigger = triggerRef.current
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') close()
-            // Keep Tab inside the viewer while it is open.
-            if (e.key === 'Tab' && dialogRef.current) {
-                const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLButtonElement>('button:not([disabled])'))
-                if (focusable.length === 0) return
-                const first = focusable[0]
-                const last = focusable[focusable.length - 1]
-                const active = document.activeElement
-                if (!dialogRef.current.contains(active)) {
-                    e.preventDefault()
-                    first.focus()
-                } else if (e.shiftKey && active === first) {
-                    e.preventDefault()
-                    last.focus()
-                } else if (!e.shiftKey && active === last) {
-                    e.preventDefault()
-                    first.focus()
-                }
-            }
-            if (e.key === '+' || e.key === '=') setZoom((z) => clampZoom(z * ZOOM_STEP))
-            if (e.key === '-') setZoom((z) => clampZoom(z / ZOOM_STEP))
-        }
-        const onResize = () => setBaseWidth(fitWidth(width, height))
-        const previousOverflow = document.body.style.overflow
-
-        document.body.style.overflow = 'hidden'
-        window.addEventListener('keydown', onKey)
-        window.addEventListener('resize', onResize)
-
-        return () => {
-            document.body.style.overflow = previousOverflow
-            window.removeEventListener('keydown', onKey)
-            window.removeEventListener('resize', onResize)
-            // Hand focus back to the image that opened the viewer.
-            trigger?.focus()
-        }
-    }, [open, width, height, close])
-
-    // Native listeners: Ctrl + wheel must be non-passive to stop the browser zooming the whole page,
-    // and mouse drag pans the zoomed image (touch screens already pan by scrolling).
-    useEffect(() => {
-        const scroller = scrollRef.current
-        if (!open || !scroller) {
-            return
-        }
-
-        const onWheel = (e: WheelEvent) => {
-            // Plain wheel scrolls; Ctrl + wheel (also how browsers report a trackpad pinch) zooms.
-            if (!e.ctrlKey) return
-            e.preventDefault()
-            setZoom((z) => clampZoom(z * (e.deltaY < 0 ? 1.1 : 1 / 1.1)))
-        }
-
-        let drag: { x: number; y: number; left: number; top: number } | null = null
-        let moved = false
-
-        const onPointerDown = (e: PointerEvent) => {
-            if (e.pointerType !== 'mouse' || e.button !== 0) return
-            drag = { x: e.clientX, y: e.clientY, left: scroller.scrollLeft, top: scroller.scrollTop }
-            moved = false
-        }
-        const onPointerMove = (e: PointerEvent) => {
-            if (!drag) return
-            const dx = e.clientX - drag.x
-            const dy = e.clientY - drag.y
-            if (Math.abs(dx) + Math.abs(dy) > 4) moved = true
-            scroller.scrollLeft = drag.left - dx
-            scroller.scrollTop = drag.top - dy
-        }
-        const onPointerUp = () => {
-            drag = null
-        }
-        // A drag that ends over the backdrop must not count as a click that closes the viewer.
-        const onClickCapture = (e: MouseEvent) => {
-            if (moved) {
-                e.stopPropagation()
-                moved = false
-            }
-        }
-
-        scroller.addEventListener('wheel', onWheel, { passive: false })
-        scroller.addEventListener('pointerdown', onPointerDown)
-        window.addEventListener('pointermove', onPointerMove)
-        window.addEventListener('pointerup', onPointerUp)
-        scroller.addEventListener('click', onClickCapture, true)
-
-        return () => {
-            scroller.removeEventListener('wheel', onWheel)
-            scroller.removeEventListener('pointerdown', onPointerDown)
-            window.removeEventListener('pointermove', onPointerMove)
-            window.removeEventListener('pointerup', onPointerUp)
-            scroller.removeEventListener('click', onClickCapture, true)
-        }
-    }, [open])
+    useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef })
+    usePointerZoomAndPan(open, scrollRef, setZoom)
 
     return (
         <>
@@ -211,4 +111,140 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
                 )}
         </>
     )
+}
+
+type ZoomSetter = Dispatch<SetStateAction<number>>
+
+/** Keys that zoom the open viewer, and what each does to the zoom level. */
+const KEY_ZOOM: Record<string, (zoom: number) => number> = {
+    '+': (z) => clampZoom(z * ZOOM_STEP),
+    '=': (z) => clampZoom(z * ZOOM_STEP),
+    '-': (z) => clampZoom(z / ZOOM_STEP),
+}
+
+/** Keeps Tab inside the dialog: wraps from the last button to the first and back. */
+function trapTabFocus(e: KeyboardEvent, dialog: HTMLElement) {
+    const focusable = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled])'))
+    if (focusable.length === 0) return
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    const active = document.activeElement
+    if (!dialog.contains(active)) {
+        e.preventDefault()
+        first.focus()
+    } else if (e.shiftKey && active === first) {
+        e.preventDefault()
+        last.focus()
+    } else if (!e.shiftKey && active === last) {
+        e.preventDefault()
+        first.focus()
+    }
+}
+
+interface ViewerWindowOptions {
+    open: boolean
+    width: number
+    height: number
+    close: () => void
+    setZoom: ZoomSetter
+    setBaseWidth: (width: number) => void
+    dialogRef: RefObject<HTMLDivElement | null>
+    triggerRef: RefObject<HTMLButtonElement | null>
+}
+
+/**
+ * While the viewer is open: keyboard shortcuts (Escape, Tab trap, +/−), refit on resize,
+ * and no page scrolling behind it. Focus returns to the trigger when it closes.
+ */
+function useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef }: ViewerWindowOptions) {
+    useEffect(() => {
+        if (!open) {
+            return
+        }
+
+        const trigger = triggerRef.current
+
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') close()
+            // Keep Tab inside the viewer while it is open.
+            if (e.key === 'Tab' && dialogRef.current) trapTabFocus(e, dialogRef.current)
+            const zoomBy = KEY_ZOOM[e.key]
+            if (zoomBy) setZoom(zoomBy)
+        }
+        const onResize = () => setBaseWidth(fitWidth(width, height))
+        const previousOverflow = document.body.style.overflow
+
+        document.body.style.overflow = 'hidden'
+        window.addEventListener('keydown', onKey)
+        window.addEventListener('resize', onResize)
+
+        return () => {
+            document.body.style.overflow = previousOverflow
+            window.removeEventListener('keydown', onKey)
+            window.removeEventListener('resize', onResize)
+            // Hand focus back to the image that opened the viewer.
+            trigger?.focus()
+        }
+    }, [open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef])
+}
+
+/**
+ * Native listeners: Ctrl + wheel must be non-passive to stop the browser zooming the whole page,
+ * and mouse drag pans the zoomed image (touch screens already pan by scrolling).
+ */
+function usePointerZoomAndPan(open: boolean, scrollRef: RefObject<HTMLDivElement | null>, setZoom: ZoomSetter) {
+    useEffect(() => {
+        const scroller = scrollRef.current
+        if (!open || !scroller) {
+            return
+        }
+
+        const onWheel = (e: WheelEvent) => {
+            // Plain wheel scrolls; Ctrl + wheel (also how browsers report a trackpad pinch) zooms.
+            if (!e.ctrlKey) return
+            e.preventDefault()
+            setZoom((z) => clampZoom(z * (e.deltaY < 0 ? 1.1 : 1 / 1.1)))
+        }
+
+        let drag: { x: number; y: number; left: number; top: number } | null = null
+        let moved = false
+
+        const onPointerDown = (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return
+            drag = { x: e.clientX, y: e.clientY, left: scroller.scrollLeft, top: scroller.scrollTop }
+            moved = false
+        }
+        const onPointerMove = (e: PointerEvent) => {
+            if (!drag) return
+            const dx = e.clientX - drag.x
+            const dy = e.clientY - drag.y
+            if (Math.abs(dx) + Math.abs(dy) > 4) moved = true
+            scroller.scrollLeft = drag.left - dx
+            scroller.scrollTop = drag.top - dy
+        }
+        const onPointerUp = () => {
+            drag = null
+        }
+        // A drag that ends over the backdrop must not count as a click that closes the viewer.
+        const onClickCapture = (e: MouseEvent) => {
+            if (moved) {
+                e.stopPropagation()
+                moved = false
+            }
+        }
+
+        scroller.addEventListener('wheel', onWheel, { passive: false })
+        scroller.addEventListener('pointerdown', onPointerDown)
+        window.addEventListener('pointermove', onPointerMove)
+        window.addEventListener('pointerup', onPointerUp)
+        scroller.addEventListener('click', onClickCapture, true)
+
+        return () => {
+            scroller.removeEventListener('wheel', onWheel)
+            scroller.removeEventListener('pointerdown', onPointerDown)
+            window.removeEventListener('pointermove', onPointerMove)
+            window.removeEventListener('pointerup', onPointerUp)
+            scroller.removeEventListener('click', onClickCapture, true)
+        }
+    }, [open, scrollRef, setZoom])
 }
