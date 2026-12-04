@@ -1,5 +1,4 @@
-import type { SyntheticEvent } from 'react'
-import { router } from '@inertiajs/react'
+import { Link, router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { UserSummaryCells, UserSummaryRows } from '@/components/admin/UserSummary'
 import ActionMenu from '@/components/shared/ActionMenu'
@@ -8,6 +7,7 @@ import StatusBadge from '@/components/shared/StatusBadge'
 import UserCardHeader from '@/components/shared/UserCardHeader'
 import UserCell from '@/components/shared/UserCell'
 import type { User } from '@/types'
+import { rowIgnore, rowLink, rowLinkHost } from '@/lib/rowLink'
 import type { UserRowActions } from './useUserListActions'
 
 /** Props shared by the table row (md and up) and the card (below md). */
@@ -20,8 +20,6 @@ export interface UserListItemProps {
     onToggleSelected: (id: number) => void
     actions: UserRowActions
 }
-
-const stopPropagation = (e: SyntheticEvent) => e.stopPropagation()
 
 function AdminAccessBadge({ user }: { user: User }) {
     return <StatusBadge status={user.is_admin ? 'enabled' : 'disabled'} />
@@ -53,8 +51,8 @@ export function UserTableRow({ user, isSelf, canManageAdminAccess, checked, onTo
     ]
 
     return (
-        <tr role="button" className="cursor-pointer" onClick={() => router.visit(`/admin/users/${user.id}`)}>
-            <td className="table-check-col" onClick={stopPropagation}>
+        <tr className="cursor-pointer" {...rowLinkHost}>
+            <td className="table-check-col" {...rowIgnore}>
                 <input
                     type="checkbox"
                     className="form-check-input"
@@ -66,13 +64,15 @@ export function UserTableRow({ user, isSelf, canManageAdminAccess, checked, onTo
                 />
             </td>
             <td>
-                <UserCell user={user} />
+                <Link href={`/admin/users/${user.id}`} className="text-reset text-decoration-none" {...rowLink}>
+                    <UserCell user={user} />
+                </Link>
             </td>
             <UserSummaryCells user={user} />
             <td>
                 <AdminAccessBadge user={user} />
             </td>
-            <td className="text-end" onClick={stopPropagation}>
+            <td className="text-end" {...rowIgnore}>
                 <ActionMenu items={menuItems} />
             </td>
         </tr>
@@ -83,9 +83,10 @@ export function UserCard({ user, isSelf, canManageAdminAccess, checked, onToggle
     const { t } = useTranslation('admin')
 
     return (
-        <div className="record-card cursor-pointer" role="button" onClick={() => router.visit(`/admin/users/${user.id}`)}>
+        <div className="record-card cursor-pointer" {...rowLinkHost}>
             <UserCardHeader
                 user={user}
+                href={`/admin/users/${user.id}`}
                 leading={
                     <input
                         type="checkbox"
@@ -93,7 +94,6 @@ export function UserCard({ user, isSelf, canManageAdminAccess, checked, onToggle
                         aria-label={t('users.bulk.selectUser', { name: user.name })}
                         checked={checked}
                         disabled={isSelf}
-                        onClick={stopPropagation}
                         onChange={() => onToggleSelected(user.id)}
                     />
                 }
@@ -103,7 +103,7 @@ export function UserCard({ user, isSelf, canManageAdminAccess, checked, onToggle
                 <AdminAccessBadge user={user} />
             </RecordCardRow>
 
-            <div className="record-card-actions" onClick={stopPropagation}>
+            <div className="record-card-actions" {...rowIgnore}>
                 <button
                     type="button"
                     className="btn btn-sm btn-outline-primary"

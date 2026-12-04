@@ -17,7 +17,7 @@ export default function UserMenu() {
 
     // Plain React toggle instead of Bootstrap's dropdown JS: this is the only
     // dropdown in the app, and Bootstrap JS + Popper cost ~30 KB in the bundle.
-    const { open, setOpen, rootRef } = useDropdown()
+    const { open, setOpen, rootRef, menuRef } = useDropdown()
 
     if (!user) {
         return null
@@ -42,12 +42,10 @@ export default function UserMenu() {
                 (below the toggle, aligned to the end edge). Clicking an item
                 closes the menu. */}
             <ul
+                ref={menuRef}
                 className={`dropdown-menu dropdown-menu-end shadow${open ? ' show' : ''}`}
                 data-bs-popper="static"
                 style={{ minWidth: 280 }}
-                onClick={(event) => {
-                    if ((event.target as HTMLElement).closest('a, button')) setOpen(false)
-                }}
             >
                 <UserMenuProfile user={user} />
 

@@ -43,6 +43,15 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [url])
 
+    useEffect(() => {
+        if (!open) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose()
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [open, onClose])
+
     const toggleGroup = (id: string) => {
         setCollapsed((prev) => {
             const next = { ...prev, [id]: !prev[id] }
@@ -57,7 +66,8 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
 
     return (
         <>
-            {open && <div className="sidebar-overlay d-lg-none" onClick={onClose} />}
+            {/* Mouse/touch shortcut only: keyboard users have the close button and Escape. */}
+            {open && <button type="button" className="sidebar-overlay d-lg-none" tabIndex={-1} aria-hidden="true" onClick={onClose} />}
             <aside className={`sidebar-main d-flex flex-column pb-4 ${open ? 'sidebar-open' : ''}`}>
                 <div className="sidebar-logo-row px-3 mb-4 d-flex align-items-center justify-content-between">
                     <Link href="/" className="text-decoration-none">

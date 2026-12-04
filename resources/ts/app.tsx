@@ -17,9 +17,11 @@ import '@fontsource/ibm-plex-sans-arabic/arabic-700.css'
 // build/dev). See resources/scripts/subset-icons.mjs.
 import '@/styles/generated/bootstrap-icons.css'
 import '@/styles/app.css'
+import { initRowLinks } from '@/lib/rowLink'
 import { initTheme } from '@/lib/theme'
 
 initTheme()
+initRowLinks()
 
 const MIN_SPLASH_MS = 120
 const splashStartedAt = performance.now()

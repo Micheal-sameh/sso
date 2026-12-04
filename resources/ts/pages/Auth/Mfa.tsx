@@ -55,6 +55,7 @@ export default function Mfa() {
                         className="form-control mb-3"
                         placeholder={t('mfa.recoveryCodePlaceholder')}
                         maxLength={9}
+                        // eslint-disable-next-line jsx-a11y/no-autofocus -- single-purpose auth form; the field is the next step
                         autoFocus
                         value={form.data.code}
                         onChange={(e) => form.setData('code', e.target.value)}

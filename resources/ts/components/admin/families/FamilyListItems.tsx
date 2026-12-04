@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import ActionMenu from '@/components/shared/ActionMenu'
 import AddButton from '@/components/shared/AddButton'
 import RecordCardRow from '@/components/shared/RecordCardRow'
+import { rowIgnore, rowLink, rowLinkHost } from '@/lib/rowLink'
 import type { Family } from '@/types'
 
 interface FamilyItemProps {
@@ -29,7 +30,7 @@ function ManageMembersButton({ family, onOpen }: Pick<FamilyItemProps, 'family' 
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <button type="button" className="btn btn-sm btn-primary" onClick={() => onOpen(family)}>
+        <button type="button" className="btn btn-sm btn-primary" onClick={() => onOpen(family)} {...rowLink}>
             <i className="bi bi-people me-1" />
             {t('families.manageMembers')}
         </button>
@@ -41,11 +42,11 @@ export function FamilyTableRow({ family, onOpen, onRemove }: FamilyItemProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <tr role="button" className="cursor-pointer" onClick={() => onOpen(family)}>
+        <tr className="cursor-pointer" {...rowLinkHost}>
             <td className="fw-semibold">{family.father?.name ?? t('families.notSet')}</td>
             <td className="text-ava-muted">{family.mother?.name ?? t('families.notSet')}</td>
             <td className="text-ava-muted">{family.children?.length ?? 0}</td>
-            <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
+            <td className="text-nowrap" {...rowIgnore}>
                 <div className="d-flex align-items-center justify-content-end gap-2">
                     <ManageMembersButton family={family} onOpen={onOpen} />
                     <ActionMenu
@@ -62,7 +63,7 @@ export function FamilyCard({ family, onOpen, onRemove }: FamilyItemProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <div className="record-card cursor-pointer" role="button" onClick={() => onOpen(family)}>
+        <div className="record-card cursor-pointer" {...rowLinkHost}>
             <RecordCardRow label={t('families.table.father')}>
                 <span className="text-ava-muted">{family.father?.name ?? t('families.notSet')}</span>
             </RecordCardRow>
@@ -73,7 +74,7 @@ export function FamilyCard({ family, onOpen, onRemove }: FamilyItemProps) {
                 <span className="text-ava-muted">{family.children?.length ?? 0}</span>
             </RecordCardRow>
 
-            <div className="record-card-actions" onClick={(e) => e.stopPropagation()}>
+            <div className="record-card-actions" {...rowIgnore}>
                 <ManageMembersButton family={family} onOpen={onOpen} />
                 <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onRemove(family)}>
                     {t('common:actions.delete')}

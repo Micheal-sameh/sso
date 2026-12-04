@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
@@ -37,12 +37,16 @@ export function useUserRowActions(): UserRowActions {
  */
 export function useUserSelection(users: User[], ownId: number | undefined) {
     const [selected, setSelected] = useState<number[]>([])
+    const [selectionUsers, setSelectionUsers] = useState(users)
+
+    // A new list (another page, a search): drop selected users that are no longer shown.
+    if (selectionUsers !== users) {
+        setSelectionUsers(users)
+        setSelected((prev) => prev.filter((id) => users.some((u) => u.id === id)))
+    }
+
     const selectableIds = users.filter((u) => u.id !== ownId).map((u) => u.id)
     const allSelected = selectableIds.length > 0 && selectableIds.every((id) => selected.includes(id))
-
-    useEffect(() => {
-        setSelected((prev) => prev.filter((id) => users.some((u) => u.id === id)))
-    }, [users])
 
     const toggleSelected = (id: number) => {
         setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))

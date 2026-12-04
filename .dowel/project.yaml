@@ -12,10 +12,10 @@ packs:
   - node
 commands:
   test: php artisan test
-  lint: ./vendor/bin/pint --test
+  lint: ./vendor/bin/pint --test && npm run lint
   types: ""
   build: npm run build
-  fix: ./vendor/bin/pint
+  fix: ./vendor/bin/pint && npm run lint:fix
   e2e: ""
 models:
   steps:

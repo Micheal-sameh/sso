@@ -22,6 +22,7 @@ export default function EmailField({ label, value, error, onChange, autoFocus }:
                 placeholder={t('placeholders.email')}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- single-purpose auth form; the field is the next step
                 autoFocus={autoFocus}
             />
             {error && <div className="text-danger small mt-1">{error}</div>}

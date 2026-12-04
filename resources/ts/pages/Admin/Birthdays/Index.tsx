@@ -1,10 +1,11 @@
-import { router } from '@inertiajs/react'
+import { Link, router } from '@inertiajs/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import EmptyState from '@/components/shared/EmptyState'
 import UserCell from '@/components/shared/UserCell'
 import { calculateAge, formatDateDMY } from '@/lib/date'
+import { rowIgnore, rowLink, rowLinkHost } from '@/lib/rowLink'
 import { whatsAppUrl } from '@/lib/whatsapp'
 import type { User } from '@/types'
 
@@ -220,16 +221,18 @@ function BirthdayRow({ user, date, isRange, isToday, copied, onWish, onCopy }: B
     const nextBirthday = birthdayInRange(user.date_of_birth, date)
 
     return (
-        <tr role="button" className="cursor-pointer" onClick={() => router.visit(`/admin/users/${user.id}`)}>
+        <tr className="cursor-pointer" {...rowLinkHost}>
             <td>
-                <UserCell user={user} />
+                <Link href={`/admin/users/${user.id}`} className="text-reset text-decoration-none" {...rowLink}>
+                    <UserCell user={user} />
+                </Link>
                 {isToday && <span className="ms-1">🎉</span>}
             </td>
             <td>{user.stage.name}</td>
             {isRange && <td>{formatDateDMY(nextBirthday)}</td>}
             <td className="text-ava-muted">{formatDateDMY(user.date_of_birth)}</td>
             <td className="text-ava-muted">{calculateAge(user.date_of_birth, nextBirthday ?? date)}</td>
-            <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
+            <td className="text-nowrap" {...rowIgnore}>
                 <button
                     type="button"
                     className="btn btn-sm btn-outline-primary me-1"

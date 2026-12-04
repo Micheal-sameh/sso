@@ -4,6 +4,7 @@ import ActionMenu from '@/components/shared/ActionMenu'
 import DataTable from '@/components/shared/DataTable'
 import EmptyState from '@/components/shared/EmptyState'
 import RecordCardRow from '@/components/shared/RecordCardRow'
+import { rowIgnore, rowLink, rowLinkHost } from '@/lib/rowLink'
 import type { Group } from '@/types'
 
 interface GroupListProps {
@@ -18,7 +19,7 @@ function ManageUsersButton({ group }: { group: Group }) {
     const { t } = useTranslation('admin')
 
     return (
-        <button type="button" className="btn btn-sm btn-primary" onClick={() => visitGroup(group)}>
+        <button type="button" className="btn btn-sm btn-primary" onClick={() => visitGroup(group)} {...rowLink}>
             <i className="bi bi-people me-1" />
             {t('groups.manageUsers')}
         </button>
@@ -34,11 +35,11 @@ export function GroupTable({ groups, onEdit, onDelete }: GroupListProps) {
             footer={groups.length === 0 && <EmptyState icon="bi-collection" message={t('groups.empty')} />}
         >
             {groups.map((group) => (
-                <tr key={group.id} role="button" className="cursor-pointer" onClick={() => visitGroup(group)}>
+                <tr key={group.id} className="cursor-pointer" {...rowLinkHost}>
                     <td className="fw-semibold">{group.name}</td>
                     <td className="text-ava-muted">{group.description ?? '—'}</td>
                     <td className="text-ava-muted">{group.users_count ?? 0}</td>
-                    <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <td className="text-nowrap" {...rowIgnore}>
                         <div className="d-flex align-items-center justify-content-end gap-2">
                             <ManageUsersButton group={group} />
                             <ActionMenu
@@ -61,7 +62,7 @@ export function GroupCards({ groups, onEdit, onDelete }: GroupListProps) {
     return (
         <div className="d-md-none">
             {groups.map((group) => (
-                <div key={group.id} className="record-card cursor-pointer" role="button" onClick={() => visitGroup(group)}>
+                <div key={group.id} className="record-card cursor-pointer" {...rowLinkHost}>
                     <div className="fw-semibold mb-1">{group.name}</div>
                     <div className="text-ava-muted text-tiny mb-2">{group.description ?? '—'}</div>
 
@@ -69,7 +70,7 @@ export function GroupCards({ groups, onEdit, onDelete }: GroupListProps) {
                         <span className="text-ava-muted">{group.users_count ?? 0}</span>
                     </RecordCardRow>
 
-                    <div className="record-card-actions" onClick={(e) => e.stopPropagation()}>
+                    <div className="record-card-actions" {...rowIgnore}>
                         <ManageUsersButton group={group} />
                         <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onEdit(group)}>
                             {t('common:actions.edit')}

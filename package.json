@@ -8,6 +8,8 @@
         "build": "vite build",
         "predev": "npm run icons",
         "dev": "vite",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
         "test": "vitest run",
         "test:watch": "vitest",
         "test:e2e": "playwright test"
@@ -26,6 +28,7 @@
         "react-i18next": "^17.0.12"
     },
     "devDependencies": {
+        "@eslint/js": "^9.39.5",
         "@playwright/test": "^1.65.2",
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/react": "^16.3.3",
@@ -33,10 +36,15 @@
         "@types/react": "^19.0",
         "@types/react-dom": "^19.0",
         "@vitejs/plugin-react": "^4.0",
+        "eslint": "^9.39.5",
+        "eslint-plugin-jsx-a11y": "^6.10.2",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "globals": "^17.15.0",
         "jsdom": "^31.0.1",
         "laravel-vite-plugin": "^1.0",
         "subset-font": "^2.9.0",
         "typescript": "^5.0",
+        "typescript-eslint": "^8.74.0",
         "vite": "^6.0",
         "vitest": "^5.1.2"
     }

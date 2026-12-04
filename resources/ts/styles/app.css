@@ -615,6 +615,9 @@ html .btn.btn-outline-primary:hover {
 .sidebar-overlay {
     position: fixed;
     inset: 0;
+    border: 0;
+    padding: 0;
+    cursor: default;
     background: rgba(11, 18, 32, 0.5);
     z-index: 1035;
     animation: fadeInUp 0.2s var(--ease-out);

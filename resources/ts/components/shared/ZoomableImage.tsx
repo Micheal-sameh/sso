@@ -44,6 +44,7 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
     const scrollRef = useRef<HTMLDivElement>(null)
     const triggerRef = useRef<HTMLButtonElement>(null)
     const dialogRef = useRef<HTMLDivElement>(null)
+    const closeRef = useRef<HTMLButtonElement>(null)
 
     const close = useCallback(() => setOpen(false), [])
 
@@ -53,8 +54,9 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
         setOpen(true)
     }
 
-    useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef })
+    useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef, closeRef })
     usePointerZoomAndPan(open, scrollRef, setZoom)
+    useCloseOnBackdropClick(open, dialogRef, scrollRef, close)
 
     return (
         <>
@@ -70,8 +72,8 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
 
             {open &&
                 createPortal(
-                    <div ref={dialogRef} className="image-lightbox" role="dialog" aria-modal="true" aria-label={alt} onClick={close}>
-                        <div className="image-lightbox-toolbar" onClick={(e) => e.stopPropagation()}>
+                    <div ref={dialogRef} className="image-lightbox" role="dialog" aria-modal="true" aria-label={alt}>
+                        <div className="image-lightbox-toolbar">
                             <button
                                 type="button"
                                 className="image-lightbox-button"
@@ -91,7 +93,7 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
                             >
                                 <i className="bi bi-zoom-in" />
                             </button>
-                            <button type="button" className="image-lightbox-button ms-2" aria-label={t('actions.close')} onClick={close} autoFocus>
+                            <button type="button" className="image-lightbox-button ms-2" aria-label={t('actions.close')} onClick={close} ref={closeRef}>
                                 <i className="bi bi-x-lg" />
                             </button>
                         </div>
@@ -102,7 +104,6 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
                                 draggable={false}
                                 style={{ width: baseWidth * zoom }}
                                 className={zoom > MIN_ZOOM ? 'is-zoomed' : ''}
-                                onClick={(e) => e.stopPropagation()}
                                 onDoubleClick={() => setZoom((z) => (z > MIN_ZOOM ? MIN_ZOOM : 2))}
                             />
                         </div>
@@ -150,19 +151,22 @@ interface ViewerWindowOptions {
     setBaseWidth: (width: number) => void
     dialogRef: RefObject<HTMLDivElement | null>
     triggerRef: RefObject<HTMLButtonElement | null>
+    closeRef: RefObject<HTMLButtonElement | null>
 }
 
 /**
  * While the viewer is open: keyboard shortcuts (Escape, Tab trap, +/−), refit on resize,
- * and no page scrolling behind it. Focus returns to the trigger when it closes.
+ * and no page scrolling behind it. Focus moves to the close button when it opens and
+ * returns to the trigger when it closes.
  */
-function useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef }: ViewerWindowOptions) {
+function useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef, closeRef }: ViewerWindowOptions) {
     useEffect(() => {
         if (!open) {
             return
         }
 
         const trigger = triggerRef.current
+        closeRef.current?.focus()
 
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') close()
@@ -185,7 +189,32 @@ function useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, di
             // Hand focus back to the image that opened the viewer.
             trigger?.focus()
         }
-    }, [open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef])
+    }, [open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef, closeRef])
+}
+
+/**
+ * A click on the dark backdrop around the image closes the viewer; clicks on the image or
+ * the toolbar do not. (Keyboard users close it with Escape or the close button.)
+ */
+function useCloseOnBackdropClick(
+    open: boolean,
+    dialogRef: RefObject<HTMLDivElement | null>,
+    scrollRef: RefObject<HTMLDivElement | null>,
+    close: () => void,
+) {
+    useEffect(() => {
+        const dialog = dialogRef.current
+        if (!open || !dialog) {
+            return
+        }
+
+        const onClick = (e: MouseEvent) => {
+            if (e.target === dialog || e.target === scrollRef.current) close()
+        }
+
+        dialog.addEventListener('click', onClick)
+        return () => dialog.removeEventListener('click', onClick)
+    }, [open, dialogRef, scrollRef, close])
 }
 
 /**

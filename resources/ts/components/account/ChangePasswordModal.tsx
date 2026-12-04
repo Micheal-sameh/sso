@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useChangePasswordForm } from '@/components/account/useChangePasswordForm'
 import FormField from '@/components/shared/FormField'
@@ -12,6 +13,12 @@ interface ChangePasswordModalProps {
 export default function ChangePasswordModal({ mfaEnabled, onClose }: ChangePasswordModalProps) {
     const { t } = useTranslation('account')
     const { form: passwordForm, submit: submitPassword, close: closePasswordModal } = useChangePasswordForm(onClose)
+    const currentPasswordRef = useRef<HTMLInputElement>(null)
+
+    // Move focus into the dialog when it opens.
+    useEffect(() => {
+        currentPasswordRef.current?.focus()
+    }, [])
 
     return (
         <div className="modal d-block modal-backdrop-custom" tabIndex={-1}>
@@ -30,7 +37,7 @@ export default function ChangePasswordModal({ mfaEnabled, onClose }: ChangePassw
                                     id="current_password"
                                     type="password"
                                     className="form-control"
-                                    autoFocus
+                                    ref={currentPasswordRef}
                                     value={passwordForm.data.current_password}
                                     onChange={(e) => passwordForm.setData('current_password', e.target.value)}
                                 />

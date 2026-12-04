@@ -58,6 +58,7 @@ export default function Login({ client }: LoginProps) {
                             autoComplete="username"
                             value={form.data.membership_code}
                             onChange={(e) => form.setData('membership_code', e.target.value)}
+                            // eslint-disable-next-line jsx-a11y/no-autofocus -- single-purpose auth form; the field is the next step
                             autoFocus
                         />
                     </div>

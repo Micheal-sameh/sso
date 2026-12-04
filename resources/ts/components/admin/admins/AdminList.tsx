@@ -5,6 +5,7 @@ import ActionMenu from '@/components/shared/ActionMenu'
 import DataTable from '@/components/shared/DataTable'
 import UserCardHeader from '@/components/shared/UserCardHeader'
 import UserCell from '@/components/shared/UserCell'
+import { rowIgnore, rowLink, rowLinkHost } from '@/lib/rowLink'
 import type { User } from '@/types'
 import type { AdminRowActions } from './useAdminRowActions'
 
@@ -21,15 +22,15 @@ export function AdminTable({ admins, actions }: AdminListProps) {
     return (
         <DataTable columns={ADMIN_COLUMNS.map((key) => t(key))}>
             {admins.map((user) => (
-                <tr key={user.id} role="button" className="cursor-pointer" onClick={() => actions.view(user)}>
+                <tr key={user.id} className="cursor-pointer" {...rowLinkHost}>
                     <td>
-                        <Link href={`/admin/users/${user.id}`} className="text-reset text-decoration-none" onClick={(e) => e.stopPropagation()}>
+                        <Link href={`/admin/users/${user.id}`} className="text-reset text-decoration-none" {...rowLink}>
                             <UserCell user={user} />
                         </Link>
                     </td>
                     <UserSummaryCells user={user} />
                     <td className="text-ava-muted text-tiny">{user.email_verified_at}</td>
-                    <td className="text-end" onClick={(e) => e.stopPropagation()}>
+                    <td className="text-end" {...rowIgnore}>
                         <ActionMenu
                             items={[
                                 { label: t('actions.view'), icon: 'bi-eye', onClick: () => actions.view(user) },
@@ -64,12 +65,12 @@ export function AdminCards({ admins, actions }: AdminListProps) {
     return (
         <div className="d-md-none">
             {admins.map((user) => (
-                <div key={user.id} className="record-card cursor-pointer" role="button" onClick={() => actions.view(user)}>
+                <div key={user.id} className="record-card cursor-pointer" {...rowLinkHost}>
                     <UserCardHeader user={user} />
                     <UserSummaryRows user={user} />
 
-                    <div className="record-card-actions" onClick={(e) => e.stopPropagation()}>
-                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => actions.view(user)}>
+                    <div className="record-card-actions" {...rowIgnore}>
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => actions.view(user)} {...rowLink}>
                             {t('actions.view')}
                         </button>
                         <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => actions.toggle(user)}>
