@@ -89,7 +89,7 @@ class UserService
 
         $this->oauthClientService->notifyClientsUserUpdated($user);
 
-        return $user->fresh(['mfa', 'stage', 'roles']);
+        return $user;
     }
 
     /**

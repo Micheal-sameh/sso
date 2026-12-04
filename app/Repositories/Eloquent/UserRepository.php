@@ -30,6 +30,15 @@ class UserRepository
     }
 
     /**
+     * The email of the user with this membership code, or null when there is no such
+     * user or they have none. Only reads the one column (no relations).
+     */
+    public function findEmailByMembershipCode(string $membershipCode): ?string
+    {
+        return User::where('membership_code', $membershipCode)->value('email');
+    }
+
+    /**
      * Find a user by UUID or fail, eager loading their MFA settings.
      */
     public function findByUuid(string $uuid): User
@@ -118,7 +127,9 @@ class UserRepository
     {
         $user->update($data);
 
-        return $user->fresh(['mfa', 'roles.permissions', 'permissions', 'stage', 'groups', 'media']);
+        // No eager loads: the follow-up steps (role sync, access revocation, client
+        // push) load what they use, and most updates never need the rest.
+        return $user->fresh();
     }
 
     /**

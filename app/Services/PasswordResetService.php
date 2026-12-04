@@ -96,16 +96,17 @@ class PasswordResetService
             throw new OAuthClientException(__('messages.invalid_client_credentials'));
         }
 
-        $user = $email !== null
-            ? $this->userRepository->findByEmail($email)
-            : $this->userRepository->findByMembershipCode($membershipCode);
+        // An email goes straight to the broker, which looks the user up itself and
+        // does nothing for an unknown address; a membership code needs its email first.
+        $userEmail = $email ?? $this->userRepository->findEmailByMembershipCode((string) $membershipCode);
 
         // Silently succeed for unknown users / users without an email so a
-        // client can't enumerate accounts through this endpoint.
-        if ($user === null || $user->email === null) {
+        // client can't enumerate accounts through this endpoint (the broker's
+        // status, e.g. INVALID_USER or THROTTLED, is deliberately not returned).
+        if ($userEmail === null) {
             return;
         }
 
-        $this->sendResetLink($user->email);
+        $this->sendResetLink($userEmail);
     }
 }
