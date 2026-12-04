@@ -30,9 +30,7 @@ readonly class UserDTO
         public ?int $mfaRecoveryCodesRemaining,
         public int $mfaRecoveryCodesTotal,
         public bool $canManageAdminAccess,
-        public int $stageId,
-        public string $stageName,
-        public string $stageCode,
+        public StageDTO $stage,
         public ?string $email_verified_at,
         public ?string $createdAt,
         public ?string $updatedAt,
@@ -70,9 +68,7 @@ readonly class UserDTO
             // Without this, the same user gets canManageAdminAccess=false purely
             // because a request came in through the API instead of the browser.
             canManageAdminAccess: $user->hasPermissionTo(AdminPermission::ManageAdminAccess->value, 'web'),
-            stageId: $user->stage_id,
-            stageName: $user->stage->name,
-            stageCode: $user->stage->code,
+            stage: StageDTO::fromModel($user->stage),
             email_verified_at: $user->email_verified_at?->toIso8601String(),
             createdAt: $user->created_at?->format('d M Y, H:i'),
             updatedAt: $user->updated_at?->format('d M Y, H:i'),
@@ -136,11 +132,7 @@ readonly class UserDTO
             'mfa_recovery_codes_remaining' => $this->mfaRecoveryCodesRemaining,
             'mfa_recovery_codes_total' => $this->mfaRecoveryCodesTotal,
             'can_manage_admin_access' => $this->canManageAdminAccess,
-            'stage' => [
-                'id' => $this->stageId,
-                'name' => $this->stageName,
-                'code' => $this->stageCode,
-            ],
+            'stage' => $this->stage->toArray(),
             'email_verified_at' => $this->email_verified_at ? Carbon::parse($this->email_verified_at)->format('d M Y, H:i') : null,
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
@@ -199,11 +191,7 @@ readonly class UserDTO
             'is_active' => $this->is_active,
             'is_admin' => $this->isAdmin,
             'mfa_enabled' => $this->mfaEnabled,
-            'stage' => [
-                'id' => $this->stageId,
-                'name' => $this->stageName,
-                'code' => $this->stageCode,
-            ],
+            'stage' => $this->stage->toArray(),
             'groups' => $this->groups,
             'created_at' => $this->createdAt,
         ];
