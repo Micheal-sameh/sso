@@ -27,5 +27,9 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
+# Local AI tooling notes (skills/context markdown)
+/.claude/**/*.md
+/.dowel/**/*.md
+
 # WordPress SSO plugin (distributed separately, not part of this app)
 /wordpress/
