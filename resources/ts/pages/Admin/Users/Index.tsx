@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { router, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import UserBulkBar from '@/components/admin/users/UserBulkBar'
-import UserListFilters from '@/components/admin/users/UserListFilters'
+import UserListFilters, { type UserFilterValues } from '@/components/admin/users/UserListFilters'
 import { UserCard, UserTableRow, type UserListItemProps } from '@/components/admin/users/UserListItems'
 import { useBulkSetActive, useUserRowActions, useUserSelection } from '@/components/admin/users/useUserListActions'
 import AdminLayout from '@/components/layouts/AdminLayout'
@@ -21,14 +21,16 @@ interface IndexProps {
 
 export default function Index({ users, stages, filters }: IndexProps) {
     const { t } = useTranslation('admin')
-    const [search, setSearch] = useState(filters.search ?? '')
-    const [role, setRole] = useState(filters.role ?? '')
-    const [stageId, setStageId] = useState(filters.stage_id ?? '')
+    const [filterValues, setFilterValues] = useState<UserFilterValues>({
+        search: filters.search ?? '',
+        role: filters.role ?? '',
+        stage_id: filters.stage_id ?? '',
+    })
     const { auth } = usePage<SharedProps>().props
     const ownId = auth.user?.id
     const canManageAdminAccess = Boolean(auth.user?.can_manage_admin_access)
 
-    useDebouncedVisit('/admin/users', { search, role, stage_id: stageId })
+    useDebouncedVisit('/admin/users', { ...filterValues })
 
     const actions = useUserRowActions()
     const selection = useUserSelection(users.data, ownId)
@@ -61,13 +63,9 @@ export default function Index({ users, stages, filters }: IndexProps) {
             />
 
             <UserListFilters
-                search={search}
-                role={role}
-                stageId={stageId}
+                values={filterValues}
                 stages={stages}
-                onSearchChange={setSearch}
-                onRoleChange={setRole}
-                onStageChange={setStageId}
+                onChange={(key, value) => setFilterValues((current) => ({ ...current, [key]: value }))}
             />
 
             <UserBulkBar count={selection.selected.length} onSetActive={bulkSetActive} onClear={selection.clear} />

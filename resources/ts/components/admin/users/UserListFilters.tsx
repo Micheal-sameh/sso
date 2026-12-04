@@ -3,25 +3,20 @@ import type { Stage } from '@/types'
 
 const ROLES = ['superadmin', 'admin', 'secretary', 'user'] as const
 
-interface UserListFiltersProps {
+/** The user list's filter values, keyed by their query-string names. */
+export interface UserFilterValues {
     search: string
     role: string
-    stageId: string
-    stages: Stage[]
-    onSearchChange: (value: string) => void
-    onRoleChange: (value: string) => void
-    onStageChange: (value: string) => void
+    stage_id: string
 }
 
-export default function UserListFilters({
-    search,
-    role,
-    stageId,
-    stages,
-    onSearchChange,
-    onRoleChange,
-    onStageChange,
-}: UserListFiltersProps) {
+interface UserListFiltersProps {
+    values: UserFilterValues
+    stages: Stage[]
+    onChange: (key: keyof UserFilterValues, value: string) => void
+}
+
+export default function UserListFilters({ values, stages, onChange }: UserListFiltersProps) {
     const { t } = useTranslation('admin')
 
     return (
@@ -29,10 +24,10 @@ export default function UserListFilters({
             <input
                 className="form-control"
                 placeholder={t('search.byNameEmailMembership')}
-                value={search}
-                onChange={(e) => onSearchChange(e.target.value)}
+                value={values.search}
+                onChange={(e) => onChange('search', e.target.value)}
             />
-            <select className="form-select max-w-200-sm" value={role} onChange={(e) => onRoleChange(e.target.value)}>
+            <select className="form-select max-w-200-sm" value={values.role} onChange={(e) => onChange('role', e.target.value)}>
                 <option value="">{t('users.allRoles')}</option>
                 {ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -40,7 +35,11 @@ export default function UserListFilters({
                     </option>
                 ))}
             </select>
-            <select className="form-select max-w-200-sm" value={stageId} onChange={(e) => onStageChange(e.target.value)}>
+            <select
+                className="form-select max-w-200-sm"
+                value={values.stage_id}
+                onChange={(e) => onChange('stage_id', e.target.value)}
+            >
                 <option value="">{t('users.allStages')}</option>
                 {stages.map((stage) => (
                     <option key={stage.id} value={stage.id}>
