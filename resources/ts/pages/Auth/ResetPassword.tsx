@@ -1,7 +1,5 @@
-import { useForm } from '@inertiajs/react'
-import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AuthHeading, AuthLogo, EmailField, NewPasswordFields, TurnstileField, useTurnstile } from '@/features/auth'
+import { AuthHeading, AuthLogo, EmailField, NewPasswordFields, TurnstileField, useTurnstileForm } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
 
 interface ResetPasswordProps {
@@ -19,19 +17,13 @@ interface ResetPasswordForm {
 
 export default function ResetPassword({ token, email }: ResetPasswordProps) {
     const { t } = useTranslation('auth')
-    const form = useForm<ResetPasswordForm>({
+    const { form, turnstile, submit } = useTurnstileForm<ResetPasswordForm>('/reset-password', {
         token,
         email,
         password: '',
         password_confirmation: '',
         'cf-turnstile-response': '',
     })
-    const turnstile = useTurnstile(form.data['cf-turnstile-response'], (value) => form.setData('cf-turnstile-response', value))
-
-    const submit = (e: FormEvent) => {
-        e.preventDefault()
-        form.post('/reset-password', { onFinish: turnstile.reset })
-    }
 
     return (
         <AuthLayout>

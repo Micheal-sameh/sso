@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AccountDetails, ChangePasswordModal, ProfileHeaderCard, ProfileNotices, ConnectedAppsPanel, SecurityPanel } from '@/features/account'
+import { useDisclosure } from '@/lib/useDisclosure'
 import AppLayout from '@/shared/layouts/AppLayout'
 import type { User } from '@/types'
 
@@ -11,7 +11,7 @@ interface ShowProps {
 
 export default function Show({ user, connectedApps }: ShowProps) {
     const { t } = useTranslation('account')
-    const [showPasswordModal, setShowPasswordModal] = useState(false)
+    const passwordModal = useDisclosure()
 
     return (
         <AppLayout title={t('profile.title')}>
@@ -24,7 +24,7 @@ export default function Show({ user, connectedApps }: ShowProps) {
                     <span className="eyebrow">{t('profile.membershipCode')}</span>
                     <h5 className="mb-0">{t('profile.accountDetails')}</h5>
                 </div>
-                <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setShowPasswordModal(true)}>
+                <button type="button" className="btn btn-outline-primary btn-sm" onClick={passwordModal.open}>
                     <i className="bi bi-shield-lock me-1" />
                     {t('profile.changePassword')}
                 </button>
@@ -45,7 +45,7 @@ export default function Show({ user, connectedApps }: ShowProps) {
                 <span>{t('profile.managedByChurchSecretary')}</span>
             </div>
 
-            {showPasswordModal && <ChangePasswordModal mfaEnabled={user.mfa_enabled} onClose={() => setShowPasswordModal(false)} />}
+            {passwordModal.isOpen && <ChangePasswordModal mfaEnabled={user.mfa_enabled} onClose={passwordModal.close} />}
         </AppLayout>
     )
 }

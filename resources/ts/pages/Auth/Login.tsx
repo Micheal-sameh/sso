@@ -1,7 +1,5 @@
-import { useForm } from '@inertiajs/react'
-import type { FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { AuthHeading, AuthLogo, PasswordInput, TurnstileField, useTurnstile } from '@/features/auth'
+import { AuthHeading, AuthLogo, PasswordInput, TurnstileField, useTurnstileForm } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
 import FormField from '@/shared/ui/FormField'
 
@@ -18,18 +16,12 @@ interface LoginForm {
 
 export default function Login({ client }: LoginProps) {
     const { t } = useTranslation('auth')
-    const form = useForm<LoginForm>({
+    const { form, turnstile, submit } = useTurnstileForm<LoginForm>('/login', {
         membership_code: '',
         password: '',
         remember: false,
         'cf-turnstile-response': '',
     })
-    const turnstile = useTurnstile(form.data['cf-turnstile-response'], (value) => form.setData('cf-turnstile-response', value))
-
-    const submit = (e: FormEvent) => {
-        e.preventDefault()
-        form.post('/login', { onFinish: turnstile.reset })
-    }
 
     return (
         <AuthLayout>

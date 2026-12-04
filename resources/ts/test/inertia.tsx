@@ -27,7 +27,13 @@ function useForm<T extends Record<string, unknown>>(initial: T) {
         data,
         errors: (pageProps.current.errors ?? {}) as Partial<Record<keyof T, string>>,
         processing: false,
-        setData: (key: keyof T, value: unknown) => setDataState((prev) => ({ ...prev, [key]: value })),
+        // Mirrors Inertia's overloads: setData(key, value), setData(data) and setData((prev) => data).
+        setData: (keyOrData: keyof T | T | ((prev: T) => T), value?: unknown) =>
+            setDataState((prev) => {
+                if (typeof keyOrData === 'function') return keyOrData(prev)
+                if (typeof keyOrData === 'object') return keyOrData
+                return { ...prev, [keyOrData]: value }
+            }),
         post: (url: string, options?: unknown) => formPost(url, data, options),
         reset: vi.fn(),
         clearErrors: vi.fn(),
