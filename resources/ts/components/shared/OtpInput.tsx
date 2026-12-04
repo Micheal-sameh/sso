@@ -11,6 +11,8 @@ interface OtpInputProps {
 export default function OtpInput({ value, onChange, length = 6, autoFocus }: OtpInputProps) {
     const inputsRef = useRef<(HTMLInputElement | null)[]>([])
     const digits = Array.from({ length }, (_, i) => value[i] ?? '')
+    // Fixed-length slots that never reorder, so each slot's id is its position.
+    const slots = digits.map((digit, i) => ({ id: `otp-slot-${i}`, position: i, digit }))
     const mid = Math.floor(length / 2)
 
     const setDigit = (index: number, digit: string) => {
@@ -53,8 +55,8 @@ export default function OtpInput({ value, onChange, length = 6, autoFocus }: Otp
 
     return (
         <div className="d-flex align-items-center justify-content-center gap-2">
-            {digits.map((digit, index) => (
-                <Fragment key={index}>
+            {slots.map(({ id, position: index, digit }) => (
+                <Fragment key={id}>
                     {index === mid && <span className="otp-divider">&ndash;</span>}
                     <input
                         ref={(el) => {

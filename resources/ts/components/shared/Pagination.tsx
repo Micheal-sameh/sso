@@ -37,15 +37,24 @@ function visit(url: string | null) {
     router.visit(url, { preserveState: true, preserveScroll: true })
 }
 
+/**
+ * Laravel labels are unique per page (prev, next, page numbers) except the
+ * "..." gaps, which can appear twice; key those by the label they follow.
+ */
+function linkKeys(links: PaginatedData<unknown>['links']): string[] {
+    return links.map((link, i) => (link.label === '...' ? `gap-after-${links[i - 1]?.label}` : link.label))
+}
+
 /** Full link list straight from Laravel's own paginator windowing. */
 function DesktopPagination({ links }: { links: PaginatedData<unknown>['links'] }) {
     const { t } = useTranslation('common')
+    const keyed = linkKeys(links).map((key, i) => ({ key, link: links[i] }))
 
     return (
         <nav aria-label={t('pagination.ariaLabel')} className="pagination-scroll d-none d-lg-block">
             <ul className="pagination flex-nowrap mb-0">
-                {links.map((link, index) => (
-                    <li key={index} className={`page-item ${link.active ? 'active' : ''} ${!link.url ? 'disabled' : ''}`}>
+                {keyed.map(({ key, link }) => (
+                    <li key={key} className={`page-item ${link.active ? 'active' : ''} ${!link.url ? 'disabled' : ''}`}>
                         <button
                             type="button"
                             className="page-link"
@@ -106,9 +115,9 @@ function MobilePagination({
                         {labelText(previous.label)}
                     </button>
                 </li>
-                {pages.map((page, index) =>
+                {pages.map((page) =>
                     page === 'gap' ? (
-                        <li key={`gap-${index}`} className="page-item disabled">
+                        <li key="gap" className="page-item disabled">
                             <span className="page-link">…</span>
                         </li>
                     ) : (
