@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Enums\UserRole;
 use App\Models\ExternalSyncClient;
+use App\Models\Group;
 use App\Models\Stage;
 use App\Models\User;
 use App\Notifications\ResetPasswordNotification;
@@ -127,6 +128,23 @@ class ServerToServerApiTest extends MysqlFeatureTestCase
             ->assertJsonPath('created', false);
 
         $this->assertSame('Renamed Person', User::where('membership_code', 'EXT-1')->value('name'));
+    }
+
+    public function test_sync_treats_new_group_names_differing_only_in_case_as_one_group(): void
+    {
+        ExternalSyncClient::setAllowed($this->client->getKey(), true);
+
+        // 'distinct' is case-sensitive, so both names pass validation and reach the service.
+        $this->postJson('/api/external/users/sync', $this->credentials([
+            'membership_code' => 'EXT-1',
+            'name' => 'External Person',
+            'groups' => ['Choir', 'choir'],
+        ]))
+            ->assertCreated()
+            ->assertJsonPath('user.groups', ['Choir']);
+
+        $this->assertSame(1, Group::whereRaw('LOWER(name) = ?', ['choir'])->count());
+        $this->assertSame(1, User::where('membership_code', 'EXT-1')->sole()->groups()->count());
     }
 
     public function test_sync_cannot_modify_an_admin_account(): void
