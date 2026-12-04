@@ -34,7 +34,9 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
 
     const openCreateModal = () => {
         setEditingClient(null)
-        form.reset()
+        // Not form.reset(): Inertia v2 moves the form's defaults to the last
+        // successfully submitted data, so reset() would prefill the last edit.
+        form.setData(emptyClientForm)
         form.clearErrors()
         setRevealedLogoutSecret(null)
         setShowModal(true)

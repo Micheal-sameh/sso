@@ -13,12 +13,11 @@ interface CrudRecord {
 interface CrudModalOptions<TRecord extends CrudRecord, TForm> {
     /** Collection URL, e.g. /admin/stages; records live at `${url}/${id}`. */
     url: string
+    /** Empty form; the create modal always opens with this data. */
     initialData: TForm
     toFormData: (record: TRecord) => TForm
     /** admin translation key for the delete confirmation; receives `name`. */
     confirmDeleteKey: string
-    /** Data for the create modal; when omitted the form is reset to its defaults. */
-    createData?: TForm
 }
 
 /** Create/edit modal state, submit and confirmed delete for a simple admin resource list. */
@@ -27,7 +26,6 @@ export function useCrudModal<TRecord extends CrudRecord, TForm extends FormDataT
     initialData,
     toFormData,
     confirmDeleteKey,
-    createData,
 }: CrudModalOptions<TRecord, TForm>) {
     const { t } = useTranslation(['admin', 'common'])
     const [showModal, setShowModal] = useState(false)
@@ -37,11 +35,9 @@ export function useCrudModal<TRecord extends CrudRecord, TForm extends FormDataT
 
     const openCreateModal = () => {
         setEditing(null)
-        if (createData) {
-            form.setData(createData)
-        } else {
-            form.reset()
-        }
+        // Not form.reset(): Inertia v2 moves the form's defaults to the last
+        // successfully submitted data, so reset() would prefill the last edit.
+        form.setData(initialData)
         form.clearErrors()
         setShowModal(true)
     }

@@ -20,7 +20,6 @@ export default function Index({ templates, stages, groups }: IndexProps) {
         initialData: emptyTemplateForm,
         toFormData: templateToForm,
         confirmDeleteKey: 'birthdayTemplates.confirmDelete',
-        createData: emptyTemplateForm,
     })
 
     return (
