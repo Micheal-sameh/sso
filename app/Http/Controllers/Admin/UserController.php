@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\DTOs\CreateUserDTO;
 use App\DTOs\UserDTO;
 use App\Enums\UserRole;
-use App\Exceptions\Auth\UnauthorizedRoleChangeException;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\CreateUserRequest;
 use App\Http\Requests\UpdateUserRequest;
@@ -106,6 +105,8 @@ class UserController extends BaseController
 
     public function store(CreateUserRequest $request): RedirectResponse
     {
+        $this->authorize('create', [User::class, $request->enum('role', UserRole::class)]);
+
         $this->userService->create(CreateUserDTO::fromRequest($request));
 
         return $this->redirectRoute('admin.users.index', __('messages.user_created'));
@@ -121,7 +122,10 @@ class UserController extends BaseController
 
     public function update(User $user, UpdateUserRequest $request): RedirectResponse
     {
-        $this->userService->assertCanManage($user, allowSelf: true);
+        $this->authorize('update', $user);
+        $this->authorize('changeRole', [$user, $request->enum('role', UserRole::class)]);
+        $this->authorize('changeStage', [$user, $request->integer('stage_id')]);
+
         $this->userService->updateDetails($user, $request->validated());
 
         return $this->redirectRoute('admin.users.show', __('messages.user_updated'), params: ['user' => $user->id]);
@@ -129,7 +133,7 @@ class UserController extends BaseController
 
     public function toggleActive(User $user): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->userService->toggleActive($user);
 
         return $this->redirectBack(__('messages.user_status_updated'), 'success');
@@ -153,16 +157,11 @@ class UserController extends BaseController
 
         $desired = (bool) $validated['active'];
         $changed = 0;
-        $actorId = $request->user()?->id;
 
-        User::query()->whereIn('id', $validated['ids'])->get()->each(function (User $user) use ($desired, $actorId, &$changed): void {
-            if ($user->id === $actorId || $user->is_active === $desired) {
-                return;
-            }
+        $actor = $request->user();
 
-            try {
-                $this->userService->assertCanManage($user);
-            } catch (UnauthorizedRoleChangeException) {
+        User::query()->whereIn('id', $validated['ids'])->get()->each(function (User $user) use ($desired, $actor, &$changed): void {
+            if ($user->id === $actor->id || $user->is_active === $desired || $actor->cannot('manage', $user)) {
                 return;
             }
 
@@ -175,7 +174,7 @@ class UserController extends BaseController
 
     public function toggleRequiresDataUpdate(User $user): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->userService->toggleRequiresDataUpdate($user);
 
         return $this->redirectBack(__('messages.user_data_update_requirement_updated'), 'success');
@@ -183,6 +182,8 @@ class UserController extends BaseController
 
     public function toggleAdminAccess(User $user): RedirectResponse
     {
+        $this->authorize('toggleAdminAccess', $user);
+
         $this->userService->toggleAdminAccess($user);
 
         return $this->redirectBack(__('messages.admin_access_updated'), 'success');
@@ -190,7 +191,7 @@ class UserController extends BaseController
 
     public function grantClientAccess(User $user, string $client): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->oauthClientService->grantUserAccess($client, $user->id);
 
         return $this->redirectBack(__('messages.access_granted'), 'success');
@@ -198,7 +199,7 @@ class UserController extends BaseController
 
     public function revokeClientAccess(User $user, string $client): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->oauthClientService->revokeUserAccess($client, $user->id);
 
         return $this->redirectBack(__('messages.access_revoked'), 'success');
@@ -206,7 +207,7 @@ class UserController extends BaseController
 
     public function attachGroup(User $user, Group $group): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->userService->addToGroup($user, $group->id);
 
         return $this->redirectBack(__('messages.added_to_group'), 'success');
@@ -214,7 +215,7 @@ class UserController extends BaseController
 
     public function detachGroup(User $user, Group $group): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->userService->removeFromGroup($user, $group->id);
 
         return $this->redirectBack(__('messages.removed_from_group'), 'success');
@@ -222,21 +223,21 @@ class UserController extends BaseController
 
     public function generateResetLink(User $user): JsonResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
 
         return response()->json(['link' => $this->passwordResetService->generateResetLink($user)]);
     }
 
     public function generateAvatarUploadLink(User $user): JsonResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
 
         return response()->json(['link' => $this->userService->generateAvatarUploadLink($user)]);
     }
 
     public function removeAvatar(User $user): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->userService->removeAvatar($user);
 
         return $this->redirectBack(__('messages.avatar_removed'), 'success');
@@ -244,7 +245,7 @@ class UserController extends BaseController
 
     public function sendVerificationEmail(User $user): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
 
         return $this->emailVerificationService->send($user)
             ? $this->redirectBack(__('messages.verification_email_sent', ['name' => $user->name]), 'success')
@@ -253,7 +254,7 @@ class UserController extends BaseController
 
     public function unlockLogin(User $user): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->loginAttemptLimiter->clearAll($user->membership_code);
 
         return $this->redirectBack(__('messages.login_unlocked', ['name' => $user->name]), 'success');
@@ -261,7 +262,7 @@ class UserController extends BaseController
 
     public function resetMfa(User $user): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->mfaService->resetMfa($user);
 
         // MFA is reset when the second factor is lost or compromised; whoever

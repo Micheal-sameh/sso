@@ -2,13 +2,12 @@
 
 namespace App\Services;
 
-use App\Enums\AdminPermission;
 use App\Enums\FamilyRole;
+use App\Exceptions\Family\DuplicateFamilyRoleException;
 use App\Models\Family;
 use App\Models\User;
 use App\Repositories\Contracts\FamilyRepositoryContract;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 
 class FamilyService
 {
@@ -49,7 +48,7 @@ class FamilyService
     /**
      * Assign a user to a family with the given role.
      *
-     * @throws \App\Exceptions\Family\DuplicateFamilyRoleException
+     * @throws DuplicateFamilyRoleException
      */
     public function addMember(Family $family, User $user, FamilyRole $role): void
     {
@@ -69,9 +68,9 @@ class FamilyService
      *
      * @return int number of users updated
      */
-    public function requireDataUpdateForAllFamilies(): int
+    public function requireDataUpdateForAllFamilies(bool $plainUsersOnly): int
     {
-        return $this->familyRepository->requireDataUpdateForAllFamilies($this->plainUsersOnly());
+        return $this->familyRepository->requireDataUpdateForAllFamilies($plainUsersOnly);
     }
 
     /**
@@ -79,17 +78,8 @@ class FamilyService
      *
      * @return int number of users updated
      */
-    public function requireDataUpdateForFamily(Family $family): int
+    public function requireDataUpdateForFamily(Family $family, bool $plainUsersOnly): int
     {
-        return $this->familyRepository->requireDataUpdateForFamily($family, $this->plainUsersOnly());
-    }
-
-    /**
-     * Like UserService::assertCanManage(), in bulk: without "manage admin
-     * access", only plain users' accounts may be flagged — never an admin's.
-     */
-    private function plainUsersOnly(): bool
-    {
-        return ! Auth::user()?->can(AdminPermission::ManageAdminAccess->value);
+        return $this->familyRepository->requireDataUpdateForFamily($family, $plainUsersOnly);
     }
 }

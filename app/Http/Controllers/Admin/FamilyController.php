@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\FamilyService;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Response;
 
 class FamilyController extends BaseController
@@ -67,9 +68,7 @@ class FamilyController extends BaseController
 
     public function destroy(Family $family): RedirectResponse
     {
-        // Deleting a family unlinks every member, so it needs the same
-        // authority as removing each of them individually.
-        $family->users()->get()->each(fn (User $member) => $this->userService->assertCanManage($member));
+        $this->authorize('delete', $family);
 
         $this->familyService->delete($family);
 
@@ -79,7 +78,7 @@ class FamilyController extends BaseController
     public function addMember(Family $family, AssignFamilyMemberRequest $request): RedirectResponse
     {
         $user = User::findOrFail($request->integer('user_id'));
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
 
         $this->familyService->addMember($family, $user, FamilyRole::from($request->string('role')->toString()));
 
@@ -88,23 +87,32 @@ class FamilyController extends BaseController
 
     public function removeMember(Family $family, User $user): RedirectResponse
     {
-        $this->userService->assertCanManage($user);
+        $this->authorize('manage', $user);
         $this->familyService->removeMember($user);
 
         return $this->redirectBack(__('messages.family_member_removed'), 'success');
     }
 
-    public function requireDataUpdateAll(): RedirectResponse
+    public function requireDataUpdateAll(Request $request): RedirectResponse
     {
-        $count = $this->familyService->requireDataUpdateForAllFamilies();
+        $count = $this->familyService->requireDataUpdateForAllFamilies($this->plainUsersOnly($request));
 
         return $this->redirectBack(__('messages.family_require_data_update_all', ['count' => $count]), 'success');
     }
 
-    public function requireDataUpdateForFamily(Family $family): RedirectResponse
+    public function requireDataUpdateForFamily(Family $family, Request $request): RedirectResponse
     {
-        $count = $this->familyService->requireDataUpdateForFamily($family);
+        $count = $this->familyService->requireDataUpdateForFamily($family, $this->plainUsersOnly($request));
 
         return $this->redirectBack(__('messages.family_require_data_update_one', ['count' => $count]), 'success');
+    }
+
+    /**
+     * The bulk form of the "manage" check: without authority over admin
+     * accounts, only plain users' accounts may be flagged.
+     */
+    private function plainUsersOnly(Request $request): bool
+    {
+        return $request->user()->cannot('manageAdmins', User::class);
     }
 }

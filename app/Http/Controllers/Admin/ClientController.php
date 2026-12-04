@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\DTOs\OAuthClientDTO;
-use App\Models\ExternalSyncClient;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\OAuthClientRequest;
 use App\Http\Traits\HandlesInertiaResponses;
+use App\Models\ExternalSyncClient;
 use App\Repositories\Contracts\UserRepositoryContract;
 use App\Services\GroupService;
 use App\Services\OAuthClientService;
@@ -62,10 +62,9 @@ class ClientController extends BaseController
             ->with('newLogoutSecret', $result['logoutSecret']);
     }
 
-    /** Letting a client create/modify users is privileged: super admins only. */
     private function canManageUserSync(): bool
     {
-        return (bool) auth()->user()?->role?->isSuperAdmin();
+        return (bool) auth()->user()?->can('manage', ExternalSyncClient::class);
     }
 
     private function applyUserSync(OAuthClientRequest $request, string $clientId): void

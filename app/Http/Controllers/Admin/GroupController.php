@@ -68,10 +68,7 @@ class GroupController extends BaseController
 
     public function destroy(Group $group): RedirectResponse
     {
-        // Deleting a group detaches every member (and can sign them out of
-        // group-restricted apps), so it needs the same authority as detaching
-        // each of them individually.
-        $group->users()->get()->each(fn ($member) => $this->userService->assertCanManage($member));
+        $this->authorize('delete', $group);
 
         $this->groupService->delete($group);
 

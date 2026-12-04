@@ -6,12 +6,14 @@ use App\Enums\UserRole;
 use App\Models\Stage;
 use App\Models\User;
 use App\Models\UserMfa;
+use App\Repositories\Contracts\PasswordResetLinkTokenRepositoryContract;
 use App\Services\MfaService;
+use App\Services\TrustedDeviceService;
 use App\Services\UserService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 class SecurityHardeningTest extends TestCase
@@ -55,7 +57,7 @@ class SecurityHardeningTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->artisan('passport:client', ['--personal' => true, '--name' => 'test', '--provider' => 'users']);
         $user = $this->makeUser(['membership_code' => 'AV-1', 'password' => 'correct-horse-battery']);
-        $deviceToken = app(\App\Services\TrustedDeviceService::class)->issue($user);
+        $deviceToken = app(TrustedDeviceService::class)->issue($user);
 
         for ($i = 0; $i < 4; $i++) {
             $this->postJson('/api/auth/login', ['membership_code' => 'AV-1', 'password' => 'wrong-guess-1'])->assertStatus(401);
@@ -70,7 +72,7 @@ class SecurityHardeningTest extends TestCase
 
         // A token minted for someone else doesn't help.
         $other = $this->makeUser();
-        $this->postJson('/api/auth/login', ['membership_code' => 'AV-1', 'password' => 'correct-horse-battery'], ['X-Device-Token' => app(\App\Services\TrustedDeviceService::class)->issue($other)])
+        $this->postJson('/api/auth/login', ['membership_code' => 'AV-1', 'password' => 'correct-horse-battery'], ['X-Device-Token' => app(TrustedDeviceService::class)->issue($other)])
             ->assertStatus(429);
     }
 
@@ -96,7 +98,7 @@ class SecurityHardeningTest extends TestCase
         $verify($token, '000003')->assertStatus(422);
 
         // Four wrong codes: locked, even for the correct code and a fresh password login.
-        $verify($token, (new \PragmaRX\Google2FA\Google2FA)->getCurrentOtp($secret))->assertStatus(429);
+        $verify($token, (new Google2FA)->getCurrentOtp($secret))->assertStatus(429);
         $login()->assertStatus(429);
     }
 
@@ -107,7 +109,7 @@ class SecurityHardeningTest extends TestCase
         $secret = $service->generateSecret();
         UserMfa::create(['user_id' => $user->id, 'secret' => $secret, 'is_enabled' => true, 'recovery_codes' => []]);
 
-        $code = (new \PragmaRX\Google2FA\Google2FA)->getCurrentOtp($secret);
+        $code = (new Google2FA)->getCurrentOtp($secret);
         $user = $user->fresh();
 
         $this->assertTrue($service->verify($user, $code));
@@ -129,7 +131,7 @@ class SecurityHardeningTest extends TestCase
     public function test_password_reset_link_tokens_are_stored_hashed(): void
     {
         $user = $this->makeUser();
-        $repo = app(\App\Repositories\Contracts\PasswordResetLinkTokenRepositoryContract::class);
+        $repo = app(PasswordResetLinkTokenRepositoryContract::class);
 
         $record = $repo->create($user);
 
@@ -156,14 +158,10 @@ class SecurityHardeningTest extends TestCase
         $superAdmin = $this->makeUser(['role' => UserRole::SuperAdmin]);
         $plain = $this->makeUser();
 
-        Auth::login($secretary);
-        $service = app(UserService::class);
-
-        $service->assertCanManage($plain);
-        $service->assertCanManage($secretary, allowSelf: true);
-
-        $this->expectException(\App\Exceptions\Auth\UnauthorizedRoleChangeException::class);
-        $service->assertCanManage($superAdmin);
+        $this->assertTrue($secretary->can('manage', $plain));
+        $this->assertTrue($secretary->can('update', $secretary));
+        $this->assertFalse($secretary->can('manage', $superAdmin));
+        $this->assertFalse($secretary->can('update', $superAdmin));
     }
 
     protected function tearDown(): void

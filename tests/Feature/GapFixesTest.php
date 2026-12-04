@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\ClientAccessMode;
 use App\Enums\UserRole;
-use App\Exceptions\Auth\SelfModificationException;
-use App\Exceptions\Auth\UnauthorizedRoleChangeException;
 use App\Jobs\NotifyClientLogoutJob;
 use App\Jobs\NotifyClientUserUpdatedJob;
 use App\Models\AuditLog;
@@ -241,10 +239,7 @@ class GapFixesTest extends TestCase
         $granted = $this->makeUser();
         $granted->assignRole(UserRole::Admin->value);
 
-        $this->actingAs($this->makeUser(UserRole::Secretary));
-
-        $this->expectException(UnauthorizedRoleChangeException::class);
-        app(UserService::class)->assertCanManage($granted->fresh());
+        $this->assertTrue($this->makeUser(UserRole::Secretary)->cannot('manage', $granted->fresh()));
     }
 
     public function test_unchanged_role_edit_keeps_a_toggled_admin_role(): void
@@ -261,10 +256,14 @@ class GapFixesTest extends TestCase
     public function test_admin_cannot_change_their_own_stage(): void
     {
         $admin = $this->makeUser(UserRole::Admin);
-        $this->actingAs($admin);
+        $originalStage = $admin->stage_id;
 
-        $this->expectException(SelfModificationException::class);
-        app(UserService::class)->updateDetails($admin, $this->updatePayload($admin, ['stage_id' => $this->stage('youth')->id]));
+        $this->actingAs($admin)
+            ->put(route('admin.users.update', $admin), $this->updatePayload($admin, ['stage_id' => $this->stage('youth')->id]))
+            ->assertRedirect()
+            ->assertSessionHas('flash.message', __('messages.cannot_change_own_stage'));
+
+        $this->assertSame($originalStage, $admin->fresh()->stage_id);
     }
 
     public function test_changing_email_clears_verification(): void

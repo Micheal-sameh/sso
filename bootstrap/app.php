@@ -5,15 +5,13 @@ use App\Exceptions\Auth\InvalidMfaCodeException;
 use App\Exceptions\Auth\MfaNotEnabledException;
 use App\Exceptions\Auth\OAuthClientException;
 use App\Exceptions\Auth\PasswordResetException;
-use App\Exceptions\Auth\SelfModificationException;
 use App\Exceptions\Auth\StageInUseException;
-use App\Exceptions\Auth\UnauthorizedRoleChangeException;
 use App\Exceptions\Auth\UserNotFoundException;
 use App\Exceptions\Family\DuplicateFamilyRoleException;
 use App\Http\Middleware\EnsureCanAccessDashboard;
 use App\Http\Middleware\EnsureFirstPartyToken;
-use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Http\Middleware\EnsureMfaEnabled;
+use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HideServerFingerprint;
 use App\Http\Middleware\MfaPending;
@@ -21,6 +19,8 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SuperAdmin;
 use App\Http\Middleware\TrustProxies;
+use App\Policies\FlashDenial;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -30,6 +30,7 @@ use Inertia\Inertia;
 use Laravel\Passport\Http\Middleware\CheckToken;
 use Laravel\Passport\Http\Middleware\CheckTokenForAnyScope;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -50,7 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // its IP and dodge the IP-based rate limits. The list is read from
         // config('app.trusted_proxies') per request by App's TrustProxies —
         // this callback runs before .env/config are loaded.
-        $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, TrustProxies::class);
+        $middleware->replace(Illuminate\Http\Middleware\TrustProxies::class, TrustProxies::class);
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR
             | Request::HEADER_X_FORWARDED_HOST
             | Request::HEADER_X_FORWARDED_PORT
@@ -112,17 +113,20 @@ return Application::configure(basePath: dirname(__DIR__))
             return back()->with('flash', ['type' => 'error', 'message' => $e->getMessage()]);
         });
 
-        $exceptions->render(function (SelfModificationException $e, Request $request) {
-            if ($request->expectsJson()) {
-                return response()->json(['message' => $e->getMessage()], $e->getStatusCode());
-            }
+        // Policy denials marked FlashDenial (e.g. an admin acting on a super
+        // admin's account) are an in-page error in the admin panel: back with
+        // a flash, like the domain exceptions above. Other denials (the `can`
+        // route middleware) and JSON requests keep the plain 403. Laravel has
+        // already wrapped the AuthorizationException by the time it gets here.
+        $exceptions->render(function (AccessDeniedHttpException $e, Request $request) {
+            $denial = $e->getPrevious();
 
-            return back()->with('flash', ['type' => 'error', 'message' => $e->getMessage()]);
-        });
-
-        $exceptions->render(function (UnauthorizedRoleChangeException $e, Request $request) {
-            if ($request->expectsJson()) {
-                return response()->json(['message' => $e->getMessage()], $e->getStatusCode());
+            if (
+                $request->expectsJson()
+                || ! $denial instanceof AuthorizationException
+                || $denial->response()?->code() !== FlashDenial::CODE
+            ) {
+                return null;
             }
 
             return back()->with('flash', ['type' => 'error', 'message' => $e->getMessage()]);
@@ -182,7 +186,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // through Inertia so they match the rest of the app. Left alone for
         // API/JSON requests (handled by shouldRenderJsonWhen above) and in
         // local debug mode (so Ignition's stack traces still show).
-        $exceptions->respond(function (Response $response, \Throwable $exception, Request $request) {
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
             $status = $response->getStatusCode();
 
             if (

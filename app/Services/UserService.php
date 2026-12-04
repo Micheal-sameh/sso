@@ -3,11 +3,8 @@
 namespace App\Services;
 
 use App\DTOs\CreateUserDTO;
-use App\Enums\AdminPermission;
 use App\Enums\AdminRole;
 use App\Enums\UserRole;
-use App\Exceptions\Auth\SelfModificationException;
-use App\Exceptions\Auth\UnauthorizedRoleChangeException;
 use App\Models\User;
 use App\Repositories\Contracts\AvatarUploadTokenRepositoryContract;
 use App\Repositories\Contracts\UserRepositoryContract;
@@ -32,13 +29,10 @@ class UserService
     /**
      * Create a new user from the given DTO, granting the matching admin
      * role automatically when created as Admin or Super Admin.
+     * Callers authorize the role first (UserPolicy::create).
      */
     public function create(CreateUserDTO $dto): User
     {
-        if ($dto->role !== UserRole::User && ! $this->canManageAdminAccess()) {
-            throw new UnauthorizedRoleChangeException;
-        }
-
         $user = $this->userRepository->create($dto);
 
         if ($dto->role !== UserRole::User) {
@@ -54,33 +48,11 @@ class UserService
      * Update a user's admin-editable details (name, email, phone, date of birth, stage, role, avatar),
      * keeping the Spatie role assignment in sync with the chosen role. The membership
      * code is permanently immutable once a user is created, even for a super admin.
-     *
-     * @throws SelfModificationException
+     * Callers authorize the edit first (UserPolicy::update, changeRole, changeStage).
      */
     public function updateDetails(User $user, array $validated): User
     {
         $newRole = UserRole::from($validated['role']);
-
-        if (Auth::id() === $user->id && $newRole !== $user->role) {
-            throw new SelfModificationException(__('messages.cannot_change_own_role'));
-        }
-
-        $touchesAdminRole = $newRole !== UserRole::User || $user->role !== UserRole::User;
-
-        if ($newRole !== $user->role && $touchesAdminRole && ! $this->canManageAdminAccess()) {
-            throw new UnauthorizedRoleChangeException;
-        }
-
-        // Stage decides which stage-restricted apps an account can use, so an
-        // admin or secretary editing their own profile can't move themselves
-        // into another stage (as they can't attach groups or app access to
-        // themselves either).
-        if (Auth::id() === $user->id
-            && (int) $validated['stage_id'] !== (int) $user->stage_id
-            && ! $this->canManageAdminAccess()) {
-            throw new SelfModificationException(__('messages.cannot_change_own_stage'));
-        }
-
         $roleChanged = $newRole !== $user->role;
         $emailChanged = strcasecmp((string) $user->email, (string) $validated['email']) !== 0;
 
@@ -263,56 +235,10 @@ class UserService
     /**
      * Grant or revoke a user's SSO admin panel access via the admin role.
      * This never grants full Super Admin privileges.
-     *
-     * @throws SelfModificationException
+     * Callers authorize it first (UserPolicy::toggleAdminAccess).
      */
     public function toggleAdminAccess(User $user): User
     {
-        if (Auth::id() === $user->id) {
-            throw new SelfModificationException;
-        }
-
         return $this->userRepository->toggleAdminAccess($user, AdminRole::Admin->value);
-    }
-
-    /**
-     * Guard account-level actions (reset link, MFA reset, deactivation, edits)
-     * against privilege escalation: only someone who can manage admin access
-     * may act on a non-plain-user account, otherwise an admin or secretary
-     * could reset a super admin's password/MFA and take the account over.
-     *
-     * @throws UnauthorizedRoleChangeException
-     */
-    public function assertCanManage(User $target, bool $allowSelf = false): void
-    {
-        if ($this->isPlainUser($target) || $this->canManageAdminAccess()) {
-            return;
-        }
-
-        if ($allowSelf && Auth::id() === $target->id) {
-            return;
-        }
-
-        throw new UnauthorizedRoleChangeException(__('messages.unauthorized_account_action'));
-    }
-
-    /**
-     * A plain user in both places admin authority lives: the role column and
-     * the spatie roles. toggleAdminAccess grants the spatie Admin role without
-     * changing the column, and that role is what OAuth clients see as is_admin.
-     */
-    protected function isPlainUser(User $user): bool
-    {
-        return $user->role === UserRole::User
-            && $user->roles()->pluck('name')->diff([UserRole::User->value])->isEmpty();
-    }
-
-    /**
-     * Whether the authenticated user holds the permission that gates assigning
-     * or changing the Admin and Super Admin roles.
-     */
-    protected function canManageAdminAccess(): bool
-    {
-        return (bool) Auth::user()?->can(AdminPermission::ManageAdminAccess->value);
     }
 }
