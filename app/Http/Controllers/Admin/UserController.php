@@ -6,6 +6,7 @@ use App\DTOs\CreateUserDTO;
 use App\DTOs\UserDTO;
 use App\Enums\UserRole;
 use App\Http\Controllers\BaseController;
+use App\Http\Requests\BulkUserStatusRequest;
 use App\Http\Requests\CreateUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Traits\HandlesInertiaResponses;
@@ -139,13 +140,9 @@ class UserController extends BaseController
      * manage (admin roles, without the manage-admin-access permission) are
      * skipped rather than failing the whole batch.
      */
-    public function bulkStatus(Request $request): RedirectResponse
+    public function bulkStatus(BulkUserStatusRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'ids' => ['required', 'array', 'min:1', 'max:100'],
-            'ids.*' => ['integer', 'distinct'],
-            'active' => ['required', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $desired = (bool) $validated['active'];
         $changed = 0;

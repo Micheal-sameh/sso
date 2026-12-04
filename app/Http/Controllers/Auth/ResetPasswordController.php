@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Exceptions\Auth\PasswordResetException;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\ResetPasswordRequest;
+use App\Http\Requests\ResetPasswordViaLinkRequest;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Repositories\Contracts\PasswordResetLinkTokenRepositoryContract;
 use App\Services\PasswordResetService;
@@ -49,14 +50,10 @@ class ResetPasswordController extends BaseController
         return $this->inertia('Auth/ResetPasswordLink', ['status' => 'form', 'token' => $token]);
     }
 
-    public function resetLink(string $token, Request $request): Response
+    public function resetLink(string $token, ResetPasswordViaLinkRequest $request): Response
     {
-        $validated = $request->validate([
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
-
         try {
-            $this->passwordResetService->resetViaLink($token, $validated['password']);
+            $this->passwordResetService->resetViaLink($token, $request->validated('password'));
         } catch (PasswordResetException) {
             return $this->inertia('Auth/ResetPasswordLink', ['status' => 'invalid']);
         }

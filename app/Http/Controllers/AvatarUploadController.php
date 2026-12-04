@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AvatarUploadRequest;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Repositories\Eloquent\AvatarUploadTokenRepository;
 use App\Services\UserService;
-use Illuminate\Http\Request;
 use Inertia\Response;
 
 class AvatarUploadController extends BaseController
@@ -33,7 +33,7 @@ class AvatarUploadController extends BaseController
         ]);
     }
 
-    public function update(string $token, Request $request): Response
+    public function update(string $token, AvatarUploadRequest $request): Response
     {
         $record = $this->avatarUploadTokenRepository->findValid($token);
 
@@ -41,16 +41,12 @@ class AvatarUploadController extends BaseController
             return $this->inertia('AvatarUpload', ['status' => 'invalid']);
         }
 
-        $validated = $request->validate([
-            'avatar' => ['required', 'image', 'max:2048'],
-        ]);
-
         // Claim the link before using it, so concurrent requests can't both succeed.
         if (! $this->avatarUploadTokenRepository->markUsed($record)) {
             return $this->inertia('AvatarUpload', ['status' => 'invalid']);
         }
 
-        $this->userService->updateAvatar($record->user, $validated['avatar']);
+        $this->userService->updateAvatar($record->user, $request->validated('avatar'));
 
         return $this->inertia('AvatarUpload', [
             'status' => 'success',

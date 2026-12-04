@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Requests\SwitchAccountRequest;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Services\AccountSwitcher;
 use Illuminate\Http\RedirectResponse;
@@ -33,10 +34,8 @@ class AccountSwitchController extends BaseController
     }
 
     /** Switch to another account already signed in on this browser. */
-    public function switch(Request $request): RedirectResponse
+    public function switch(SwitchAccountRequest $request): RedirectResponse
     {
-        $request->validate(['user_id' => ['required', 'integer']]);
-
         if (! $this->switcher->switchTo($request->integer('user_id'))) {
             return $this->redirectRoute('login', __('messages.invalid_or_expired_verification_session'), 'error');
         }
