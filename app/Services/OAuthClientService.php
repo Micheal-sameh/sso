@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\ClientAccessDTO;
 use App\DTOs\OAuthClientDTO;
 use App\DTOs\UserDTO;
 use App\Enums\ClientAccessMode;
@@ -95,15 +96,7 @@ class OAuthClientService
                 ->toMediaCollection('logo');
         }
 
-        if ($dto->accessMode === ClientAccessMode::Stage) {
-            $this->clientMetaRepository->syncStageAccess($client->id, $dto->stageIds);
-        } elseif ($dto->accessMode === ClientAccessMode::Specific) {
-            $this->clientMetaRepository->syncUserAccess($client->id, $dto->userIds);
-        } elseif ($dto->accessMode === ClientAccessMode::Group) {
-            $this->clientMetaRepository->syncGroupAccess($client->id, $dto->groupIds);
-        } elseif ($dto->accessMode === ClientAccessMode::AllExceptUsers) {
-            $this->clientMetaRepository->syncExcludedUserAccess($client->id, $dto->excludedUserIds);
-        }
+        $this->syncAccess($client->id, $dto->access);
 
         return [
             'client' => $client,
@@ -148,7 +141,7 @@ class OAuthClientService
             'logout_uri' => $dto->logoutUri,
             'logout_secret' => $logoutSecret,
             'is_internal' => $dto->isInternal,
-            'access_mode' => $dto->accessMode,
+            'access_mode' => $dto->access->mode,
         ]);
 
         if ($dto->appLogo !== null) {
@@ -157,25 +150,7 @@ class OAuthClientService
                 ->toMediaCollection('logo');
         }
 
-        $this->clientMetaRepository->syncStageAccess(
-            $clientId,
-            $dto->accessMode === ClientAccessMode::Stage ? $dto->stageIds : [],
-        );
-
-        $this->clientMetaRepository->syncUserAccess(
-            $clientId,
-            $dto->accessMode === ClientAccessMode::Specific ? $dto->userIds : [],
-        );
-
-        $this->clientMetaRepository->syncGroupAccess(
-            $clientId,
-            $dto->accessMode === ClientAccessMode::Group ? $dto->groupIds : [],
-        );
-
-        $this->clientMetaRepository->syncExcludedUserAccess(
-            $clientId,
-            $dto->accessMode === ClientAccessMode::AllExceptUsers ? $dto->excludedUserIds : [],
-        );
+        $this->syncAccess($clientId, $dto->access);
 
         // The new rules may exclude people already signed in to this app.
         $holderIds = Token::where('client_id', $clientId)->where('revoked', false)->distinct()->pluck('user_id');
@@ -303,5 +278,19 @@ class OAuthClientService
 
             NotifyClientUserUpdatedJob::dispatch((string) $clientId, $payload, $meta->logout_uri, $meta->logout_secret);
         }
+    }
+
+    /**
+     * Store the client's access targets: the chosen ids for the active mode,
+     * and clear the lists of every other mode.
+     */
+    private function syncAccess(string $clientId, ClientAccessDTO $access): void
+    {
+        $ids = $access->activeIds();
+
+        $this->clientMetaRepository->syncStageAccess($clientId, $ids['stage']);
+        $this->clientMetaRepository->syncUserAccess($clientId, $ids['specific']);
+        $this->clientMetaRepository->syncGroupAccess($clientId, $ids['group']);
+        $this->clientMetaRepository->syncExcludedUserAccess($clientId, $ids['all_except_users']);
     }
 }

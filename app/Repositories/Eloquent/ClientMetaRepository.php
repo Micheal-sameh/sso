@@ -34,7 +34,7 @@ class ClientMetaRepository implements ClientMetaRepositoryContract
             'logout_uri' => $dto->logoutUri,
             'logout_secret' => $logoutSecret,
             'is_internal' => $dto->isInternal,
-            'access_mode' => $dto->accessMode,
+            'access_mode' => $dto->access->mode,
         ]);
     }
 

@@ -6,7 +6,6 @@ use App\Enums\AdminPermission;
 use App\Enums\AdminRole;
 use App\Enums\UserRole;
 use App\Models\User;
-use App\Services\MfaService;
 use Carbon\Carbon;
 
 readonly class UserDTO
@@ -25,10 +24,7 @@ readonly class UserDTO
         public bool $is_active,
         public bool $requiresDataUpdate,
         public bool $isAdmin,
-        public bool $mfaEnabled,
-        public ?string $mfaEnabledAt,
-        public ?int $mfaRecoveryCodesRemaining,
-        public int $mfaRecoveryCodesTotal,
+        public MfaStatusDTO $mfa,
         public bool $canManageAdminAccess,
         public StageDTO $stage,
         public ?string $email_verified_at,
@@ -58,10 +54,7 @@ readonly class UserDTO
             is_active: $user->is_active,
             requiresDataUpdate: $user->requires_data_update,
             isAdmin: $user->hasAnyRole([AdminRole::SuperAdmin->value, AdminRole::Admin->value]),
-            mfaEnabled: $user->mfa?->is_enabled ?? false,
-            mfaEnabledAt: $user->mfa?->is_enabled ? $user->mfa->updated_at?->format('d M Y, H:i') : null,
-            mfaRecoveryCodesRemaining: $user->mfa?->is_enabled ? count($user->mfa->recovery_codes ?? []) : null,
-            mfaRecoveryCodesTotal: MfaService::RECOVERY_CODE_COUNT,
+            mfa: MfaStatusDTO::fromUser($user),
             // Explicit guard: Spatie's permission check otherwise resolves against
             // whichever guard authenticated the current request (web vs api), but
             // every role/permission in this app was seeded under the "web" guard.
@@ -127,10 +120,10 @@ readonly class UserDTO
             'is_active' => $this->is_active,
             'requires_data_update' => $this->requiresDataUpdate,
             'is_admin' => $this->isAdmin,
-            'mfa_enabled' => $this->mfaEnabled,
-            'mfa_enabled_at' => $this->mfaEnabledAt,
-            'mfa_recovery_codes_remaining' => $this->mfaRecoveryCodesRemaining,
-            'mfa_recovery_codes_total' => $this->mfaRecoveryCodesTotal,
+            'mfa_enabled' => $this->mfa->enabled,
+            'mfa_enabled_at' => $this->mfa->enabledAt,
+            'mfa_recovery_codes_remaining' => $this->mfa->recoveryCodesRemaining,
+            'mfa_recovery_codes_total' => $this->mfa->recoveryCodesTotal,
             'can_manage_admin_access' => $this->canManageAdminAccess,
             'stage' => $this->stage->toArray(),
             'email_verified_at' => $this->email_verified_at ? Carbon::parse($this->email_verified_at)->format('d M Y, H:i') : null,
@@ -190,7 +183,7 @@ readonly class UserDTO
             'role' => $this->role->value,
             'is_active' => $this->is_active,
             'is_admin' => $this->isAdmin,
-            'mfa_enabled' => $this->mfaEnabled,
+            'mfa_enabled' => $this->mfa->enabled,
             'stage' => $this->stage->toArray(),
             'groups' => $this->groups,
             'created_at' => $this->createdAt,
