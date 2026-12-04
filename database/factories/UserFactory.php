@@ -49,4 +49,24 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Give the user a role, setting both the role column and the matching
+     * spatie role (which carries the admin-panel permissions). The spatie
+     * roles must exist, e.g. via RolesAndPermissionsSeeder.
+     */
+    public function role(UserRole $role): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => $role])
+            ->afterCreating(function (User $user) use ($role): void {
+                if ($role !== UserRole::User) {
+                    $user->assignRole($role->value);
+                }
+            });
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => ['is_active' => false]);
+    }
 }

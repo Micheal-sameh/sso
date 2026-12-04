@@ -13,6 +13,7 @@ use App\Models\UserMfa;
 use App\Services\MfaService;
 use App\Services\OAuthClientService;
 use App\Services\UserService;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -44,6 +45,8 @@ class AuditFixesTest extends TestCase
 
         parent::setUp();
 
+        // UserDTO checks the "manage admin access" permission, which must exist.
+        $this->seed(RolesAndPermissionsSeeder::class);
         config(['mfa.required' => false]);
     }
 
