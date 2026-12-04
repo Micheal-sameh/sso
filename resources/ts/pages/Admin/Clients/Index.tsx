@@ -3,27 +3,24 @@ import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import ClientFormModal, { clientFormFrom, emptyClientForm } from '@/components/admin/ClientFormModal'
-import type { ClientForm } from '@/components/admin/ClientFormModal'
+import type { ClientForm, ClientFormOptions } from '@/components/admin/ClientFormModal'
 import ClientList from '@/components/admin/ClientList'
 import ClientSecretModal from '@/components/admin/ClientSecretModal'
 import AddButton from '@/components/shared/AddButton'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import Pagination from '@/components/shared/Pagination'
 import StatTiles from '@/components/shared/StatTiles'
-import type { ClientMeta, Group, LiteUser, PaginatedData, Stage } from '@/types'
+import type { ClientMeta, PaginatedData } from '@/types'
 
-interface IndexProps {
+/** The page's props: the client list and secrets to reveal, plus the client form's options. */
+interface IndexProps extends ClientFormOptions {
     clients: PaginatedData<ClientMeta>
-    stages: Stage[]
-    users: LiteUser[]
-    groups: Group[]
     syncClientIds: string[]
-    canManageUserSync: boolean
     newClientSecret: string | null
     newLogoutSecret: string | null
 }
 
-export default function Index({ clients, stages, users, groups, syncClientIds, canManageUserSync, newClientSecret, newLogoutSecret }: IndexProps) {
+export default function Index({ clients, syncClientIds, newClientSecret, newLogoutSecret, ...formOptions }: IndexProps) {
     const { t } = useTranslation(['admin', 'common'])
     const [showModal, setShowModal] = useState(false)
     const [editingClient, setEditingClient] = useState<ClientMeta | null>(null)
@@ -98,10 +95,7 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
                 <ClientFormModal
                     form={form}
                     editingClient={editingClient}
-                    stages={stages}
-                    users={users}
-                    groups={groups}
-                    canManageUserSync={canManageUserSync}
+                    options={formOptions}
                     onClose={closeModal}
                 />
             )}

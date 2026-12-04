@@ -25,9 +25,11 @@ export default function TemplateFormModal({ form, editing, stages, groups, onSub
                     ? t('birthdayTemplates.modal.editTitle', { name: editing.name })
                     : t('birthdayTemplates.modal.createTitle')
             }
-            submitLabel={editing ? t('actions.saveChanges') : t('birthdayTemplates.add')}
-            processing={form.processing}
-            onSubmit={onSubmit}
+            submit={{
+                label: editing ? t('actions.saveChanges') : t('birthdayTemplates.add'),
+                processing: form.processing,
+                onSubmit,
+            }}
             onClose={onClose}
             dialogClassName="modal-lg"
         >

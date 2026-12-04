@@ -162,12 +162,6 @@ export function AccessTargetPicker({ form, stages, users, groups }: AccessTarget
     const { t } = useTranslation(['admin', 'common'])
     const [userSearch, setUserSearch] = useState('')
 
-    /** Adds the id to one of the form's id lists, or removes it if already there. */
-    const toggleId = (field: IdListField, id: number) => {
-        const ids = form.data[field]
-        form.setData(field, ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])
-    }
-
     const search = userSearch.toLowerCase()
     const userItems = users
         .filter((u) => u.name.toLowerCase().includes(search) || (u.email ?? '').toLowerCase().includes(search))
@@ -182,41 +176,33 @@ export function AccessTargetPicker({ form, stages, users, groups }: AccessTarget
         }))
     const userSearchBox = { value: userSearch, onChange: setUserSearch, placeholder: t('search.users') }
 
-    const pickers: Partial<Record<ClientForm['access_mode'], CheckboxPickerProps>> = {
+    const pickers: Partial<Record<ClientForm['access_mode'], CheckboxPickerConfig>> = {
         stage: {
+            field: 'stage_ids',
             label: t('clients.modal.allowedStages'),
             idPrefix: 'stage',
             items: stages.map((stage) => ({ id: stage.id, label: stage.name })),
-            selected: form.data.stage_ids,
-            onToggle: (id) => toggleId('stage_ids', id),
-            error: form.errors.stage_ids,
         },
         specific: {
+            field: 'user_ids',
             label: t('clients.modal.allowedUsers'),
             idPrefix: 'user',
             items: userItems,
-            selected: form.data.user_ids,
-            onToggle: (id) => toggleId('user_ids', id),
-            error: form.errors.user_ids,
             search: userSearchBox,
             emptyMessage: t('search.noUsersMatch'),
         },
         group: {
+            field: 'group_ids',
             label: t('clients.modal.allowedGroups'),
             idPrefix: 'group',
             items: groups.map((group) => ({ id: group.id, label: group.name })),
-            selected: form.data.group_ids,
-            onToggle: (id) => toggleId('group_ids', id),
-            error: form.errors.group_ids,
             emptyMessage: t('search.noGroupsCreateFirst'),
         },
         all_except_users: {
+            field: 'excluded_user_ids',
             label: t('clients.modal.excludedUsers'),
             idPrefix: 'excluded-user',
             items: userItems,
-            selected: form.data.excluded_user_ids,
-            onToggle: (id) => toggleId('excluded_user_ids', id),
-            error: form.errors.excluded_user_ids,
             search: userSearchBox,
             emptyMessage: t('search.noUsersMatch'),
         },
@@ -224,25 +210,32 @@ export function AccessTargetPicker({ form, stages, users, groups }: AccessTarget
 
     const picker = pickers[form.data.access_mode]
 
-    return picker ? <CheckboxPicker {...picker} /> : null
+    return picker ? <CheckboxPicker form={form} config={picker} /> : null
 }
 
-interface CheckboxPickerProps {
+interface CheckboxPickerConfig {
+    /** The form's id list the checkboxes edit; its errors show under the list. */
+    field: IdListField
     label: string
     /** Prefix for each checkbox's id. */
     idPrefix: string
     items: { id: number; label: ReactNode }[]
-    selected: number[]
-    onToggle: (id: number) => void
-    error?: string
     /** A search box above the list; the list then scrolls. */
     search?: { value: string; onChange: (value: string) => void; placeholder: string }
     /** Shown in the list when there are no items. */
     emptyMessage?: string
 }
 
-/** A labelled list of checkboxes picking ids. */
-function CheckboxPicker({ label, idPrefix, items, selected, onToggle, error, search, emptyMessage }: CheckboxPickerProps) {
+/** A labelled list of checkboxes picking ids into one of the form's id lists. */
+function CheckboxPicker({ form, config }: { form: ClientFormState; config: CheckboxPickerConfig }) {
+    const { field, label, idPrefix, items, search, emptyMessage } = config
+    const selected = form.data[field]
+
+    /** Adds the id to the list, or removes it if already there. */
+    const onToggle = (id: number) => {
+        form.setData(field, selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
+    }
+
     return (
         <div className="mb-3">
             <label className="form-label">{label}</label>
@@ -272,7 +265,7 @@ function CheckboxPicker({ label, idPrefix, items, selected, onToggle, error, sea
                 ))}
                 {emptyMessage && items.length === 0 && <p className="text-ava-muted text-tiny mb-0">{emptyMessage}</p>}
             </div>
-            <FieldError error={error} />
+            <FieldError error={form.errors[field]} />
         </div>
     )
 }

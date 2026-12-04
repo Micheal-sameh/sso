@@ -2,18 +2,15 @@
 
 namespace App\DTOs;
 
-use App\Enums\ClientGrantType;
 use Illuminate\Http\Request;
 
 readonly class OAuthClientDTO
 {
     public function __construct(
         public string $name,
-        public string $redirect,
+        public ClientGrantDTO $grant,
         public ClientSiteDTO $site,
         public bool $isInternal,
-        public bool $isPublicClient,
-        public ClientGrantType $grantType,
         public ClientAccessDTO $access,
     ) {}
 
@@ -21,11 +18,9 @@ readonly class OAuthClientDTO
     {
         return new self(
             name: $request->string('name')->toString(),
-            redirect: $request->string('redirect')->toString(),
+            grant: ClientGrantDTO::fromRequest($request),
             site: ClientSiteDTO::fromRequest($request),
             isInternal: $request->boolean('is_internal'),
-            isPublicClient: $request->boolean('is_public_client'),
-            grantType: ClientGrantType::from($request->string('grant_type')->toString() ?: ClientGrantType::AuthorizationCode->value),
             access: ClientAccessDTO::fromRequest($request),
         );
     }

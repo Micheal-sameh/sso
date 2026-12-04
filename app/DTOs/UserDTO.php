@@ -4,32 +4,17 @@ namespace App\DTOs;
 
 use App\Enums\AdminPermission;
 use App\Enums\AdminRole;
-use App\Enums\UserRole;
 use App\Models\User;
 use Carbon\Carbon;
 
 readonly class UserDTO
 {
     public function __construct(
-        public int $id,
-        public string $uuid,
-        public string $membershipCode,
-        public string $name,
+        public UserIdentityDTO $identity,
         public ProfileDTO $profile,
-        public UserRole $role,
-        public bool $is_active,
-        public bool $requiresDataUpdate,
-        public bool $isAdmin,
-        public MfaStatusDTO $mfa,
-        public bool $canManageAdminAccess,
-        public StageDTO $stage,
-        public ?string $email_verified_at,
-        public ?string $createdAt,
-        public ?string $updatedAt,
-        /** @var array<int, array{id: int, name: string}> */
-        public array $groups,
-        /** @var array{id: int, role: ?string, father: ?array{id: int, name: string}, mother: ?array{id: int, name: string}, children: array<int, array{id: int, name: string}>}|null */
-        public ?array $family,
+        public UserAccessDTO $access,
+        public UserAffiliationsDTO $affiliations,
+        public UserRecordDTO $record,
     ) {}
 
     public static function fromModel(User $user): self
@@ -37,34 +22,11 @@ readonly class UserDTO
         $user->loadMissing('roles', 'stage', 'groups', 'mfa', 'family.father', 'family.mother', 'family.children');
 
         return new self(
-            id: $user->id,
-            uuid: $user->uuid,
-            membershipCode: $user->membership_code,
-            name: $user->name,
+            identity: UserIdentityDTO::fromModel($user),
             profile: ProfileDTO::fromModel($user),
-            role: $user->role,
-            is_active: $user->is_active,
-            requiresDataUpdate: $user->requires_data_update,
-            isAdmin: $user->hasAnyRole([AdminRole::SuperAdmin->value, AdminRole::Admin->value]),
-            mfa: MfaStatusDTO::fromUser($user),
-            // Explicit guard: Spatie's permission check otherwise resolves against
-            // whichever guard authenticated the current request (web vs api), but
-            // every role/permission in this app was seeded under the "web" guard.
-            // Without this, the same user gets canManageAdminAccess=false purely
-            // because a request came in through the API instead of the browser.
-            canManageAdminAccess: $user->hasPermissionTo(AdminPermission::ManageAdminAccess->value, 'web'),
-            stage: StageDTO::fromModel($user->stage),
-            email_verified_at: $user->email_verified_at?->toIso8601String(),
-            createdAt: $user->created_at?->format('d M Y, H:i'),
-            updatedAt: $user->updated_at?->format('d M Y, H:i'),
-            groups: $user->groups->map(fn ($group) => ['id' => $group->id, 'name' => $group->name])->all(),
-            family: $user->family === null ? null : [
-                'id' => $user->family->id,
-                'role' => $user->family_role?->value,
-                'father' => $user->family->father === null ? null : ['id' => $user->family->father->id, 'name' => $user->family->father->name],
-                'mother' => $user->family->mother === null ? null : ['id' => $user->family->mother->id, 'name' => $user->family->mother->name],
-                'children' => $user->family->children->map(fn ($child) => ['id' => $child->id, 'name' => $child->name])->all(),
-            ],
+            access: UserAccessDTO::fromModel($user),
+            affiliations: UserAffiliationsDTO::fromModel($user),
+            record: UserRecordDTO::fromModel($user),
         );
     }
 
@@ -88,7 +50,7 @@ readonly class UserDTO
             'avatar' => $user->avatar_url,
             'role' => $user->role->value,
             'is_admin' => $user->hasAnyRole([AdminRole::SuperAdmin->value, AdminRole::Admin->value]),
-            // See fromModel() for why the guard is explicit.
+            // See UserAccessDTO::fromModel() for why the guard is explicit.
             'can_manage_admin_access' => $user->hasPermissionTo(AdminPermission::ManageAdminAccess->value, 'web'),
         ];
     }
@@ -99,30 +61,30 @@ readonly class UserDTO
     public function toArray(): array
     {
         return [
-            'id' => $this->id,
-            'uuid' => $this->uuid,
-            'membership_code' => $this->membershipCode,
-            'name' => $this->name,
+            'id' => $this->identity->id,
+            'uuid' => $this->identity->uuid,
+            'membership_code' => $this->identity->membershipCode,
+            'name' => $this->identity->name,
             'email' => $this->profile->email,
             'phone' => $this->profile->phone,
             'date_of_birth' => $this->profile->dateOfBirth,
             'gender' => $this->profile->gender,
             'avatar' => $this->profile->avatar,
-            'role' => $this->role->value,
-            'is_active' => $this->is_active,
-            'requires_data_update' => $this->requiresDataUpdate,
-            'is_admin' => $this->isAdmin,
-            'mfa_enabled' => $this->mfa->enabled,
-            'mfa_enabled_at' => $this->mfa->enabledAt,
-            'mfa_recovery_codes_remaining' => $this->mfa->recoveryCodesRemaining,
-            'mfa_recovery_codes_total' => $this->mfa->recoveryCodesTotal,
-            'can_manage_admin_access' => $this->canManageAdminAccess,
-            'stage' => $this->stage->toArray(),
-            'email_verified_at' => $this->email_verified_at ? Carbon::parse($this->email_verified_at)->format('d M Y, H:i') : null,
-            'created_at' => $this->createdAt,
-            'updated_at' => $this->updatedAt,
-            'groups' => $this->groups,
-            'family' => $this->family,
+            'role' => $this->access->role->value,
+            'is_active' => $this->access->isActive,
+            'requires_data_update' => $this->record->requiresDataUpdate,
+            'is_admin' => $this->access->isAdmin,
+            'mfa_enabled' => $this->access->mfa->enabled,
+            'mfa_enabled_at' => $this->access->mfa->enabledAt,
+            'mfa_recovery_codes_remaining' => $this->access->mfa->recoveryCodesRemaining,
+            'mfa_recovery_codes_total' => $this->access->mfa->recoveryCodesTotal,
+            'can_manage_admin_access' => $this->access->canManageAdminAccess,
+            'stage' => $this->affiliations->stage->toArray(),
+            'email_verified_at' => $this->record->emailVerifiedAt ? Carbon::parse($this->record->emailVerifiedAt)->format('d M Y, H:i') : null,
+            'created_at' => $this->record->createdAt,
+            'updated_at' => $this->record->updatedAt,
+            'groups' => $this->affiliations->groups,
+            'family' => $this->affiliations->family,
         ];
     }
 
@@ -163,22 +125,22 @@ readonly class UserDTO
     public function toOidcArray(): array
     {
         return [
-            'sub' => $this->uuid,
-            'name' => $this->name,
+            'sub' => $this->identity->uuid,
+            'name' => $this->identity->name,
             'email' => $this->profile->email,
-            'email_verified' => $this->email_verified_at !== null,
+            'email_verified' => $this->record->emailVerifiedAt !== null,
             'picture' => $this->profile->avatar,
-            'updated_at' => $this->email_verified_at,
+            'updated_at' => $this->record->emailVerifiedAt,
             'phone_number' => $this->profile->phone,
             'birthdate' => $this->profile->dateOfBirth,
-            'membership_code' => $this->membershipCode,
-            'role' => $this->role->value,
-            'is_active' => $this->is_active,
-            'is_admin' => $this->isAdmin,
-            'mfa_enabled' => $this->mfa->enabled,
-            'stage' => $this->stage->toArray(),
-            'groups' => $this->groups,
-            'created_at' => $this->createdAt,
+            'membership_code' => $this->identity->membershipCode,
+            'role' => $this->access->role->value,
+            'is_active' => $this->access->isActive,
+            'is_admin' => $this->access->isAdmin,
+            'mfa_enabled' => $this->access->mfa->enabled,
+            'stage' => $this->affiliations->stage->toArray(),
+            'groups' => $this->affiliations->groups,
+            'created_at' => $this->record->createdAt,
         ];
     }
 }

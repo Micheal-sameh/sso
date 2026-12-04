@@ -37,9 +37,11 @@ export default function NamedRecordFormModal({ section, createLabel, crud, child
     return (
         <FormModal
             title={editing !== null ? t(`${section}.modal.editTitle`, { name: editing.name }) : t(`${section}.modal.createTitle`)}
-            submitLabel={editing !== null ? t('actions.saveChanges') : createLabel}
-            processing={form.processing}
-            onSubmit={onSubmit}
+            submit={{
+                label: editing !== null ? t('actions.saveChanges') : createLabel,
+                processing: form.processing,
+                onSubmit,
+            }}
             onClose={onClose}
         >
             <FormField label={t(`${section}.modal.name`)} htmlFor="name" error={form.errors.name}>

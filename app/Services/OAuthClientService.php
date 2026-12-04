@@ -78,12 +78,12 @@ class OAuthClientService
         // Implicit-grant clients (e.g. Odoo's built-in OAuth login) are always
         // non-confidential per the OAuth2 spec: the token is returned directly
         // in the browser redirect fragment, so there's nowhere to keep a secret.
-        $client = $dto->grantType === ClientGrantType::Implicit
-            ? $this->clientRepository->createImplicitGrantClient($dto->name, [$dto->redirect])
+        $client = $dto->grant->grantType === ClientGrantType::Implicit
+            ? $this->clientRepository->createImplicitGrantClient($dto->name, [$dto->grant->redirect])
             : $this->clientRepository->createAuthorizationCodeGrantClient(
                 name: $dto->name,
-                redirectUris: [$dto->redirect],
-                confidential: ! $dto->isPublicClient,
+                redirectUris: [$dto->grant->redirect],
+                confidential: ! $dto->grant->isPublicClient,
             );
 
         $logoutSecret = $dto->site->logoutUri !== null ? Str::random(40) : null;
@@ -119,7 +119,7 @@ class OAuthClientService
 
         abort_if($client === null, 404);
 
-        $this->clientRepository->update($client, $dto->name, [$dto->redirect]);
+        $this->clientRepository->update($client, $dto->name, [$dto->grant->redirect]);
 
         $meta = $this->clientMetaRepository->findByClientId($clientId);
 

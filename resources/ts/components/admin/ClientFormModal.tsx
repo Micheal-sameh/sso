@@ -66,28 +66,35 @@ export function clientFormFrom(client: ClientMeta, syncClientIds: string[]): Cli
     }
 }
 
-interface ClientFormModalProps {
-    form: InertiaFormProps<ClientForm>
-    /** The client being edited, or null when registering a new one. */
-    editingClient: ClientMeta | null
+/** What the form offers to pick from, and which optional fields it shows. */
+export interface ClientFormOptions {
     stages: Stage[]
     users: LiteUser[]
     groups: Group[]
     canManageUserSync: boolean
+}
+
+interface ClientFormModalProps {
+    form: InertiaFormProps<ClientForm>
+    /** The client being edited, or null when registering a new one. */
+    editingClient: ClientMeta | null
+    options: ClientFormOptions
     onClose: () => void
 }
 
 /** The register / edit client dialog. */
-export default function ClientFormModal({ form, editingClient, stages, users, groups, canManageUserSync, onClose }: ClientFormModalProps) {
+export default function ClientFormModal({ form, editingClient, options, onClose }: ClientFormModalProps) {
     const { t } = useTranslation(['admin', 'common'])
     const { logoPreview, onLogoChange, submit } = useClientFormModal(form, editingClient, onClose)
 
     return (
         <FormModal
             title={editingClient ? t('clients.modal.editTitle', { name: editingClient.app_name }) : t('clients.modal.createTitle')}
-            submitLabel={editingClient ? t('actions.saveChanges') : t('actions.register')}
-            processing={form.processing}
-            onSubmit={submit}
+            submit={{
+                label: editingClient ? t('actions.saveChanges') : t('actions.register'),
+                processing: form.processing,
+                onSubmit: submit,
+            }}
             onClose={onClose}
         >
             <TextField form={form} field="name" label={t('clients.modal.appName')} />
@@ -95,10 +102,10 @@ export default function ClientFormModal({ form, editingClient, stages, users, gr
             <TextField form={form} field="homepage_url" label={t('clients.modal.homepageUrl')} />
             <TextField form={form} field="logout_uri" label={t('clients.modal.logoutUri')} help={t('clients.modal.logoutUriHelp')} />
             <LogoField preview={logoPreview} error={form.errors.app_logo} onChange={onLogoChange} />
-            <ClientSwitches form={form} canManageUserSync={canManageUserSync} />
+            <ClientSwitches form={form} canManageUserSync={options.canManageUserSync} />
             {!editingClient && <GrantTypeFields form={form} />}
             <AccessModeSelect form={form} />
-            <AccessTargetPicker form={form} stages={stages} users={users} groups={groups} />
+            <AccessTargetPicker form={form} stages={options.stages} users={options.users} groups={options.groups} />
         </FormModal>
     )
 }
