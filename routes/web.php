@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\StageController;
 use App\Http\Controllers\Admin\TokenController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserSecurityController;
 use App\Http\Controllers\Auth\AccountSwitchController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -118,12 +119,12 @@ Route::middleware('auth')->group(function () {
                 ->name('users.client-access.grant');
             Route::delete('/users/{user}/client-access/{client}', [UserController::class, 'revokeClientAccess'])
                 ->name('users.client-access.revoke');
-            Route::post('/users/{user}/reset-link', [UserController::class, 'generateResetLink'])->name('users.reset-link');
-            Route::post('/users/{user}/unlock-login', [UserController::class, 'unlockLogin'])->name('users.unlock-login');
-            Route::post('/users/{user}/verification-email', [UserController::class, 'sendVerificationEmail'])
+            Route::post('/users/{user}/reset-link', [UserSecurityController::class, 'generateResetLink'])->name('users.reset-link');
+            Route::post('/users/{user}/unlock-login', [UserSecurityController::class, 'unlockLogin'])->name('users.unlock-login');
+            Route::post('/users/{user}/verification-email', [UserSecurityController::class, 'sendVerificationEmail'])
                 ->middleware('throttle:sensitive')
                 ->name('users.verification-email');
-            Route::post('/users/{user}/mfa/reset', [UserController::class, 'resetMfa'])->name('users.mfa.reset');
+            Route::post('/users/{user}/mfa/reset', [UserSecurityController::class, 'resetMfa'])->name('users.mfa.reset');
             Route::post('/users/{user}/avatar-upload-link', [UserController::class, 'generateAvatarUploadLink'])
                 ->name('users.avatar-upload-link');
             Route::delete('/users/{user}/avatar', [UserController::class, 'removeAvatar'])->name('users.avatar.destroy');
