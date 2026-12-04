@@ -4,8 +4,12 @@ import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import ActionMenu from '@/components/shared/ActionMenu'
+import AddButton from '@/components/shared/AddButton'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import EmptyState from '@/components/shared/EmptyState'
+import FormField from '@/components/shared/FormField'
+import FormModal from '@/components/shared/FormModal'
+import RecordCardRow from '@/components/shared/RecordCardRow'
 import type { Stage } from '@/types'
 
 interface IndexProps {
@@ -63,12 +67,7 @@ export default function Index({ stages }: IndexProps) {
     return (
         <AdminLayout
             title={t('stages.title')}
-            action={
-                <button type="button" className="btn btn-primary btn-sm" onClick={openCreateModal}>
-                    <i className="bi bi-plus-lg" />
-                    <span className="d-none d-sm-inline ms-1">{t('stages.addStage')}</span>
-                </button>
-            }
+            action={<AddButton label={t('stages.addStage')} onClick={openCreateModal} />}
         >
             <p className="text-ava-muted mb-4">{t('stages.description')}</p>
 
@@ -124,10 +123,9 @@ export default function Index({ stages }: IndexProps) {
                             <span className="code-chip">{stage.code}</span>
                         </div>
 
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('table.users')}</span>
+                        <RecordCardRow label={t('table.users')}>
                             <span className="text-ava-muted">{stage.users_count ?? 0}</span>
-                        </div>
+                        </RecordCardRow>
 
                         <div className="record-card-actions">
                             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => openEditModal(stage)}>
@@ -155,52 +153,32 @@ export default function Index({ stages }: IndexProps) {
             </div>
 
             {showModal && (
-                <div className="modal d-block modal-backdrop-custom" tabIndex={-1}>
-                    <div className="modal-dialog">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">
-                                    {editingStage ? t('stages.modal.editTitle', { name: editingStage.name }) : t('stages.modal.createTitle')}
-                                </h5>
-                                <button type="button" className="btn-close" onClick={closeModal} />
-                            </div>
-                            <form onSubmit={submit}>
-                                <div className="modal-body">
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">{t('stages.modal.name')}</label>
-                                        <input
-                                            id="name"
-                                            className="form-control"
-                                            placeholder={t('stages.modal.namePlaceholder')}
-                                            value={form.data.name}
-                                            onChange={(e) => form.setData('name', e.target.value)}
-                                        />
-                                        {form.errors.name && <div className="text-danger small mt-1">{form.errors.name}</div>}
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="code">{t('stages.modal.code')}</label>
-                                        <input
-                                            id="code"
-                                            className="form-control"
-                                            placeholder={t('stages.modal.codePlaceholder')}
-                                            value={form.data.code}
-                                            onChange={(e) => form.setData('code', e.target.value)}
-                                        />
-                                        {form.errors.code && <div className="text-danger small mt-1">{form.errors.code}</div>}
-                                    </div>
-                                </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-outline-primary" onClick={closeModal}>
-                                        {t('common:actions.cancel')}
-                                    </button>
-                                    <button type="submit" className="btn btn-primary" disabled={form.processing}>
-                                        {editingStage ? t('actions.saveChanges') : t('stages.addStage')}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                <FormModal
+                    title={editingStage ? t('stages.modal.editTitle', { name: editingStage.name }) : t('stages.modal.createTitle')}
+                    submitLabel={editingStage ? t('actions.saveChanges') : t('stages.addStage')}
+                    processing={form.processing}
+                    onSubmit={submit}
+                    onClose={closeModal}
+                >
+                    <FormField label={t('stages.modal.name')} htmlFor="name" error={form.errors.name}>
+                        <input
+                            id="name"
+                            className="form-control"
+                            placeholder={t('stages.modal.namePlaceholder')}
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                        />
+                    </FormField>
+                    <FormField label={t('stages.modal.code')} htmlFor="code" error={form.errors.code}>
+                        <input
+                            id="code"
+                            className="form-control"
+                            placeholder={t('stages.modal.codePlaceholder')}
+                            value={form.data.code}
+                            onChange={(e) => form.setData('code', e.target.value)}
+                        />
+                    </FormField>
+                </FormModal>
             )}
         </AdminLayout>
     )

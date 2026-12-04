@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react'
 import { router, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import { UserSummaryCells, UserSummaryRows } from '@/components/admin/UserSummary'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import ActionMenu from '@/components/shared/ActionMenu'
-import AvatarInitials from '@/components/shared/AvatarInitials'
+import AddButton from '@/components/shared/AddButton'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import Pagination from '@/components/shared/Pagination'
-import RoleChip from '@/components/shared/RoleChip'
+import RecordCardRow from '@/components/shared/RecordCardRow'
+import StatTiles from '@/components/shared/StatTiles'
 import StatusBadge from '@/components/shared/StatusBadge'
+import UserCardHeader from '@/components/shared/UserCardHeader'
+import UserCell from '@/components/shared/UserCell'
+import { useDebouncedVisit } from '@/lib/useDebouncedVisit'
 import type { PaginatedData, SharedProps, Stage, User } from '@/types'
 
 interface IndexProps {
@@ -25,14 +30,7 @@ export default function Index({ users, stages, filters }: IndexProps) {
     const { auth } = usePage<SharedProps>().props
     const confirm = useConfirm()
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            router.get('/admin/users', { search, role, stage_id: stageId }, { preserveState: true, replace: true })
-        }, 300)
-
-        return () => clearTimeout(timer)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search, role, stageId])
+    useDebouncedVisit('/admin/users', { search, role, stage_id: stageId })
 
     const toggle = (user: User) => {
         router.patch(`/admin/users/${user.id}/toggle`, {}, { preserveScroll: true })
@@ -83,39 +81,17 @@ export default function Index({ users, stages, filters }: IndexProps) {
     return (
         <AdminLayout
             title={t('users.indexTitle')}
-            action={
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => router.visit('/admin/users/create')}>
-                    <i className="bi bi-plus-lg" />
-                    <span className="d-none d-sm-inline ms-1">{t('users.createUser')}</span>
-                </button>
-            }
+            action={<AddButton label={t('users.createUser')} onClick={() => router.visit('/admin/users/create')} />}
         >
-            <div className="row g-3 mb-4">
-                <div className="col-6 col-md-3">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('users.stats.totalUsers')}</p>
-                        <p className="stat-tile-value mb-0">{users.total}</p>
-                    </div>
-                </div>
-                <div className="col-6 col-md-3">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('users.stats.activePage')}</p>
-                        <p className="stat-tile-value mb-0">{activeCount}</p>
-                    </div>
-                </div>
-                <div className="col-6 col-md-3">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('users.stats.superAdminsPage')}</p>
-                        <p className="stat-tile-value mb-0">{superAdminCount}</p>
-                    </div>
-                </div>
-                <div className="col-6 col-md-3">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('users.stats.adminsPage')}</p>
-                        <p className="stat-tile-value mb-0">{adminCount}</p>
-                    </div>
-                </div>
-            </div>
+            <StatTiles
+                colClassName="col-6 col-md-3"
+                tiles={[
+                    { label: t('users.stats.totalUsers'), value: users.total },
+                    { label: t('users.stats.activePage'), value: activeCount },
+                    { label: t('users.stats.superAdminsPage'), value: superAdminCount },
+                    { label: t('users.stats.adminsPage'), value: adminCount },
+                ]}
+            />
 
             <div className="d-flex flex-column flex-sm-row gap-2 mb-3">
                 <input
@@ -205,34 +181,9 @@ export default function Index({ users, stages, filters }: IndexProps) {
                                         />
                                     </td>
                                     <td>
-                                        <div className="user-cell">
-                                            {user.avatar ? (
-                                                <img
-                                                    src={user.avatar}
-                                                    alt=""
-                                                    width={36}
-                                                    height={36}
-                                                    className="rounded-circle"
-                                                />
-                                            ) : (
-                                                <AvatarInitials name={user.name} size={36} />
-                                            )}
-                                            <div className="min-w-0">
-                                                <div className="fw-semibold">{user.name}</div>
-                                                <div className="user-cell-email cell-truncate-220 text-truncate">{user.email}</div>
-                                            </div>
-                                        </div>
+                                        <UserCell user={user} />
                                     </td>
-                                    <td>
-                                        <span className="code-chip text-uppercase">{user.membership_code}</span>
-                                    </td>
-                                    <td>{user.stage.name}</td>
-                                    <td>
-                                        <RoleChip role={user.role} />
-                                    </td>
-                                    <td>
-                                        <StatusBadge status={user.is_active ? 'active' : 'revoked'} />
-                                    </td>
+                                    <UserSummaryCells user={user} />
                                     <td>
                                         <StatusBadge status={user.is_admin ? 'enabled' : 'disabled'} />
                                     </td>
@@ -279,47 +230,24 @@ export default function Index({ users, stages, filters }: IndexProps) {
                         role="button"
                         onClick={() => router.visit(`/admin/users/${user.id}`)}
                     >
-                        <div className="d-flex align-items-center gap-3 mb-2">
-                            <input
-                                type="checkbox"
-                                className="form-check-input mt-0"
-                                aria-label={t('users.bulk.selectUser', { name: user.name })}
-                                checked={selected.includes(user.id)}
-                                disabled={user.id === auth.user?.id}
-                                onClick={(e) => e.stopPropagation()}
-                                onChange={() => toggleSelected(user.id)}
-                            />
-                            {user.avatar ? (
-                                <img src={user.avatar} alt={user.name} width={40} height={40} className="rounded-circle" />
-                            ) : (
-                                <AvatarInitials name={user.name} size={40} />
-                            )}
-                            <div className="min-w-0">
-                                <div className="fw-semibold text-truncate">{user.name}</div>
-                                <div className="text-ava-muted text-tiny text-truncate">{user.email}</div>
-                            </div>
-                        </div>
-
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('table.membership')}</span>
-                            <span className="code-chip text-uppercase">{user.membership_code}</span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('table.stage')}</span>
-                            <span>{user.stage.name}</span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('table.role')}</span>
-                            <RoleChip role={user.role} />
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('table.status')}</span>
-                            <StatusBadge status={user.is_active ? 'active' : 'revoked'} />
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('users.table.adminAccess')}</span>
+                        <UserCardHeader
+                            user={user}
+                            leading={
+                                <input
+                                    type="checkbox"
+                                    className="form-check-input mt-0"
+                                    aria-label={t('users.bulk.selectUser', { name: user.name })}
+                                    checked={selected.includes(user.id)}
+                                    disabled={user.id === auth.user?.id}
+                                    onClick={(e) => e.stopPropagation()}
+                                    onChange={() => toggleSelected(user.id)}
+                                />
+                            }
+                        />
+                        <UserSummaryRows user={user} />
+                        <RecordCardRow label={t('users.table.adminAccess')}>
                             <StatusBadge status={user.is_admin ? 'enabled' : 'disabled'} />
-                        </div>
+                        </RecordCardRow>
 
                         <div className="record-card-actions" onClick={(e) => e.stopPropagation()}>
                             <button

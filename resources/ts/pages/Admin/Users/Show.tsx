@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { router, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
@@ -303,74 +304,48 @@ export default function Show({ viewedUser, tokens, specificClients, groups }: Sh
             <h5 className="mb-3">{t('users.accountInformation')}</h5>
             <div className="ava-card mb-4">
                 <div className="row g-0">
-                    <div className="col-sm-6 col-lg-3 p-3 border-end border-bottom">
-                        <div className="text-ava-muted text-tiny mb-1">{t('users.info.membershipCode')}</div>
-                        <div className="fw-semibold text-uppercase">{viewedUser.membership_code}</div>
-                    </div>
-                    <div className="col-sm-6 col-lg-3 p-3 border-end border-bottom">
-                        <div className="text-ava-muted text-tiny mb-1">{t('users.info.stage')}</div>
-                        <div className="fw-semibold">
-                            {viewedUser.stage.name} <span className="text-ava-muted">({viewedUser.stage.code})</span>
-                        </div>
-                    </div>
-                    <div className="col-sm-6 col-lg-3 p-3 border-end border-bottom">
-                        <div className="text-ava-muted text-tiny mb-1">{t('users.info.emailVerified')}</div>
-                        <div className="fw-semibold">
-                            {viewedUser.email_verified_at ? (
-                                <span className="text-success">
-                                    <i className="bi bi-patch-check-fill me-1" />
-                                    {t('users.verified')}
-                                </span>
-                            ) : (
-                                <>
-                                    <span className="text-danger">
-                                        <i className="bi bi-exclamation-circle me-1" />
-                                        {t('users.notVerified')}
-                                    </span>
-                                    {viewedUser.email && (
-                                        <button
-                                            type="button"
-                                            className="btn btn-link btn-sm p-0 ms-2 align-baseline"
-                                            onClick={sendVerificationEmail}
-                                        >
-                                            <i className="bi bi-envelope-check me-1" />
-                                            {t('users.sendVerificationEmail')}
-                                        </button>
-                                    )}
-                                </>
-                            )}
-                        </div>
-                    </div>
-                    <div className="col-sm-6 col-lg-3 p-3 border-bottom">
-                        <div className="text-ava-muted text-tiny mb-1">{t('users.info.adminAccess')}</div>
-                        <div className="fw-semibold">
-                            {viewedUser.is_admin ? (
-                                <span className="text-success">
-                                    <i className="bi bi-shield-check me-1" />
-                                    {t('users.granted')}
-                                </span>
-                            ) : (
-                                <span className="text-ava-muted">
-                                    <i className="bi bi-shield-slash me-1" />
-                                    {t('users.none')}
-                                </span>
-                            )}
-                        </div>
-                    </div>
-                    <div className="col-sm-6 col-lg-3 p-3 border-end">
-                        <div className="text-ava-muted text-tiny mb-1">{t('users.info.accountCreated')}</div>
-                        <div className="fw-semibold">{viewedUser.created_at ?? '—'}</div>
-                    </div>
-                    <div className="col-sm-6 col-lg-3 p-3 border-end">
-                        <div className="text-ava-muted text-tiny mb-1">{t('users.info.lastUpdated')}</div>
-                        <div className="fw-semibold">{viewedUser.updated_at ?? '—'}</div>
-                    </div>
-                    <div className="col-sm-6 col-lg-3 p-3 border-end">
-                        <div className="text-ava-muted text-tiny mb-1">{t('users.info.groups')}</div>
-                        <div className="fw-semibold">{viewedUser.groups.length > 0 ? viewedUser.groups.length : t('users.none')}</div>
-                    </div>
-                    <div className="col-sm-6 col-lg-3 p-3">
-                        <div className="text-ava-muted text-tiny mb-1">{t('users.info.family')}</div>
+                    <InfoCell label={t('users.info.membershipCode')} borders="border-end border-bottom" valueClassName="fw-semibold text-uppercase">
+                        {viewedUser.membership_code}
+                    </InfoCell>
+                    <InfoCell label={t('users.info.stage')} borders="border-end border-bottom">
+                        {viewedUser.stage.name} <span className="text-ava-muted">({viewedUser.stage.code})</span>
+                    </InfoCell>
+                    <InfoCell label={t('users.info.emailVerified')} borders="border-end border-bottom">
+                        {viewedUser.email_verified_at ? (
+                            <IconLabel tone="text-success" icon="bi-patch-check-fill" label={t('users.verified')} />
+                        ) : (
+                            <>
+                                <IconLabel tone="text-danger" icon="bi-exclamation-circle" label={t('users.notVerified')} />
+                                {viewedUser.email && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-link btn-sm p-0 ms-2 align-baseline"
+                                        onClick={sendVerificationEmail}
+                                    >
+                                        <i className="bi bi-envelope-check me-1" />
+                                        {t('users.sendVerificationEmail')}
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </InfoCell>
+                    <InfoCell label={t('users.info.adminAccess')} borders="border-bottom">
+                        {viewedUser.is_admin ? (
+                            <IconLabel tone="text-success" icon="bi-shield-check" label={t('users.granted')} />
+                        ) : (
+                            <IconLabel tone="text-ava-muted" icon="bi-shield-slash" label={t('users.none')} />
+                        )}
+                    </InfoCell>
+                    <InfoCell label={t('users.info.accountCreated')} borders="border-end">
+                        {viewedUser.created_at ?? '—'}
+                    </InfoCell>
+                    <InfoCell label={t('users.info.lastUpdated')} borders="border-end">
+                        {viewedUser.updated_at ?? '—'}
+                    </InfoCell>
+                    <InfoCell label={t('users.info.groups')} borders="border-end">
+                        {viewedUser.groups.length > 0 ? viewedUser.groups.length : t('users.none')}
+                    </InfoCell>
+                    <InfoCell label={t('users.info.family')} valueClassName={null}>
                         {viewedUser.family ? (
                             <a href={`/admin/families/${viewedUser.family.id}`} className="fw-semibold">
                                 {t('families.manageMembers')}
@@ -378,7 +353,7 @@ export default function Show({ viewedUser, tokens, specificClients, groups }: Sh
                         ) : (
                             <span className="text-ava-muted">{t('users.info.noFamily')}</span>
                         )}
-                    </div>
+                    </InfoCell>
                 </div>
             </div>
 
@@ -705,5 +680,34 @@ export default function Show({ viewedUser, tokens, specificClients, groups }: Sh
                 </div>
             </div>
         </AdminLayout>
+    )
+}
+
+interface InfoCellProps {
+    label: string
+    /** Border classes that draw the grid lines around this cell. */
+    borders?: string
+    /** Class for the value wrapper; null renders the value without one. */
+    valueClassName?: string | null
+    children: ReactNode
+}
+
+/** One labelled cell of the account information grid. */
+function InfoCell({ label, borders = '', valueClassName = 'fw-semibold', children }: InfoCellProps) {
+    return (
+        <div className={`col-sm-6 col-lg-3 p-3 ${borders}`.trim()}>
+            <div className="text-ava-muted text-tiny mb-1">{label}</div>
+            {valueClassName === null ? children : <div className={valueClassName}>{children}</div>}
+        </div>
+    )
+}
+
+/** A coloured icon followed by a short status word. */
+function IconLabel({ tone, icon, label }: { tone: string; icon: string; label: string }) {
+    return (
+        <span className={tone}>
+            <i className={`bi ${icon} me-1`} />
+            {label}
+        </span>
     )
 }

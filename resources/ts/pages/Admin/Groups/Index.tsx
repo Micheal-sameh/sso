@@ -4,8 +4,12 @@ import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import ActionMenu from '@/components/shared/ActionMenu'
+import AddButton from '@/components/shared/AddButton'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import EmptyState from '@/components/shared/EmptyState'
+import FormField from '@/components/shared/FormField'
+import FormModal from '@/components/shared/FormModal'
+import RecordCardRow from '@/components/shared/RecordCardRow'
 import type { Group } from '@/types'
 
 interface IndexProps {
@@ -63,12 +67,7 @@ export default function Index({ groups }: IndexProps) {
     return (
         <AdminLayout
             title={t('groups.title')}
-            action={
-                <button type="button" className="btn btn-primary btn-sm" onClick={openCreateModal}>
-                    <i className="bi bi-plus-lg" />
-                    <span className="d-none d-sm-inline ms-1">{t('groups.addGroup')}</span>
-                </button>
-            }
+            action={<AddButton label={t('groups.addGroup')} onClick={openCreateModal} />}
         >
             <p className="text-ava-muted mb-4">{t('groups.description')}</p>
 
@@ -138,10 +137,9 @@ export default function Index({ groups }: IndexProps) {
                         <div className="fw-semibold mb-1">{group.name}</div>
                         <div className="text-ava-muted text-tiny mb-2">{group.description ?? '—'}</div>
 
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('table.users')}</span>
+                        <RecordCardRow label={t('table.users')}>
                             <span className="text-ava-muted">{group.users_count ?? 0}</span>
-                        </div>
+                        </RecordCardRow>
 
                         <div className="record-card-actions" onClick={(e) => e.stopPropagation()}>
                             <button
@@ -167,54 +165,32 @@ export default function Index({ groups }: IndexProps) {
             </div>
 
             {showModal && (
-                <div className="modal d-block modal-backdrop-custom" tabIndex={-1}>
-                    <div className="modal-dialog">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">
-                                    {editingGroup ? t('groups.modal.editTitle', { name: editingGroup.name }) : t('groups.modal.createTitle')}
-                                </h5>
-                                <button type="button" className="btn-close" onClick={closeModal} />
-                            </div>
-                            <form onSubmit={submit}>
-                                <div className="modal-body">
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">{t('groups.modal.name')}</label>
-                                        <input
-                                            id="name"
-                                            className="form-control"
-                                            placeholder={t('groups.modal.namePlaceholder')}
-                                            value={form.data.name}
-                                            onChange={(e) => form.setData('name', e.target.value)}
-                                        />
-                                        {form.errors.name && <div className="text-danger small mt-1">{form.errors.name}</div>}
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="description">{t('groups.modal.description')}</label>
-                                        <textarea
-                                            id="description"
-                                            className="form-control"
-                                            rows={3}
-                                            value={form.data.description}
-                                            onChange={(e) => form.setData('description', e.target.value)}
-                                        />
-                                        {form.errors.description && (
-                                            <div className="text-danger small mt-1">{form.errors.description}</div>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-outline-primary" onClick={closeModal}>
-                                        {t('common:actions.cancel')}
-                                    </button>
-                                    <button type="submit" className="btn btn-primary" disabled={form.processing}>
-                                        {editingGroup ? t('actions.saveChanges') : t('groups.addGroup')}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                <FormModal
+                    title={editingGroup ? t('groups.modal.editTitle', { name: editingGroup.name }) : t('groups.modal.createTitle')}
+                    submitLabel={editingGroup ? t('actions.saveChanges') : t('groups.addGroup')}
+                    processing={form.processing}
+                    onSubmit={submit}
+                    onClose={closeModal}
+                >
+                    <FormField label={t('groups.modal.name')} htmlFor="name" error={form.errors.name}>
+                        <input
+                            id="name"
+                            className="form-control"
+                            placeholder={t('groups.modal.namePlaceholder')}
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                        />
+                    </FormField>
+                    <FormField label={t('groups.modal.description')} htmlFor="description" error={form.errors.description}>
+                        <textarea
+                            id="description"
+                            className="form-control"
+                            rows={3}
+                            value={form.data.description}
+                            onChange={(e) => form.setData('description', e.target.value)}
+                        />
+                    </FormField>
+                </FormModal>
             )}
         </AdminLayout>
     )

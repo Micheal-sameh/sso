@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, router, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import { UserSummaryCells, UserSummaryRows } from '@/components/admin/UserSummary'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import ActionMenu from '@/components/shared/ActionMenu'
-import AvatarInitials from '@/components/shared/AvatarInitials'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import EmptyState from '@/components/shared/EmptyState'
 import UserCell from '@/components/shared/UserCell'
 import Pagination from '@/components/shared/Pagination'
-import RoleChip from '@/components/shared/RoleChip'
-import StatusBadge from '@/components/shared/StatusBadge'
+import StatTiles from '@/components/shared/StatTiles'
+import UserCardHeader from '@/components/shared/UserCardHeader'
+import { useDebouncedVisit } from '@/lib/useDebouncedVisit'
 import type { PaginatedData, SharedProps, User } from '@/types'
 
 interface IndexProps {
@@ -23,14 +24,7 @@ export default function Index({ admins, filters }: IndexProps) {
     const { auth } = usePage<SharedProps>().props
     const confirm = useConfirm()
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            router.get('/admin/admins', { search }, { preserveState: true, replace: true })
-        }, 300)
-
-        return () => clearTimeout(timer)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search])
+    useDebouncedVisit('/admin/admins', { search })
 
     const toggle = (user: User) => {
         router.patch(`/admin/users/${user.id}/toggle`, {}, { preserveScroll: true })
@@ -49,26 +43,13 @@ export default function Index({ admins, filters }: IndexProps) {
         <AdminLayout title={t('admins.title')}>
             <p className="text-ava-muted mb-4">{t('admins.description')}</p>
 
-            <div className="row g-3 mb-4">
-                <div className="col-6 col-md-4">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('admins.stats.total')}</p>
-                        <p className="stat-tile-value mb-0">{admins.total}</p>
-                    </div>
-                </div>
-                <div className="col-6 col-md-4">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('admins.stats.superAdminsPage')}</p>
-                        <p className="stat-tile-value mb-0">{superAdminCount}</p>
-                    </div>
-                </div>
-                <div className="col-6 col-md-4">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('admins.stats.adminsPage')}</p>
-                        <p className="stat-tile-value mb-0">{adminCount}</p>
-                    </div>
-                </div>
-            </div>
+            <StatTiles
+                tiles={[
+                    { label: t('admins.stats.total'), value: admins.total },
+                    { label: t('admins.stats.superAdminsPage'), value: superAdminCount },
+                    { label: t('admins.stats.adminsPage'), value: adminCount },
+                ]}
+            />
 
             <div className="mb-3">
                 <input
@@ -115,16 +96,7 @@ export default function Index({ admins, filters }: IndexProps) {
                                                     <UserCell user={user} />
                                                 </Link>
                                             </td>
-                                            <td>
-                                                <span className="code-chip text-uppercase">{user.membership_code}</span>
-                                            </td>
-                                            <td>{user.stage.name}</td>
-                                            <td>
-                                                <RoleChip role={user.role} />
-                                            </td>
-                                            <td>
-                                                <StatusBadge status={user.is_active ? 'active' : 'revoked'} />
-                                            </td>
+                                            <UserSummaryCells user={user} />
                                             <td className="text-ava-muted text-tiny">{user.email_verified_at}</td>
                                             <td className="text-end" onClick={(e) => e.stopPropagation()}>
                                                 <ActionMenu
@@ -169,34 +141,8 @@ export default function Index({ admins, filters }: IndexProps) {
                                 role="button"
                                 onClick={() => router.visit(`/admin/users/${user.id}`)}
                             >
-                                <div className="d-flex align-items-center gap-3 mb-2">
-                                    {user.avatar ? (
-                                        <img src={user.avatar} alt={user.name} width={40} height={40} className="rounded-circle" />
-                                    ) : (
-                                        <AvatarInitials name={user.name} size={40} />
-                                    )}
-                                    <div className="min-w-0">
-                                        <div className="fw-semibold text-truncate">{user.name}</div>
-                                        <div className="text-ava-muted text-tiny text-truncate">{user.email}</div>
-                                    </div>
-                                </div>
-
-                                <div className="record-card-row">
-                                    <span className="record-card-label">{t('table.membership')}</span>
-                                    <span className="code-chip text-uppercase">{user.membership_code}</span>
-                                </div>
-                                <div className="record-card-row">
-                                    <span className="record-card-label">{t('table.stage')}</span>
-                                    <span>{user.stage.name}</span>
-                                </div>
-                                <div className="record-card-row">
-                                    <span className="record-card-label">{t('table.role')}</span>
-                                    <RoleChip role={user.role} />
-                                </div>
-                                <div className="record-card-row">
-                                    <span className="record-card-label">{t('table.status')}</span>
-                                    <StatusBadge status={user.is_active ? 'active' : 'revoked'} />
-                                </div>
+                                <UserCardHeader user={user} />
+                                <UserSummaryRows user={user} />
 
                                 <div className="record-card-actions" onClick={(e) => e.stopPropagation()}>
                                     <button

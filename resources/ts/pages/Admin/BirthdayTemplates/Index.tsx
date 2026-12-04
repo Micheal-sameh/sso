@@ -4,8 +4,12 @@ import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import ActionMenu from '@/components/shared/ActionMenu'
+import AddButton from '@/components/shared/AddButton'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import EmptyState from '@/components/shared/EmptyState'
+import FormField from '@/components/shared/FormField'
+import FormModal from '@/components/shared/FormModal'
+import RecordCardRow from '@/components/shared/RecordCardRow'
 
 interface Option {
     id: number
@@ -132,12 +136,7 @@ export default function Index({ templates, stages, groups }: IndexProps) {
     return (
         <AdminLayout
             title={t('birthdayTemplates.title')}
-            action={
-                <button type="button" className="btn btn-primary btn-sm" onClick={openCreateModal}>
-                    <i className="bi bi-plus-lg" />
-                    <span className="d-none d-sm-inline ms-1">{t('birthdayTemplates.add')}</span>
-                </button>
-            }
+            action={<AddButton label={t('birthdayTemplates.add')} onClick={openCreateModal} />}
         >
             <p className="text-ava-muted mb-4">{t('birthdayTemplates.description')}</p>
 
@@ -195,14 +194,12 @@ export default function Index({ templates, stages, groups }: IndexProps) {
                             <StatusBadge template={template} />
                         </div>
                         <div className="text-ava-muted small mb-2">{template.message}</div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('birthdayTemplates.table.targets')}</span>
+                        <RecordCardRow label={t('birthdayTemplates.table.targets')}>
                             <TargetChips template={template} />
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('birthdayTemplates.table.priority')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('birthdayTemplates.table.priority')}>
                             <span className="text-ava-muted">{template.priority}</span>
-                        </div>
+                        </RecordCardRow>
                         <div className="record-card-actions">
                             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => openEditModal(template)}>
                                 {t('common:actions.edit')}
@@ -219,133 +216,132 @@ export default function Index({ templates, stages, groups }: IndexProps) {
             </div>
 
             {showModal && (
-                <div className="modal d-block modal-backdrop-custom" tabIndex={-1}>
-                    <div className="modal-dialog modal-lg">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">
-                                    {editing
-                                        ? t('birthdayTemplates.modal.editTitle', { name: editing.name })
-                                        : t('birthdayTemplates.modal.createTitle')}
-                                </h5>
-                                <button type="button" className="btn-close" onClick={closeModal} />
+                <FormModal
+                    title={
+                        editing
+                            ? t('birthdayTemplates.modal.editTitle', { name: editing.name })
+                            : t('birthdayTemplates.modal.createTitle')
+                    }
+                    submitLabel={editing ? t('actions.saveChanges') : t('birthdayTemplates.add')}
+                    processing={form.processing}
+                    onSubmit={submit}
+                    onClose={closeModal}
+                    dialogClassName="modal-lg"
+                >
+                    <FormField label={t('birthdayTemplates.modal.name')} htmlFor="tpl-name" error={form.errors.name}>
+                        <input
+                            id="tpl-name"
+                            className="form-control"
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                        />
+                    </FormField>
+
+                    <FormField
+                        label={t('birthdayTemplates.modal.message')}
+                        htmlFor="tpl-message"
+                        help={t('birthdayTemplates.placeholders')}
+                        error={form.errors.message}
+                    >
+                        <textarea
+                            id="tpl-message"
+                            className="form-control"
+                            rows={4}
+                            value={form.data.message}
+                            onChange={(e) => form.setData('message', e.target.value)}
+                        />
+                    </FormField>
+
+                    <div className="row g-3 mb-3">
+                        <FormField
+                            className="col-12 col-md-4"
+                            label={t('birthdayTemplates.modal.stage')}
+                            htmlFor="tpl-stage"
+                            error={form.errors.stage_id}
+                        >
+                            <select
+                                id="tpl-stage"
+                                className="form-select"
+                                value={form.data.stage_id}
+                                onChange={(e) => form.setData('stage_id', e.target.value)}
+                            >
+                                <option value="">{t('birthdayTemplates.modal.anyStage')}</option>
+                                {stages.map((stage) => (
+                                    <option key={stage.id} value={stage.id}>{stage.name}</option>
+                                ))}
+                            </select>
+                        </FormField>
+                        <FormField
+                            className="col-12 col-md-4"
+                            label={t('birthdayTemplates.modal.group')}
+                            htmlFor="tpl-group"
+                            error={form.errors.group_id}
+                        >
+                            <select
+                                id="tpl-group"
+                                className="form-select"
+                                value={form.data.group_id}
+                                onChange={(e) => form.setData('group_id', e.target.value)}
+                            >
+                                <option value="">{t('birthdayTemplates.modal.anyGroup')}</option>
+                                {groups.map((group) => (
+                                    <option key={group.id} value={group.id}>{group.name}</option>
+                                ))}
+                            </select>
+                        </FormField>
+                        <FormField
+                            className="col-12 col-md-4"
+                            label={t('birthdayTemplates.modal.gender')}
+                            htmlFor="tpl-gender"
+                            error={form.errors.gender}
+                        >
+                            <select
+                                id="tpl-gender"
+                                className="form-select"
+                                value={form.data.gender}
+                                onChange={(e) => form.setData('gender', e.target.value)}
+                            >
+                                <option value="">{t('birthdayTemplates.modal.anyGender')}</option>
+                                <option value="male">{t('users.gender.male')}</option>
+                                <option value="female">{t('users.gender.female')}</option>
+                            </select>
+                        </FormField>
+                    </div>
+
+                    <div className="row g-3 align-items-end">
+                        <FormField
+                            className="col-12 col-md-4"
+                            label={t('birthdayTemplates.modal.priority')}
+                            htmlFor="tpl-priority"
+                            help={t('birthdayTemplates.modal.priorityHelp')}
+                            error={form.errors.priority}
+                        >
+                            <input
+                                id="tpl-priority"
+                                type="number"
+                                min={0}
+                                max={1000}
+                                className="form-control"
+                                value={form.data.priority}
+                                onChange={(e) => form.setData('priority', Number(e.target.value))}
+                            />
+                        </FormField>
+                        <div className="col-12 col-md-4">
+                            <div className="form-check form-switch mb-2">
+                                <input
+                                    id="tpl-active"
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    checked={form.data.is_active}
+                                    onChange={(e) => form.setData('is_active', e.target.checked)}
+                                />
+                                <label className="form-check-label" htmlFor="tpl-active">
+                                    {t('birthdayTemplates.modal.isActive')}
+                                </label>
                             </div>
-                            <form onSubmit={submit}>
-                                <div className="modal-body">
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="tpl-name">{t('birthdayTemplates.modal.name')}</label>
-                                        <input
-                                            id="tpl-name"
-                                            className="form-control"
-                                            value={form.data.name}
-                                            onChange={(e) => form.setData('name', e.target.value)}
-                                        />
-                                        {form.errors.name && <div className="text-danger small mt-1">{form.errors.name}</div>}
-                                    </div>
-
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="tpl-message">{t('birthdayTemplates.modal.message')}</label>
-                                        <textarea
-                                            id="tpl-message"
-                                            className="form-control"
-                                            rows={4}
-                                            value={form.data.message}
-                                            onChange={(e) => form.setData('message', e.target.value)}
-                                        />
-                                        <div className="form-text">{t('birthdayTemplates.placeholders')}</div>
-                                        {form.errors.message && <div className="text-danger small mt-1">{form.errors.message}</div>}
-                                    </div>
-
-                                    <div className="row g-3 mb-3">
-                                        <div className="col-12 col-md-4">
-                                            <label className="form-label" htmlFor="tpl-stage">{t('birthdayTemplates.modal.stage')}</label>
-                                            <select
-                                                id="tpl-stage"
-                                                className="form-select"
-                                                value={form.data.stage_id}
-                                                onChange={(e) => form.setData('stage_id', e.target.value)}
-                                            >
-                                                <option value="">{t('birthdayTemplates.modal.anyStage')}</option>
-                                                {stages.map((stage) => (
-                                                    <option key={stage.id} value={stage.id}>{stage.name}</option>
-                                                ))}
-                                            </select>
-                                            {form.errors.stage_id && <div className="text-danger small mt-1">{form.errors.stage_id}</div>}
-                                        </div>
-                                        <div className="col-12 col-md-4">
-                                            <label className="form-label" htmlFor="tpl-group">{t('birthdayTemplates.modal.group')}</label>
-                                            <select
-                                                id="tpl-group"
-                                                className="form-select"
-                                                value={form.data.group_id}
-                                                onChange={(e) => form.setData('group_id', e.target.value)}
-                                            >
-                                                <option value="">{t('birthdayTemplates.modal.anyGroup')}</option>
-                                                {groups.map((group) => (
-                                                    <option key={group.id} value={group.id}>{group.name}</option>
-                                                ))}
-                                            </select>
-                                            {form.errors.group_id && <div className="text-danger small mt-1">{form.errors.group_id}</div>}
-                                        </div>
-                                        <div className="col-12 col-md-4">
-                                            <label className="form-label" htmlFor="tpl-gender">{t('birthdayTemplates.modal.gender')}</label>
-                                            <select
-                                                id="tpl-gender"
-                                                className="form-select"
-                                                value={form.data.gender}
-                                                onChange={(e) => form.setData('gender', e.target.value)}
-                                            >
-                                                <option value="">{t('birthdayTemplates.modal.anyGender')}</option>
-                                                <option value="male">{t('users.gender.male')}</option>
-                                                <option value="female">{t('users.gender.female')}</option>
-                                            </select>
-                                            {form.errors.gender && <div className="text-danger small mt-1">{form.errors.gender}</div>}
-                                        </div>
-                                    </div>
-
-                                    <div className="row g-3 align-items-end">
-                                        <div className="col-12 col-md-4">
-                                            <label className="form-label" htmlFor="tpl-priority">{t('birthdayTemplates.modal.priority')}</label>
-                                            <input
-                                                id="tpl-priority"
-                                                type="number"
-                                                min={0}
-                                                max={1000}
-                                                className="form-control"
-                                                value={form.data.priority}
-                                                onChange={(e) => form.setData('priority', Number(e.target.value))}
-                                            />
-                                            <div className="form-text">{t('birthdayTemplates.modal.priorityHelp')}</div>
-                                            {form.errors.priority && <div className="text-danger small mt-1">{form.errors.priority}</div>}
-                                        </div>
-                                        <div className="col-12 col-md-4">
-                                            <div className="form-check form-switch mb-2">
-                                                <input
-                                                    id="tpl-active"
-                                                    type="checkbox"
-                                                    className="form-check-input"
-                                                    checked={form.data.is_active}
-                                                    onChange={(e) => form.setData('is_active', e.target.checked)}
-                                                />
-                                                <label className="form-check-label" htmlFor="tpl-active">
-                                                    {t('birthdayTemplates.modal.isActive')}
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-outline-primary" onClick={closeModal}>
-                                        {t('common:actions.cancel')}
-                                    </button>
-                                    <button type="submit" className="btn btn-primary" disabled={form.processing}>
-                                        {editing ? t('actions.saveChanges') : t('birthdayTemplates.add')}
-                                    </button>
-                                </div>
-                            </form>
                         </div>
                     </div>
-                </div>
+                </FormModal>
             )}
         </AdminLayout>
     )

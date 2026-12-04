@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import Pagination from '@/components/shared/Pagination'
+import RecordCardRow from '@/components/shared/RecordCardRow'
 import StatusBadge from '@/components/shared/StatusBadge'
 import UserCell from '@/components/shared/UserCell'
 import type { PaginatedData, Token } from '@/types'
@@ -76,12 +77,10 @@ export default function Index({ tokens }: IndexProps) {
                             <div className="text-ava-muted text-tiny">{token.user?.email}</div>
                         </div>
 
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('tokens.table.client')}</span>
+                        <RecordCardRow label={t('tokens.table.client')}>
                             <span>{token.client.name}</span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('tokens.table.scopes')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('tokens.table.scopes')}>
                             <span>
                                 {token.scopes.map((scope) => (
                                     <span key={scope} className="scope-chip ms-1">
@@ -89,19 +88,16 @@ export default function Index({ tokens }: IndexProps) {
                                     </span>
                                 ))}
                             </span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('tokens.table.created')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('tokens.table.created')}>
                             <span className="text-ava-muted text-tiny">{token.created_at}</span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('tokens.table.expires')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('tokens.table.expires')}>
                             <span className="text-ava-muted text-tiny">{token.expires_at}</span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('table.status')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('table.status')}>
                             <StatusBadge status={token.revoked ? 'revoked' : 'active'} />
-                        </div>
+                        </RecordCardRow>
 
                         <div className="record-card-actions">
                             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => revoke(token)}>

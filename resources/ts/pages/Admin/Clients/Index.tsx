@@ -4,8 +4,14 @@ import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import ActionMenu from '@/components/shared/ActionMenu'
+import AddButton from '@/components/shared/AddButton'
+import ClientLogo from '@/components/shared/ClientLogo'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
+import FormField from '@/components/shared/FormField'
+import FormModal from '@/components/shared/FormModal'
 import Pagination from '@/components/shared/Pagination'
+import RecordCardRow from '@/components/shared/RecordCardRow'
+import StatTiles from '@/components/shared/StatTiles'
 import StatusBadge from '@/components/shared/StatusBadge'
 import type { ClientMeta, Group, LiteUser, PaginatedData, Stage } from '@/types'
 
@@ -169,41 +175,16 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
         }
     }
 
-    const toggleStage = (stageId: number) => {
-        form.setData(
-            'stage_ids',
-            form.data.stage_ids.includes(stageId)
-                ? form.data.stage_ids.filter((id) => id !== stageId)
-                : [...form.data.stage_ids, stageId],
-        )
+    /** Adds the id to one of the form's id lists, or removes it if already there. */
+    const toggleId = (field: 'stage_ids' | 'user_ids' | 'group_ids' | 'excluded_user_ids', id: number) => {
+        const ids = form.data[field]
+        form.setData(field, ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])
     }
 
-    const toggleUser = (userId: number) => {
-        form.setData(
-            'user_ids',
-            form.data.user_ids.includes(userId)
-                ? form.data.user_ids.filter((id) => id !== userId)
-                : [...form.data.user_ids, userId],
-        )
-    }
-
-    const toggleGroup = (groupId: number) => {
-        form.setData(
-            'group_ids',
-            form.data.group_ids.includes(groupId)
-                ? form.data.group_ids.filter((id) => id !== groupId)
-                : [...form.data.group_ids, groupId],
-        )
-    }
-
-    const toggleExcludedUser = (userId: number) => {
-        form.setData(
-            'excluded_user_ids',
-            form.data.excluded_user_ids.includes(userId)
-                ? form.data.excluded_user_ids.filter((id) => id !== userId)
-                : [...form.data.excluded_user_ids, userId],
-        )
-    }
+    const toggleStage = (stageId: number) => toggleId('stage_ids', stageId)
+    const toggleUser = (userId: number) => toggleId('user_ids', userId)
+    const toggleGroup = (groupId: number) => toggleId('group_ids', groupId)
+    const toggleExcludedUser = (userId: number) => toggleId('excluded_user_ids', userId)
 
     const filteredUsers = users.filter(
         (u) =>
@@ -217,33 +198,16 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
     return (
         <AdminLayout
             title={t('clients.title')}
-            action={
-                <button type="button" className="btn btn-primary btn-sm" onClick={openCreateModal}>
-                    <i className="bi bi-plus-lg" />
-                    <span className="d-none d-sm-inline ms-1">{t('clients.registerNew')}</span>
-                </button>
-            }
+            action={<AddButton label={t('clients.registerNew')} onClick={openCreateModal} />}
         >
-            <div className="row g-3 mb-4">
-                <div className="col-md-4">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('clients.stats.total')}</p>
-                        <p className="stat-tile-value mb-0">{clients.total}</p>
-                    </div>
-                </div>
-                <div className="col-md-4">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('clients.stats.internalPage')}</p>
-                        <p className="stat-tile-value mb-0">{internalCount}</p>
-                    </div>
-                </div>
-                <div className="col-md-4">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('clients.stats.externalPage')}</p>
-                        <p className="stat-tile-value mb-0">{externalCount}</p>
-                    </div>
-                </div>
-            </div>
+            <StatTiles
+                colClassName="col-md-4"
+                tiles={[
+                    { label: t('clients.stats.total'), value: clients.total },
+                    { label: t('clients.stats.internalPage'), value: internalCount },
+                    { label: t('clients.stats.externalPage'), value: externalCount },
+                ]}
+            />
 
             {/* Table view (md and up) */}
             <div className="ava-card d-none d-md-block">
@@ -265,24 +229,7 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
                                 <tr key={client.id}>
                                     <td>
                                         <div className="d-flex align-items-center gap-2">
-                                            {client.app_logo_url && (
-                                                <img
-                                                    src={client.app_logo_url}
-                                                    alt={client.app_name}
-                                                    width={32}
-                                                    height={32}
-                                                    className="rounded"
-                                                    onError={(e) => {
-                                                        e.currentTarget.style.display = 'none';
-                                                        e.currentTarget.nextElementSibling?.classList.remove('d-none');
-                                                    }}
-                                                />
-                                            )}
-                                            <div
-                                                className={`icon-tile ${client.is_internal ? 'text-ava-secondary' : 'text-ava-muted'} ${client.app_logo_url ? 'd-none' : ''}`}
-                                            >
-                                                <i className={`bi ${client.is_internal ? 'bi-building' : 'bi-cloud'}`} />
-                                            </div>
+                                            <ClientLogo client={client} size={32} />
                                             <div>
                                                 <div>{client.app_name}</div>
                                                 {client.homepage_url && (
@@ -331,24 +278,7 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
                 {clients.data.map((client) => (
                     <div key={client.id} className="record-card">
                         <div className="d-flex align-items-center gap-3 mb-2">
-                            {client.app_logo_url && (
-                                <img
-                                    src={client.app_logo_url}
-                                    alt={client.app_name}
-                                    width={40}
-                                    height={40}
-                                    className="rounded"
-                                    onError={(e) => {
-                                        e.currentTarget.style.display = 'none';
-                                        e.currentTarget.nextElementSibling?.classList.remove('d-none');
-                                    }}
-                                />
-                            )}
-                            <div
-                                className={`icon-tile ${client.is_internal ? 'text-ava-secondary' : 'text-ava-muted'} ${client.app_logo_url ? 'd-none' : ''}`}
-                            >
-                                <i className={`bi ${client.is_internal ? 'bi-building' : 'bi-cloud'}`} />
-                            </div>
+                            <ClientLogo client={client} size={40} />
                             <div className="min-w-0">
                                 <div className="fw-semibold text-truncate">{client.app_name}</div>
                                 {client.homepage_url && (
@@ -357,8 +287,7 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
                             </div>
                         </div>
 
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('clients.table.clientId')}</span>
+                        <RecordCardRow label={t('clients.table.clientId')}>
                             <span className="d-flex align-items-center gap-1">
                                 <code>{String(client.oauth_client.id).slice(0, 8)}...</code>
                                 <button
@@ -369,25 +298,21 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
                                     <i className="bi bi-clipboard" />
                                 </button>
                             </span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('clients.table.type')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('clients.table.type')}>
                             <StatusBadge status={client.is_internal ? 'internal' : 'external'} />
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('clients.table.access')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('clients.table.access')}>
                             <span className="role-chip">{ACCESS_MODE_LABELS[client.access_mode]}</span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('table.status')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('table.status')}>
                             <StatusBadge status={client.oauth_client.revoked ? 'revoked' : 'active'} />
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('clients.table.redirectUri')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('clients.table.redirectUri')}>
                             <span className="text-ava-muted text-tiny text-truncate cell-truncate-220">
                                 {client.oauth_client.redirect_uris[0]}
                             </span>
-                        </div>
+                        </RecordCardRow>
 
                         <div className="record-card-actions">
                             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => openEditModal(client)}>
@@ -462,306 +387,282 @@ export default function Index({ clients, stages, users, groups, syncClientIds, c
             )}
 
             {showModal && (
-                <div className="modal d-block modal-backdrop-custom" tabIndex={-1}>
-                    <div className="modal-dialog">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">
-                                    {editingClient ? t('clients.modal.editTitle', { name: editingClient.app_name }) : t('clients.modal.createTitle')}
-                                </h5>
-                                <button type="button" className="btn-close" onClick={closeModal} />
+                <FormModal
+                    title={editingClient ? t('clients.modal.editTitle', { name: editingClient.app_name }) : t('clients.modal.createTitle')}
+                    submitLabel={editingClient ? t('actions.saveChanges') : t('actions.register')}
+                    processing={form.processing}
+                    onSubmit={submit}
+                    onClose={closeModal}
+                >
+                    <FormField label={t('clients.modal.appName')} htmlFor="name" error={form.errors.name}>
+                        <input
+                            id="name"
+                            className="form-control"
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                        />
+                    </FormField>
+                    <FormField label={t('clients.modal.redirectUri')} htmlFor="redirect" error={form.errors.redirect}>
+                        <input
+                            id="redirect"
+                            className="form-control"
+                            value={form.data.redirect}
+                            onChange={(e) => form.setData('redirect', e.target.value)}
+                        />
+                    </FormField>
+                    <FormField label={t('clients.modal.homepageUrl')} htmlFor="homepage_url" error={form.errors.homepage_url}>
+                        <input
+                            id="homepage_url"
+                            className="form-control"
+                            value={form.data.homepage_url}
+                            onChange={(e) => form.setData('homepage_url', e.target.value)}
+                        />
+                    </FormField>
+                    <FormField
+                        label={t('clients.modal.logoutUri')}
+                        htmlFor="logout_uri"
+                        help={t('clients.modal.logoutUriHelp')}
+                        error={form.errors.logout_uri}
+                    >
+                        <input
+                            id="logout_uri"
+                            className="form-control"
+                            value={form.data.logout_uri}
+                            onChange={(e) => form.setData('logout_uri', e.target.value)}
+                        />
+                    </FormField>
+                    <div className="mb-3">
+                        <label className="form-label" htmlFor="app_logo">{t('clients.modal.logo')}</label>
+                        <div className="d-flex align-items-center gap-3">
+                            {logoPreview ? (
+                                <img
+                                    src={logoPreview}
+                                    alt="Logo preview"
+                                    width={48}
+                                    height={48}
+                                    className="rounded object-fit-cover"
+                                />
+                            ) : (
+                                <div className="icon-tile text-ava-muted">
+                                    <i className="bi bi-image" />
+                                </div>
+                            )}
+                            <input
+                                id="app_logo"
+                                type="file"
+                                accept="image/*"
+                                className="form-control"
+                                onChange={onLogoChange}
+                            />
+                        </div>
+                        {form.errors.app_logo && (
+                            <div className="text-danger small mt-1">{form.errors.app_logo}</div>
+                        )}
+                    </div>
+                    <div className="form-check form-switch mb-3">
+                        <input
+                            id="is_internal"
+                            type="checkbox"
+                            className="form-check-input"
+                            checked={form.data.is_internal}
+                            onChange={(e) => form.setData('is_internal', e.target.checked)}
+                        />
+                        <label className="form-check-label" htmlFor="is_internal">{t('clients.modal.internalApp')}</label>
+                    </div>
+                    {canManageUserSync && (
+                        <div className="mb-3">
+                            <div className="form-check form-switch">
+                                <input
+                                    id="allow_user_sync"
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    checked={form.data.allow_user_sync}
+                                    onChange={(e) => form.setData('allow_user_sync', e.target.checked)}
+                                />
+                                <label className="form-check-label" htmlFor="allow_user_sync">{t('clients.modal.allowUserSync')}</label>
                             </div>
-                            <form onSubmit={submit}>
-                                <div className="modal-body">
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">{t('clients.modal.appName')}</label>
+                            <div className="form-text">{t('clients.modal.allowUserSyncHelp')}</div>
+                        </div>
+                    )}
+
+                    {!editingClient && (
+                        <div className="mb-3">
+                            <label className="form-label" htmlFor="grant_type">{t('clients.modal.grantType')}</label>
+                            <select
+                                id="grant_type"
+                                className="form-select"
+                                value={form.data.grant_type}
+                                onChange={(e) => form.setData('grant_type', e.target.value as ClientForm['grant_type'])}
+                            >
+                                <option value="authorization_code">{t('clients.modal.grantTypeAuthCode')}</option>
+                                <option value="implicit">{t('clients.modal.grantTypeImplicit')}</option>
+                            </select>
+                            <p className="text-ava-muted text-tiny mt-1 mb-0">{t('clients.modal.grantTypeHelp')}</p>
+                        </div>
+                    )}
+
+                    {!editingClient && form.data.grant_type === 'authorization_code' && (
+                        <div className="form-check form-switch mb-3">
+                            <input
+                                id="is_public_client"
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={form.data.is_public_client}
+                                onChange={(e) => form.setData('is_public_client', e.target.checked)}
+                            />
+                            <label className="form-check-label" htmlFor="is_public_client">
+                                {t('clients.modal.publicClient')}
+                            </label>
+                            <p className="text-ava-muted text-tiny mt-1 mb-0">{t('clients.modal.publicClientHelp')}</p>
+                        </div>
+                    )}
+
+                    <div className="mb-3">
+                        <label className="form-label" htmlFor="access_mode">{t('clients.modal.whoCanAuthenticate')}</label>
+                        <select
+                            id="access_mode"
+                            className="form-select"
+                            value={form.data.access_mode}
+                            onChange={(e) => form.setData('access_mode', e.target.value as ClientForm['access_mode'])}
+                        >
+                            <option value="all">{t('targeting.all')}</option>
+                            <option value="stage">{t('targeting.stage')}</option>
+                            <option value="specific">{t('targeting.specific')}</option>
+                            <option value="group">{t('targeting.group')}</option>
+                            <option value="all_except_users">{t('targeting.allExceptUsers')}</option>
+                        </select>
+                        {form.errors.access_mode && (
+                            <div className="text-danger small mt-1">{form.errors.access_mode}</div>
+                        )}
+                    </div>
+
+                    {form.data.access_mode === 'stage' && (
+                        <div className="mb-3">
+                            <label className="form-label">{t('clients.modal.allowedStages')}</label>
+                            <div className="permission-list">
+                                {stages.map((stage) => (
+                                    <div key={stage.id} className="form-check">
                                         <input
-                                            id="name"
-                                            className="form-control"
-                                            value={form.data.name}
-                                            onChange={(e) => form.setData('name', e.target.value)}
-                                        />
-                                        {form.errors.name && <div className="text-danger small mt-1">{form.errors.name}</div>}
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="redirect">{t('clients.modal.redirectUri')}</label>
-                                        <input
-                                            id="redirect"
-                                            className="form-control"
-                                            value={form.data.redirect}
-                                            onChange={(e) => form.setData('redirect', e.target.value)}
-                                        />
-                                        {form.errors.redirect && <div className="text-danger small mt-1">{form.errors.redirect}</div>}
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="homepage_url">{t('clients.modal.homepageUrl')}</label>
-                                        <input
-                                            id="homepage_url"
-                                            className="form-control"
-                                            value={form.data.homepage_url}
-                                            onChange={(e) => form.setData('homepage_url', e.target.value)}
-                                        />
-                                        {form.errors.homepage_url && (
-                                            <div className="text-danger small mt-1">{form.errors.homepage_url}</div>
-                                        )}
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="logout_uri">{t('clients.modal.logoutUri')}</label>
-                                        <input
-                                            id="logout_uri"
-                                            className="form-control"
-                                            value={form.data.logout_uri}
-                                            onChange={(e) => form.setData('logout_uri', e.target.value)}
-                                        />
-                                        <div className="form-text">{t('clients.modal.logoutUriHelp')}</div>
-                                        {form.errors.logout_uri && (
-                                            <div className="text-danger small mt-1">{form.errors.logout_uri}</div>
-                                        )}
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="app_logo">{t('clients.modal.logo')}</label>
-                                        <div className="d-flex align-items-center gap-3">
-                                            {logoPreview ? (
-                                                <img
-                                                    src={logoPreview}
-                                                    alt="Logo preview"
-                                                    width={48}
-                                                    height={48}
-                                                    className="rounded object-fit-cover"
-                                                />
-                                            ) : (
-                                                <div className="icon-tile text-ava-muted">
-                                                    <i className="bi bi-image" />
-                                                </div>
-                                            )}
-                                            <input
-                                                id="app_logo"
-                                                type="file"
-                                                accept="image/*"
-                                                className="form-control"
-                                                onChange={onLogoChange}
-                                            />
-                                        </div>
-                                        {form.errors.app_logo && (
-                                            <div className="text-danger small mt-1">{form.errors.app_logo}</div>
-                                        )}
-                                    </div>
-                                    <div className="form-check form-switch mb-3">
-                                        <input
-                                            id="is_internal"
+                                            id={`stage-${stage.id}`}
                                             type="checkbox"
                                             className="form-check-input"
-                                            checked={form.data.is_internal}
-                                            onChange={(e) => form.setData('is_internal', e.target.checked)}
+                                            checked={form.data.stage_ids.includes(stage.id)}
+                                            onChange={() => toggleStage(stage.id)}
                                         />
-                                        <label className="form-check-label" htmlFor="is_internal">{t('clients.modal.internalApp')}</label>
+                                        <label className="form-check-label" htmlFor={`stage-${stage.id}`}>
+                                            {stage.name}
+                                        </label>
                                     </div>
-                                    {canManageUserSync && (
-                                        <div className="mb-3">
-                                            <div className="form-check form-switch">
-                                                <input
-                                                    id="allow_user_sync"
-                                                    type="checkbox"
-                                                    className="form-check-input"
-                                                    checked={form.data.allow_user_sync}
-                                                    onChange={(e) => form.setData('allow_user_sync', e.target.checked)}
-                                                />
-                                                <label className="form-check-label" htmlFor="allow_user_sync">{t('clients.modal.allowUserSync')}</label>
-                                            </div>
-                                            <div className="form-text">{t('clients.modal.allowUserSyncHelp')}</div>
-                                        </div>
-                                    )}
-
-                                    {!editingClient && (
-                                        <div className="mb-3">
-                                            <label className="form-label" htmlFor="grant_type">{t('clients.modal.grantType')}</label>
-                                            <select
-                                                id="grant_type"
-                                                className="form-select"
-                                                value={form.data.grant_type}
-                                                onChange={(e) => form.setData('grant_type', e.target.value as ClientForm['grant_type'])}
-                                            >
-                                                <option value="authorization_code">{t('clients.modal.grantTypeAuthCode')}</option>
-                                                <option value="implicit">{t('clients.modal.grantTypeImplicit')}</option>
-                                            </select>
-                                            <p className="text-ava-muted text-tiny mt-1 mb-0">{t('clients.modal.grantTypeHelp')}</p>
-                                        </div>
-                                    )}
-
-                                    {!editingClient && form.data.grant_type === 'authorization_code' && (
-                                        <div className="form-check form-switch mb-3">
-                                            <input
-                                                id="is_public_client"
-                                                type="checkbox"
-                                                className="form-check-input"
-                                                checked={form.data.is_public_client}
-                                                onChange={(e) => form.setData('is_public_client', e.target.checked)}
-                                            />
-                                            <label className="form-check-label" htmlFor="is_public_client">
-                                                {t('clients.modal.publicClient')}
-                                            </label>
-                                            <p className="text-ava-muted text-tiny mt-1 mb-0">{t('clients.modal.publicClientHelp')}</p>
-                                        </div>
-                                    )}
-
-                                    <div className="mb-3">
-                                        <label className="form-label" htmlFor="access_mode">{t('clients.modal.whoCanAuthenticate')}</label>
-                                        <select
-                                            id="access_mode"
-                                            className="form-select"
-                                            value={form.data.access_mode}
-                                            onChange={(e) => form.setData('access_mode', e.target.value as ClientForm['access_mode'])}
-                                        >
-                                            <option value="all">{t('targeting.all')}</option>
-                                            <option value="stage">{t('targeting.stage')}</option>
-                                            <option value="specific">{t('targeting.specific')}</option>
-                                            <option value="group">{t('targeting.group')}</option>
-                                            <option value="all_except_users">{t('targeting.allExceptUsers')}</option>
-                                        </select>
-                                        {form.errors.access_mode && (
-                                            <div className="text-danger small mt-1">{form.errors.access_mode}</div>
-                                        )}
-                                    </div>
-
-                                    {form.data.access_mode === 'stage' && (
-                                        <div className="mb-3">
-                                            <label className="form-label">{t('clients.modal.allowedStages')}</label>
-                                            <div className="permission-list">
-                                                {stages.map((stage) => (
-                                                    <div key={stage.id} className="form-check">
-                                                        <input
-                                                            id={`stage-${stage.id}`}
-                                                            type="checkbox"
-                                                            className="form-check-input"
-                                                            checked={form.data.stage_ids.includes(stage.id)}
-                                                            onChange={() => toggleStage(stage.id)}
-                                                        />
-                                                        <label className="form-check-label" htmlFor={`stage-${stage.id}`}>
-                                                            {stage.name}
-                                                        </label>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                            {form.errors.stage_ids && (
-                                                <div className="text-danger small mt-1">{form.errors.stage_ids}</div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {form.data.access_mode === 'specific' && (
-                                        <div className="mb-3">
-                                            <label className="form-label">{t('clients.modal.allowedUsers')}</label>
-                                            <input
-                                                type="text"
-                                                className="form-control mb-2"
-                                                placeholder={t('search.users')}
-                                                value={userSearch}
-                                                onChange={(e) => setUserSearch(e.target.value)}
-                                            />
-                                            <div className="permission-list scroll-picker">
-                                                {filteredUsers.map((u) => (
-                                                    <div key={u.id} className="form-check">
-                                                        <input
-                                                            id={`user-${u.id}`}
-                                                            type="checkbox"
-                                                            className="form-check-input"
-                                                            checked={form.data.user_ids.includes(u.id)}
-                                                            onChange={() => toggleUser(u.id)}
-                                                        />
-                                                        <label className="form-check-label" htmlFor={`user-${u.id}`}>
-                                                            {u.name}
-                                                            <span className="text-ava-muted text-tiny ms-1">{u.email}</span>
-                                                        </label>
-                                                    </div>
-                                                ))}
-                                                {filteredUsers.length === 0 && (
-                                                    <p className="text-ava-muted text-tiny mb-0">{t('search.noUsersMatch')}</p>
-                                                )}
-                                            </div>
-                                            {form.errors.user_ids && (
-                                                <div className="text-danger small mt-1">{form.errors.user_ids}</div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {form.data.access_mode === 'group' && (
-                                        <div className="mb-3">
-                                            <label className="form-label">{t('clients.modal.allowedGroups')}</label>
-                                            <div className="permission-list">
-                                                {groups.map((group) => (
-                                                    <div key={group.id} className="form-check">
-                                                        <input
-                                                            id={`group-${group.id}`}
-                                                            type="checkbox"
-                                                            className="form-check-input"
-                                                            checked={form.data.group_ids.includes(group.id)}
-                                                            onChange={() => toggleGroup(group.id)}
-                                                        />
-                                                        <label className="form-check-label" htmlFor={`group-${group.id}`}>
-                                                            {group.name}
-                                                        </label>
-                                                    </div>
-                                                ))}
-                                                {groups.length === 0 && (
-                                                    <p className="text-ava-muted text-tiny mb-0">
-                                                        {t('search.noGroupsCreateFirst')}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            {form.errors.group_ids && (
-                                                <div className="text-danger small mt-1">{form.errors.group_ids}</div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {form.data.access_mode === 'all_except_users' && (
-                                        <div className="mb-3">
-                                            <label className="form-label">{t('clients.modal.excludedUsers')}</label>
-                                            <input
-                                                type="text"
-                                                className="form-control mb-2"
-                                                placeholder={t('search.users')}
-                                                value={userSearch}
-                                                onChange={(e) => setUserSearch(e.target.value)}
-                                            />
-                                            <div className="permission-list scroll-picker">
-                                                {filteredUsers.map((u) => (
-                                                    <div key={u.id} className="form-check">
-                                                        <input
-                                                            id={`excluded-user-${u.id}`}
-                                                            type="checkbox"
-                                                            className="form-check-input"
-                                                            checked={form.data.excluded_user_ids.includes(u.id)}
-                                                            onChange={() => toggleExcludedUser(u.id)}
-                                                        />
-                                                        <label className="form-check-label" htmlFor={`excluded-user-${u.id}`}>
-                                                            {u.name}
-                                                            <span className="text-ava-muted text-tiny ms-1">{u.email}</span>
-                                                        </label>
-                                                    </div>
-                                                ))}
-                                                {filteredUsers.length === 0 && (
-                                                    <p className="text-ava-muted text-tiny mb-0">{t('search.noUsersMatch')}</p>
-                                                )}
-                                            </div>
-                                            {form.errors.excluded_user_ids && (
-                                                <div className="text-danger small mt-1">{form.errors.excluded_user_ids}</div>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-outline-primary" onClick={closeModal}>
-                                        {t('common:actions.cancel')}
-                                    </button>
-                                    <button type="submit" className="btn btn-primary" disabled={form.processing}>
-                                        {editingClient ? t('actions.saveChanges') : t('actions.register')}
-                                    </button>
-                                </div>
-                            </form>
+                                ))}
+                            </div>
+                            {form.errors.stage_ids && (
+                                <div className="text-danger small mt-1">{form.errors.stage_ids}</div>
+                            )}
                         </div>
-                    </div>
-                </div>
+                    )}
+
+                    {form.data.access_mode === 'specific' && (
+                        <div className="mb-3">
+                            <label className="form-label">{t('clients.modal.allowedUsers')}</label>
+                            <input
+                                type="text"
+                                className="form-control mb-2"
+                                placeholder={t('search.users')}
+                                value={userSearch}
+                                onChange={(e) => setUserSearch(e.target.value)}
+                            />
+                            <div className="permission-list scroll-picker">
+                                {filteredUsers.map((u) => (
+                                    <div key={u.id} className="form-check">
+                                        <input
+                                            id={`user-${u.id}`}
+                                            type="checkbox"
+                                            className="form-check-input"
+                                            checked={form.data.user_ids.includes(u.id)}
+                                            onChange={() => toggleUser(u.id)}
+                                        />
+                                        <label className="form-check-label" htmlFor={`user-${u.id}`}>
+                                            {u.name}
+                                            <span className="text-ava-muted text-tiny ms-1">{u.email}</span>
+                                        </label>
+                                    </div>
+                                ))}
+                                {filteredUsers.length === 0 && (
+                                    <p className="text-ava-muted text-tiny mb-0">{t('search.noUsersMatch')}</p>
+                                )}
+                            </div>
+                            {form.errors.user_ids && (
+                                <div className="text-danger small mt-1">{form.errors.user_ids}</div>
+                            )}
+                        </div>
+                    )}
+
+                    {form.data.access_mode === 'group' && (
+                        <div className="mb-3">
+                            <label className="form-label">{t('clients.modal.allowedGroups')}</label>
+                            <div className="permission-list">
+                                {groups.map((group) => (
+                                    <div key={group.id} className="form-check">
+                                        <input
+                                            id={`group-${group.id}`}
+                                            type="checkbox"
+                                            className="form-check-input"
+                                            checked={form.data.group_ids.includes(group.id)}
+                                            onChange={() => toggleGroup(group.id)}
+                                        />
+                                        <label className="form-check-label" htmlFor={`group-${group.id}`}>
+                                            {group.name}
+                                        </label>
+                                    </div>
+                                ))}
+                                {groups.length === 0 && (
+                                    <p className="text-ava-muted text-tiny mb-0">
+                                        {t('search.noGroupsCreateFirst')}
+                                    </p>
+                                )}
+                            </div>
+                            {form.errors.group_ids && (
+                                <div className="text-danger small mt-1">{form.errors.group_ids}</div>
+                            )}
+                        </div>
+                    )}
+
+                    {form.data.access_mode === 'all_except_users' && (
+                        <div className="mb-3">
+                            <label className="form-label">{t('clients.modal.excludedUsers')}</label>
+                            <input
+                                type="text"
+                                className="form-control mb-2"
+                                placeholder={t('search.users')}
+                                value={userSearch}
+                                onChange={(e) => setUserSearch(e.target.value)}
+                            />
+                            <div className="permission-list scroll-picker">
+                                {filteredUsers.map((u) => (
+                                    <div key={u.id} className="form-check">
+                                        <input
+                                            id={`excluded-user-${u.id}`}
+                                            type="checkbox"
+                                            className="form-check-input"
+                                            checked={form.data.excluded_user_ids.includes(u.id)}
+                                            onChange={() => toggleExcludedUser(u.id)}
+                                        />
+                                        <label className="form-check-label" htmlFor={`excluded-user-${u.id}`}>
+                                            {u.name}
+                                            <span className="text-ava-muted text-tiny ms-1">{u.email}</span>
+                                        </label>
+                                    </div>
+                                ))}
+                                {filteredUsers.length === 0 && (
+                                    <p className="text-ava-muted text-tiny mb-0">{t('search.noUsersMatch')}</p>
+                                )}
+                            </div>
+                            {form.errors.excluded_user_ids && (
+                                <div className="text-danger small mt-1">{form.errors.excluded_user_ids}</div>
+                            )}
+                        </div>
+                    )}
+                </FormModal>
             )}
         </AdminLayout>
     )

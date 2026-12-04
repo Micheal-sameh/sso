@@ -2,8 +2,11 @@ import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import ActionMenu from '@/components/shared/ActionMenu'
+import AddButton from '@/components/shared/AddButton'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
 import EmptyState from '@/components/shared/EmptyState'
+import RecordCardRow from '@/components/shared/RecordCardRow'
+import StatTiles from '@/components/shared/StatTiles'
 import type { Family } from '@/types'
 
 interface IndexProps {
@@ -40,23 +43,13 @@ export default function Index({ families, totalFamilies }: IndexProps) {
                         <i className="bi bi-exclamation-triangle" />
                         <span className="d-none d-sm-inline ms-1">{t('families.requireDataUpdateAll')}</span>
                     </button>
-                    <button type="button" className="btn btn-primary btn-sm" onClick={createFamily}>
-                        <i className="bi bi-plus-lg" />
-                        <span className="d-none d-sm-inline ms-1">{t('families.addFamily')}</span>
-                    </button>
+                    <AddButton label={t('families.addFamily')} onClick={createFamily} />
                 </div>
             }
         >
             <p className="text-ava-muted mb-3">{t('families.description')}</p>
 
-            <div className="row g-3 mb-4">
-                <div className="col-md-4">
-                    <div className="stat-tile">
-                        <p className="stat-tile-label mb-2">{t('families.stats.total')}</p>
-                        <p className="stat-tile-value mb-0">{totalFamilies}</p>
-                    </div>
-                </div>
-            </div>
+            <StatTiles colClassName="col-md-4" tiles={[{ label: t('families.stats.total'), value: totalFamilies }]} />
 
             {/* Table view (md and up) */}
             <div className="ava-card d-none d-md-block">
@@ -120,18 +113,15 @@ export default function Index({ families, totalFamilies }: IndexProps) {
                         role="button"
                         onClick={() => router.visit(`/admin/families/${family.id}`)}
                     >
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('families.table.father')}</span>
+                        <RecordCardRow label={t('families.table.father')}>
                             <span className="text-ava-muted">{family.father?.name ?? t('families.notSet')}</span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('families.table.mother')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('families.table.mother')}>
                             <span className="text-ava-muted">{family.mother?.name ?? t('families.notSet')}</span>
-                        </div>
-                        <div className="record-card-row">
-                            <span className="record-card-label">{t('families.table.children')}</span>
+                        </RecordCardRow>
+                        <RecordCardRow label={t('families.table.children')}>
                             <span className="text-ava-muted">{family.children?.length ?? 0}</span>
-                        </div>
+                        </RecordCardRow>
 
                         <div className="record-card-actions" onClick={(e) => e.stopPropagation()}>
                             <button
