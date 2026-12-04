@@ -20,6 +20,7 @@ use App\Http\Middleware\MfaPending;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SuperAdmin;
+use App\Http\Middleware\TrustProxies;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -46,8 +47,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Only honour X-Forwarded-* from the reverse proxy (private/loopback
         // ranges by default; override with TRUSTED_PROXIES, comma-separated, or
         // '*' if you must), so a client reaching the app directly can't spoof
-        // its IP and dodge the IP-based rate limits.
-        $middleware->trustProxies(at: in_array('*', $trusted = array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16')))), true) ? '*' : $trusted, headers: Request::HEADER_X_FORWARDED_FOR
+        // its IP and dodge the IP-based rate limits. The list is read from
+        // config('app.trusted_proxies') per request by App's TrustProxies —
+        // this callback runs before .env/config are loaded.
+        $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, TrustProxies::class);
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR
             | Request::HEADER_X_FORWARDED_HOST
             | Request::HEADER_X_FORWARDED_PORT
             | Request::HEADER_X_FORWARDED_PROTO);

@@ -126,4 +126,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | Reverse proxies whose X-Forwarded-* headers are honoured. Comma-separated
+    | IPs/CIDRs, or '*' to trust any proxy. Defaults to private/loopback ranges
+    | so a client reaching the app directly can't spoof its IP.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'),
+
 ];
