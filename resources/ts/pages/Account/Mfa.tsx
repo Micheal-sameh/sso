@@ -14,6 +14,15 @@ interface MfaProps {
     recoveryCodes?: string[] | null
 }
 
+/**
+ * Show the QR code through <img> rather than injecting the markup: an SVG
+ * loaded as an image can never run scripts or event handlers. The backend
+ * returns raw SVG (Bacon) or an image data URI (other renderers).
+ */
+function qrCodeSrc(qrCode: string): string {
+    return qrCode.startsWith('data:image/') ? qrCode : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrCode)}`
+}
+
 export default function Mfa({ mfa, qrCodeSvg, secret, recoveryCodes }: MfaProps) {
     const { t } = useTranslation('account')
     const [step, setStep] = useState<1 | 2>(qrCodeSvg ? 2 : 1)
@@ -139,7 +148,12 @@ export default function Mfa({ mfa, qrCodeSvg, secret, recoveryCodes }: MfaProps)
                                                 <p className="text-ava-muted small mb-3">{t('mfa.scanQrCodeStep2Hint')}</p>
                                                 <div className="d-flex flex-column flex-sm-row gap-4 align-items-center align-items-sm-start bg-light rounded p-3 border">
                                                     {qrCodeSvg && (
-                                                        <div dangerouslySetInnerHTML={{ __html: qrCodeSvg }} />
+                                                        <img
+                                                            src={qrCodeSrc(qrCodeSvg)}
+                                                            alt={t('mfa.scanQrCode')}
+                                                            width={200}
+                                                            height={200}
+                                                        />
                                                     )}
                                                     <div className="flex-grow-1 w-100">
                                                         <p className="small fw-semibold mb-1">{t('mfa.cantScan')}</p>

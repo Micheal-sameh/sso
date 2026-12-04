@@ -20,6 +20,15 @@ function urlForPage(links: PaginatedData<unknown>['links'], page: number): strin
     return url.toString()
 }
 
+/**
+ * Laravel's prev/next labels carry HTML entities (`&laquo; Previous`). Decode
+ * them to plain text so React escapes the result instead of injecting HTML.
+ * DOMParser documents are inert: scripts and event handlers never run.
+ */
+function labelText(label: string): string {
+    return new DOMParser().parseFromString(label, 'text/html').body.textContent ?? ''
+}
+
 function visit(url: string | null) {
     if (!url) {
         return
@@ -42,8 +51,9 @@ function DesktopPagination({ links }: { links: PaginatedData<unknown>['links'] }
                             className="page-link"
                             disabled={!link.url}
                             onClick={() => visit(link.url)}
-                            dangerouslySetInnerHTML={{ __html: link.label }}
-                        />
+                        >
+                            {labelText(link.label)}
+                        </button>
                     </li>
                 ))}
             </ul>
@@ -92,8 +102,9 @@ function MobilePagination({
                         className="page-link"
                         disabled={!previous.url}
                         onClick={() => visit(previous.url)}
-                        dangerouslySetInnerHTML={{ __html: previous.label }}
-                    />
+                    >
+                        {labelText(previous.label)}
+                    </button>
                 </li>
                 {pages.map((page, index) =>
                     page === 'gap' ? (
@@ -114,8 +125,9 @@ function MobilePagination({
                         className="page-link"
                         disabled={!next.url}
                         onClick={() => visit(next.url)}
-                        dangerouslySetInnerHTML={{ __html: next.label }}
-                    />
+                    >
+                        {labelText(next.label)}
+                    </button>
                 </li>
             </ul>
         </nav>
