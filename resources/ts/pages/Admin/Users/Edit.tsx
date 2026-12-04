@@ -1,12 +1,9 @@
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import UserProfileFields from '@/components/admin/UserProfileFields'
-import UserAccessFields from '@/components/admin/users/UserAccessFields'
-import UserAvatarField from '@/components/admin/users/UserAvatarField'
-import { useUserEditForm } from '@/components/admin/users/useUserEditForm'
-import AdminLayout from '@/components/layouts/AdminLayout'
-import FormActions from '@/components/shared/FormActions'
-import FormField from '@/components/shared/FormField'
+import { UserProfileFields, UserAccessFields, UserAvatarField, useUserEditForm } from '@/features/users'
+import AdminLayout from '@/shared/layouts/AdminLayout'
+import FormActions from '@/shared/ui/FormActions'
+import FormField from '@/shared/ui/FormField'
 import type { Stage, User } from '@/types'
 
 interface EditProps {

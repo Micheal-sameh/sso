@@ -1,10 +1,10 @@
 import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import PublicLayout from '@/components/layouts/PublicLayout'
-import AppCard from '@/components/shared/AppCard'
-import FeatureCard from '@/components/shared/FeatureCard'
-import HeroImage from '@/components/shared/HeroImage'
-import PartnersBanner from '@/components/shared/PartnersBanner'
+import PublicLayout from '@/shared/layouts/PublicLayout'
+import AppCard from '@/shared/ui/AppCard'
+import FeatureCard from '@/shared/ui/FeatureCard'
+import HeroImage from '@/shared/ui/HeroImage'
+import PartnersBanner from '@/shared/ui/PartnersBanner'
 import type { SharedProps } from '@/types'
 
 const FEATURE_KEYS = ['sso', 'mfa', 'directory', 'accessControl', 'recovery', 'integrations'] as const

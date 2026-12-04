@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { router, useForm } from '@inertiajs/react'
 import type { FormDataType } from '@inertiajs/core'
 import { useTranslation } from 'react-i18next'
-import { useConfirm } from '@/components/shared/ConfirmDialog'
+import { useConfirm } from '@/shared/ui/ConfirmDialog'
 
 interface CrudRecord {
     id: number

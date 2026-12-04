@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import SummaryCard from '@/components/admin/SummaryCard'
-import AdminLayout from '@/components/layouts/AdminLayout'
-import BackButton from '@/components/shared/BackButton'
+import SummaryCard from '@/shared/ui/SummaryCard'
+import AdminLayout from '@/shared/layouts/AdminLayout'
+import BackButton from '@/shared/ui/BackButton'
 import type { Group, GroupMemberOption } from '@/types'
 
 interface ShowProps {

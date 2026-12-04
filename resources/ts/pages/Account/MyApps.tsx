@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import HeroImage from '@/components/shared/HeroImage'
-import PartnersBanner from '@/components/shared/PartnersBanner'
-import AppLayout from '@/components/layouts/AppLayout'
-import AppCard from '@/components/shared/AppCard'
+import HeroImage from '@/shared/ui/HeroImage'
+import PartnersBanner from '@/shared/ui/PartnersBanner'
+import AppLayout from '@/shared/layouts/AppLayout'
+import AppCard from '@/shared/ui/AppCard'
 
 interface MyApp {
     id: string

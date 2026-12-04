@@ -1,0 +1,430 @@
+/* ---------- Status pills ---------- */
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--bs-border-radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+.status-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+.status-pill-active, .status-pill-enabled {
+    background: var(--ava-success-bg);
+    color: var(--ava-success);
+}
+.status-pill-active .status-pill-dot, .status-pill-enabled .status-pill-dot {
+    background: var(--ava-success);
+}
+.status-pill-revoked, .status-pill-disabled {
+    background: var(--ava-danger-bg);
+    color: var(--ava-danger);
+}
+.status-pill-revoked .status-pill-dot, .status-pill-disabled .status-pill-dot {
+    background: var(--ava-danger);
+}
+.status-pill-internal {
+    background: var(--ava-tertiary);
+    color: var(--ava-secondary-dark);
+}
+.status-pill-internal .status-pill-dot {
+    background: var(--ava-secondary);
+}
+.status-pill-external {
+    background: color-mix(in srgb, var(--ava-primary) 9%, transparent);
+    color: var(--ava-primary);
+}
+.status-pill-external .status-pill-dot {
+    background: var(--ava-primary);
+}
+.status-pill-warning {
+    background: var(--ava-warning-bg);
+    color: var(--ava-warning);
+}
+.status-pill-warning .status-pill-dot {
+    background: var(--ava-warning);
+}
+
+.otp-box {
+    width: 48px;
+    height: 56px;
+    padding: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    text-align: center;
+    border-color: var(--ava-border);
+}
+.otp-box:focus {
+    border-color: var(--ava-secondary);
+    box-shadow: 0 0 0 0.2rem var(--ava-ring-soft);
+}
+.otp-divider {
+    color: var(--ava-muted);
+    font-size: 1.25rem;
+    padding: 0 2px;
+}
+
+.text-ava-secondary { color: var(--ava-secondary); }
+.text-ava-primary { color: var(--ava-primary); }
+.text-ava-muted { color: var(--ava-muted); }
+.text-tiny { font-size: 12px; }
+.min-w-0 { min-width: 0; }
+.cell-truncate-220 { max-width: 220px; }
+.max-w-560 { max-width: 560px; }
+.max-w-200 { max-width: 200px; }
+@media (min-width: 576px) {
+    .max-w-200-sm { max-width: 200px; }
+}
+.avatar-80 { width: 80px; height: 80px; object-fit: cover; }
+.icon-fs-48 { font-size: 48px; }
+.modal-backdrop-custom {
+    background: rgba(11, 18, 32, 0.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+.modal-content {
+    border-radius: var(--bs-border-radius-lg);
+    border: 1px solid var(--ava-border);
+}
+
+.app-requesting-banner {
+    background: var(--ava-tertiary);
+    border-left: 3px solid var(--ava-secondary);
+    padding: 10px 14px;
+    border-radius: var(--bs-border-radius);
+    font-size: 0.8125rem;
+}
+
+[dir="rtl"] .app-requesting-banner {
+    border-left: none;
+    border-right: 3px solid var(--ava-secondary);
+}
+.recovery-code-box {
+    font-family: 'SF Mono', ui-monospace, monospace;
+    background: var(--ava-bg);
+    border: 1px solid var(--ava-border);
+    border-radius: var(--bs-border-radius);
+    padding: 8px 12px;
+    font-size: 0.8125rem;
+    text-align: center;
+}
+.recovery-codes-blurred {
+    filter: blur(4px);
+    user-select: none;
+}
+
+.permission-list {
+    background: var(--ava-bg);
+    border: 1px solid var(--ava-border);
+    border-radius: var(--bs-border-radius-lg);
+    padding: 20px;
+}
+.scroll-picker {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.step-badge {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 14px;
+}
+.step-badge-active {
+    background: var(--ava-primary);
+    color: #fff;
+}
+.step-badge-pending {
+    background: var(--ava-surface);
+    border: 2px solid var(--ava-primary);
+    color: var(--ava-primary);
+}
+
+.icon-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ava-tertiary);
+    font-size: 28px;
+}
+
+.icon-circle-sm {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0.03));
+    font-size: 18px;
+}
+
+.avatar-initials {
+    background: #343a40;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.icon-tile {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--bs-border-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0.03));
+}
+
+/* ---------- Mobile record cards ---------- */
+
+.record-card {
+    background: var(--ava-surface);
+    border-radius: var(--bs-border-radius-lg);
+    border: 1px solid var(--ava-border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    padding: 16px;
+}
+.record-card + .record-card {
+    margin-top: 12px;
+}
+.record-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-top: 1px solid var(--ava-border);
+    font-size: 0.875rem;
+}
+.record-card-row:first-of-type {
+    border-top: none;
+}
+.record-card-label {
+    color: var(--ava-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.record-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ava-border);
+}
+.record-card-actions .btn {
+    flex: 1;
+}
+
+/* ---------- Tables ---------- */
+
+.table {
+    font-size: 0.875rem;
+}
+.table thead th {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ava-muted);
+    background: var(--ava-bg);
+    border-bottom: 1px solid var(--ava-border);
+    padding: 12px 16px;
+}
+.table tbody td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    border-bottom-color: var(--ava-border);
+}
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+.table tbody tr {
+    transition: background-color 0.15s ease;
+}
+.table tbody tr:hover {
+    background-color: var(--ava-surface-2);
+}
+
+code {
+    font-family: 'SF Mono', ui-monospace, monospace;
+    color: var(--ava-text);
+}
+
+.code-chip {
+    display: inline-block;
+    font-family: 'SF Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: var(--ava-text);
+    background: var(--ava-bg);
+    border: 1px solid var(--ava-border);
+    border-radius: var(--bs-border-radius-sm);
+    padding: 2px 8px;
+}
+
+.role-chip {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--ava-surface-2);
+    color: var(--ava-text);
+}
+.role-chip-super {
+    background: var(--ava-tertiary);
+    color: var(--ava-secondary-dark);
+}
+.role-chip-admin {
+    background: color-mix(in srgb, var(--ava-primary) 9%, transparent);
+    color: var(--ava-primary);
+}
+.role-chip-secretary {
+    background: rgba(13, 148, 136, 0.1);
+    color: #0d9488;
+}
+
+.scope-chip {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: var(--bs-border-radius-sm);
+    background: var(--ava-bg);
+    color: var(--ava-muted);
+    border: 1px solid var(--ava-border);
+}
+
+.notification-unread {
+    background: var(--ava-tertiary);
+}
+
+.notification-dropdown-menu {
+    width: 340px;
+    max-width: 90vw;
+    max-height: 420px;
+    overflow-y: auto;
+}
+.notification-dropdown-menu .dropdown-item {
+    white-space: normal;
+}
+.text-truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.link-preview-card {
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+.link-preview-card:hover {
+    border-color: var(--bs-primary, #0d6efd) !important;
+}
+
+.chips-lg .code-chip {
+    font-size: 0.9375rem;
+    padding: 4px 12px;
+}
+.chips-lg .role-chip,
+.chips-lg .status-pill {
+    font-size: 0.875rem;
+    padding: 6px 14px;
+}
+
+/* ---------- Figma theme accents ---------- */
+
+.text-ava-gold { color: var(--ava-gold); }
+.eyebrow {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ava-gold);
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+html[data-theme="dark"] .avatar-initials { background: #42635e; }
+html[data-theme="dark"] .step-badge-active { color: var(--ava-bg); }
+.stat-tile-value { color: var(--ava-primary); }
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ava-text);
+    --bs-table-border-color: var(--ava-border);
+}
+.table thead th { background: var(--ava-surface-2); }
+
+.theme-toggle {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+}
+
+/* ---------- Figma layout components ---------- */
+
+/* Auth shell: brand glow + trust note */
+.auth-wrapper { position: relative; flex-direction: column; overflow: hidden; }
+.auth-card, .auth-card-wide { position: relative; z-index: 1; }
+.trust-note {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: var(--ava-muted);
+    font-size: 0.75rem;
+}
+
+/* Inputs with a leading icon */
+.input-icon-field { position: relative; }
+.input-icon-field > .input-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 14px;
+    display: flex;
+    align-items: center;
+    color: var(--ava-muted);
+    pointer-events: none;
+}
+.input-icon-field > .form-control { padding-inline-start: 2.5rem; min-height: 48px; }
+.input-icon-field.has-action > .form-control { padding-inline-end: 3rem; }
+.input-icon-field > .input-action {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 46px;
+    border: 0;
+    background: transparent;
+    color: var(--ava-muted);
+}
+
+/* Request banner gets an icon */
+.app-requesting-banner { display: flex; align-items: center; gap: 10px; }
+.app-requesting-banner > i { flex: 0 0 auto; color: var(--ava-secondary); }
+

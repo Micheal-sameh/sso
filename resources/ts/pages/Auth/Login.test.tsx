@@ -7,7 +7,7 @@ import Login from './Login'
 vi.mock('@inertiajs/react', async () => (await import('@/test/inertia')).inertiaMock)
 
 // The real widget loads Cloudflare's script; this one hands out a token on click.
-vi.mock('@/components/shared/Turnstile', async () => {
+vi.mock('@/shared/ui/Turnstile', async () => {
     const { forwardRef } = await import('react')
 
     return {

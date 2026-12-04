@@ -1,8 +1,8 @@
 import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import PublicLayout from '@/components/layouts/PublicLayout'
-import FeatureCard from '@/components/shared/FeatureCard'
-import PartnersBanner from '@/components/shared/PartnersBanner'
+import PublicLayout from '@/shared/layouts/PublicLayout'
+import FeatureCard from '@/shared/ui/FeatureCard'
+import PartnersBanner from '@/shared/ui/PartnersBanner'
 import type { SharedProps } from '@/types'
 
 const POINTS = [

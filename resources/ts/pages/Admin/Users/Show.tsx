@@ -1,11 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import AdminLayout from '@/components/layouts/AdminLayout'
-import UserAccountInfo from '@/components/admin/UserAccountInfo'
-import UserAdminActions from '@/components/admin/UserAdminActions'
-import UserFamilyPanel from '@/components/admin/UserFamilyPanel'
-import UserProfileCard from '@/components/admin/UserProfileCard'
-import { BirthdayBanner, UserAccessPanels, UserShowHeaderActions } from '@/components/admin/users/UserShowParts'
-import { useUserShowActions } from '@/components/admin/users/useUserShowActions'
+import AdminLayout from '@/shared/layouts/AdminLayout'
+import { UserAccountInfo, UserAdminActions, UserFamilyPanel, UserProfileCard, BirthdayBanner, UserAccessPanels, UserShowHeaderActions, useUserShowActions } from '@/features/users'
 import { isBirthdayToday } from '@/lib/date'
 import type { SpecificClientAccess, Token, User, UserGroupOption } from '@/types'
 

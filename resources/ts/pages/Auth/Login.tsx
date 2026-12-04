@@ -1,11 +1,9 @@
 import { useForm } from '@inertiajs/react'
 import type { FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
-import PasswordInput from '@/components/auth/PasswordInput'
-import TurnstileField, { useTurnstile } from '@/components/auth/TurnstileField'
-import AuthLayout from '@/components/layouts/AuthLayout'
-import FormField from '@/components/shared/FormField'
+import { AuthHeading, AuthLogo, PasswordInput, TurnstileField, useTurnstile } from '@/features/auth'
+import AuthLayout from '@/shared/layouts/AuthLayout'
+import FormField from '@/shared/ui/FormField'
 
 interface LoginProps {
     client?: { name: string; logo: string | null }

@@ -1,9 +1,8 @@
 import { useForm } from '@inertiajs/react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
-import EmailField from '@/components/auth/EmailField'
-import AuthLayout from '@/components/layouts/AuthLayout'
+import { AuthHeading, AuthLogo, EmailField } from '@/features/auth'
+import AuthLayout from '@/shared/layouts/AuthLayout'
 
 interface ForgotPasswordForm {
     email: string

@@ -1,4 +1,4 @@
-import OAuthNotice from '@/components/auth/OAuthNotice'
+import { OAuthNotice } from '@/features/oauth'
 
 interface AccessDeniedProps {
     client: { name: string }

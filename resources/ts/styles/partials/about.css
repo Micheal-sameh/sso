@@ -1,0 +1,18 @@
+/* About page */
+.about-page {
+    max-width: 880px;
+}
+.about-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+.about-services li {
+    padding: 4px 12px;
+    border: 1px solid var(--ava-border);
+    border-radius: 999px;
+    background: var(--ava-surface);
+    font-size: 0.875rem;
+}

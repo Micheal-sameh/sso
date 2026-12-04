@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import StageFormModal from '@/components/admin/stages/StageFormModal'
-import type { StageForm } from '@/components/admin/stages/StageFormModal'
-import { StageCards, StageTable } from '@/components/admin/stages/StageList'
-import AdminLayout from '@/components/layouts/AdminLayout'
-import AddButton from '@/components/shared/AddButton'
+import { StageFormModal, StageCards, StageTable, type StageForm } from '@/features/stages'
+import AdminLayout from '@/shared/layouts/AdminLayout'
+import AddButton from '@/shared/ui/AddButton'
 import { useCrudModal } from '@/lib/useCrudModal'
 import type { Stage } from '@/types'
 

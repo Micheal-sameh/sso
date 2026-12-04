@@ -1,10 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import TemplateFormModal from '@/components/admin/birthdayTemplates/TemplateFormModal'
-import { TemplateCards, TemplateTable } from '@/components/admin/birthdayTemplates/TemplateList'
-import { emptyTemplateForm, templateToForm } from '@/components/admin/birthdayTemplates/types'
-import type { BirthdayTemplate, Option, TemplateForm } from '@/components/admin/birthdayTemplates/types'
-import AdminLayout from '@/components/layouts/AdminLayout'
-import AddButton from '@/components/shared/AddButton'
+import { TemplateFormModal, TemplateCards, TemplateTable, emptyTemplateForm, templateToForm, type BirthdayTemplate, type Option, type TemplateForm } from '@/features/birthday-templates'
+import AdminLayout from '@/shared/layouts/AdminLayout'
+import AddButton from '@/shared/ui/AddButton'
 import { useCrudModal } from '@/lib/useCrudModal'
 
 interface IndexProps {

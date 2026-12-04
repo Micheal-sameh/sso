@@ -1,9 +1,8 @@
 import type { FormEvent } from 'react'
 import { useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
-import NewPasswordFields from '@/components/auth/NewPasswordFields'
-import AuthLayout from '@/components/layouts/AuthLayout'
+import { AuthHeading, AuthLogo, NewPasswordFields } from '@/features/auth'
+import AuthLayout from '@/shared/layouts/AuthLayout'
 
 interface ResetPasswordLinkProps {
     status: 'form' | 'success' | 'invalid'

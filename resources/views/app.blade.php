@@ -23,7 +23,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 
     {{-- Start the hero banner download with the HTML instead of waiting for React to render it.
-         Keep in sync with resources/ts/components/shared/HeroImage.tsx. --}}
+         Keep in sync with resources/ts/shared/ui/HeroImage.tsx. --}}
     @if (in_array($page['component'] ?? null, ['Welcome', 'Account/MyApps'], true))
         <link rel="preload" as="image" type="image/webp" fetchpriority="high"
               imagesrcset="/images/hero-banner-768.webp 768w, /images/hero-banner-1376.webp 1376w"

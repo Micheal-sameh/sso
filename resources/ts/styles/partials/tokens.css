@@ -1,0 +1,85 @@
+:root {
+    /* Figma theme: charcoal + sage green + muted gold on warm ivory. */
+    --ava-primary: #343a40;
+    --ava-primary-dark: #23272b;
+    --ava-primary-light: #42635e;
+    --ava-secondary: #4f746e;
+    --ava-secondary-dark: #42635e;
+    --ava-tertiary: #e4ece9;
+    --ava-gold: #aa9369;
+    --ava-dark: #1b201f;
+    --ava-white: #FFFFFF;
+    --ava-bg: #f4f3ef;
+    --ava-surface: #fdfcf8;
+    --ava-surface-2: #efefea;
+    --ava-text: #38403f;
+    --ava-muted: #6d7673;
+    --ava-border: #dedfd9;
+    --ava-success: #4c7865;
+    --ava-success-bg: #e9f1ec;
+    --ava-warning: #846b3f;
+    --ava-warning-bg: #f5f0e3;
+    --ava-danger: #a45c60;
+    --ava-danger-bg: #f6ecec;
+    --ava-shadow: 0 12px 36px rgba(36, 52, 81, 0.07);
+    --ava-shadow-sm: 0 4px 14px rgba(36, 52, 81, 0.055);
+    --ava-ring: rgba(79, 116, 110, 0.28);
+    --ava-ring-soft: rgba(79, 116, 110, 0.16);
+    --ava-hero-from: #ebeeea;
+    --ava-hero-to: #f2efe6;
+
+    --font-sans: 'Inter Variable', 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+
+    --bs-border-radius: 0.625rem;
+    --bs-border-radius-lg: 0.875rem;
+    --bs-border-radius-sm: 0.5rem;
+    --bs-body-font-family: var(--font-sans);
+    --bs-body-bg: var(--ava-bg);
+    --bs-body-color: var(--ava-text);
+    --bs-border-color: var(--ava-border);
+    --bs-primary: var(--ava-primary);
+    --bs-primary-rgb: 52, 58, 64;
+    --bs-link-color: var(--ava-secondary);
+    --bs-secondary-color: var(--ava-muted);
+    --bs-tertiary-bg: var(--ava-surface-2);
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --bottom-nav-height: 62px;
+}
+
+/* Dark theme (toggled via data-theme on <html>, see ThemeToggle.tsx). */
+html[data-theme="dark"] {
+    --ava-primary: #edf0f3;
+    --ava-primary-dark: #ffffff;
+    --ava-primary-light: #8eb5ad;
+    --ava-secondary: #78a39a;
+    --ava-secondary-dark: #8eb5ad;
+    --ava-tertiary: #2a3a37;
+    --ava-gold: #c4ab78;
+    --ava-dark: #121615;
+    --ava-bg: #1b201f;
+    --ava-surface: #242b29;
+    --ava-surface-2: #2c3431;
+    --ava-text: #e5e9e6;
+    --ava-muted: #aab3af;
+    --ava-border: #3d4743;
+    --ava-success: #83bea5;
+    --ava-success-bg: #253b34;
+    --ava-warning: #d0b476;
+    --ava-warning-bg: #3b3528;
+    --ava-danger: #d78c91;
+    --ava-danger-bg: #422f33;
+    --ava-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    --ava-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.16);
+    --ava-ring: rgba(120, 163, 154, 0.35);
+    --ava-ring-soft: rgba(120, 163, 154, 0.2);
+    --ava-hero-from: #232d2b;
+    --ava-hero-to: #2b2f2c;
+    color-scheme: dark;
+}
+

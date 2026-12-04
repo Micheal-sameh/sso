@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import AdminLayout from '@/components/layouts/AdminLayout'
-import { FamiliesHeaderActions, FamilyCard, FamilyTableRow } from '@/components/admin/families/FamilyListItems'
-import { useFamilyListActions } from '@/components/admin/families/useFamilyListActions'
-import DataTable from '@/components/shared/DataTable'
-import EmptyState from '@/components/shared/EmptyState'
-import StatTiles from '@/components/shared/StatTiles'
+import AdminLayout from '@/shared/layouts/AdminLayout'
+import { FamiliesHeaderActions, FamilyCard, FamilyTableRow, useFamilyListActions } from '@/features/families'
+import DataTable from '@/shared/ui/DataTable'
+import EmptyState from '@/shared/ui/EmptyState'
+import StatTiles from '@/shared/ui/StatTiles'
 import type { Family } from '@/types'
 
 interface IndexProps {

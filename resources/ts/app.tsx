@@ -2,7 +2,7 @@ import { createInertiaApp } from '@inertiajs/react'
 import { createRoot } from 'react-dom/client'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { I18nextProvider } from 'react-i18next'
-import { ConfirmProvider } from '@/components/shared/ConfirmDialog'
+import { ConfirmProvider } from '@/shared/ui/ConfirmDialog'
 import i18n, { documentLocale, loadAdminNamespace, loadLocale } from '@/i18n'
 import type { SharedProps } from '@/types'
 // Self-hosted fonts (were a render-blocking Google Fonts stylesheet). Each

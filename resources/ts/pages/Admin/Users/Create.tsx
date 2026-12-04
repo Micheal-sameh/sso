@@ -1,11 +1,10 @@
 import type { FormEvent } from 'react'
 import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import UserProfileFields from '@/components/admin/UserProfileFields'
-import UserAccessFields from '@/components/admin/users/UserAccessFields'
-import AdminLayout from '@/components/layouts/AdminLayout'
-import FormActions from '@/components/shared/FormActions'
-import FormField from '@/components/shared/FormField'
+import { UserProfileFields, UserAccessFields } from '@/features/users'
+import AdminLayout from '@/shared/layouts/AdminLayout'
+import FormActions from '@/shared/ui/FormActions'
+import FormField from '@/shared/ui/FormField'
 import type { Stage } from '@/types'
 
 interface CreateProps {

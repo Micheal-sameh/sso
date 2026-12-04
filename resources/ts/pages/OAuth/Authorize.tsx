@@ -1,8 +1,8 @@
 import { usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import AuthLayout from '@/components/layouts/AuthLayout'
-import { AccountSwitchList, ClientConnection, ConsentButtons, ConsentUserSummary, ScopeList } from '@/components/oauth/ConsentParts'
-import PostForm from '@/components/shared/PostForm'
+import AuthLayout from '@/shared/layouts/AuthLayout'
+import { AccountSwitchList, ClientConnection, ConsentButtons, ConsentUserSummary, ScopeList } from '@/features/oauth'
+import PostForm from '@/shared/ui/PostForm'
 import type { SharedProps } from '@/types'
 
 interface AuthorizeProps {

@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import GroupFormModal from '@/components/admin/groups/GroupFormModal'
-import type { GroupForm } from '@/components/admin/groups/GroupFormModal'
-import { GroupCards, GroupTable } from '@/components/admin/groups/GroupList'
-import AdminLayout from '@/components/layouts/AdminLayout'
-import AddButton from '@/components/shared/AddButton'
+import { GroupFormModal, GroupCards, GroupTable, type GroupForm } from '@/features/groups'
+import AdminLayout from '@/shared/layouts/AdminLayout'
+import AddButton from '@/shared/ui/AddButton'
 import { useCrudModal } from '@/lib/useCrudModal'
 import type { Group } from '@/types'
 

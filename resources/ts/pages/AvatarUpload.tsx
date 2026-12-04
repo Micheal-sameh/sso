@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { AvatarPreview, AvatarUploadMessage } from '@/components/avatarUpload/AvatarUploadParts'
-import { useAvatarUpload } from '@/components/avatarUpload/useAvatarUpload'
-import AuthLayout from '@/components/layouts/AuthLayout'
-import AvaLogo from '@/components/shared/AvaLogo'
-import FormField from '@/components/shared/FormField'
+import { AvatarPreview, AvatarUploadMessage, useAvatarUpload } from '@/features/avatar-upload'
+import AuthLayout from '@/shared/layouts/AuthLayout'
+import AvaLogo from '@/shared/ui/AvaLogo'
+import FormField from '@/shared/ui/FormField'
 
 interface AvatarUploadProps {
     status: 'form' | 'success' | 'invalid'

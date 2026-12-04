@@ -1,0 +1,362 @@
+/* ---------- Auth shell ---------- */
+
+.auth-wrapper {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--ava-gold) 12%, transparent), transparent 40%),
+        radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--ava-secondary) 12%, transparent), transparent 40%),
+        var(--ava-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+}
+.auth-card-wide {
+    width: 100%;
+    max-width: 500px;
+}
+
+/* ---------- Welcome / landing page ---------- */
+
+.welcome-page {
+    min-height: 100vh;
+    background: var(--ava-bg);
+}
+.welcome-header {
+    background: var(--ava-surface);
+    border-bottom: 1px solid var(--ava-border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    /* Clear the iOS status bar (black-translucent + viewport-fit=cover). */
+    padding-top: calc(1rem + var(--safe-top));
+}
+.welcome-hero {
+    background:
+        radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--ava-gold) 12%, transparent), transparent 40%),
+        radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--ava-secondary) 12%, transparent), transparent 40%);
+}
+
+/* ---------- Flash toast popup ---------- */
+
+.toast-popup-wrapper {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    z-index: 1090;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+}
+
+.toast-popup {
+    pointer-events: auto;
+    max-width: 420px;
+    width: 100%;
+}
+
+@media (max-width: 575.98px) {
+    .toast-popup-wrapper {
+        justify-content: stretch;
+    }
+    .toast-popup {
+        max-width: none;
+    }
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar-main {
+    width: 64px;
+    /* 100vh alone is taller than the real visible area on mobile browsers
+       (it includes space the address bar can reclaim), which left the
+       overflow-y:auto scroll region extending into blank space past the
+       last link. 100dvh tracks the actual visible viewport. */
+    height: 100vh;
+    height: 100dvh;
+    background: var(--ava-surface);
+    border-right: 1px solid var(--ava-border);
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding-top: var(--safe-top);
+    padding-left: var(--safe-left);
+    overflow-x: hidden;
+    overflow-y: auto;
+    flex-shrink: 0;
+    z-index: 1040;
+    transition: width 0.2s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+[dir="rtl"] .sidebar-main {
+    left: auto;
+    right: 0;
+    border-right: none;
+    border-left: 1px solid var(--ava-border);
+    padding-left: 0;
+    padding-right: var(--safe-right);
+}
+
+/* Keep the logo pinned while the link list scrolls. The row cancels the sidebar's
+   top padding (py-4) so it can sit flush against the top edge. */
+.sidebar-main {
+    /* Sticky children stop at the container's padding edge, so the top padding
+       lives on the logo row instead (otherwise links show through above it). */
+    padding-top: 0 !important;
+}
+
+.sidebar-logo-row {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-top: calc(1.5rem + var(--safe-top, 0px));
+    /* Padding instead of the mb-4 margin, so links never show through a gap below the logo. */
+    margin-bottom: 0 !important;
+    padding-bottom: 1.5rem;
+    background: var(--ava-surface);
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    cursor: default;
+    background: rgba(11, 18, 32, 0.5);
+    z-index: 1035;
+    animation: fadeInUp 0.2s var(--ease-out);
+}
+
+.main-content-area {
+    min-width: 0;
+}
+
+.sidebar-link-label,
+.sidebar-logo-row span {
+    white-space: nowrap;
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition: opacity 0.15s ease, max-width 0.2s ease;
+}
+
+@media (min-width: 992px) {
+    .main-content-area {
+        margin-left: 64px;
+    }
+
+    [dir="rtl"] .main-content-area {
+        margin-left: 0;
+        margin-right: 64px;
+    }
+
+    /* The rail is only 64px wide: a visible scrollbar eats into it and clips the icons,
+       so hide it (the rail still scrolls) and keep the logo inside the rail. */
+    .sidebar-main {
+        scrollbar-width: none;
+    }
+    .sidebar-main::-webkit-scrollbar {
+        display: none;
+    }
+    .sidebar-main:not(:hover) .sidebar-logo-row {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        justify-content: center;
+    }
+    .sidebar-logo-row img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .sidebar-main:hover {
+        width: 240px;
+    }
+    .sidebar-main:hover .sidebar-link-label,
+    .sidebar-main:hover .sidebar-logo-row span {
+        opacity: 1;
+        max-width: 160px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .sidebar-main {
+        width: 240px;
+        transform: translateX(-100%);
+    }
+    [dir="rtl"] .sidebar-main {
+        transform: translateX(100%);
+    }
+    .sidebar-main.sidebar-open {
+        transform: translateX(0);
+        box-shadow: 8px 0 24px rgba(0, 0, 0, 0.2);
+    }
+    [dir="rtl"] .sidebar-main.sidebar-open {
+        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.2);
+    }
+    .sidebar-link-label,
+    .sidebar-logo-row span {
+        opacity: 1;
+        max-width: 160px;
+    }
+}
+.sidebar-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 26px;
+    margin-top: 8px;
+    background: none;
+    border: none;
+    color: var(--ava-muted);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.sidebar-group:first-child .sidebar-group-header {
+    margin-top: 0;
+}
+
+.sidebar-group-chevron {
+    font-size: 0.6875rem;
+    transition: transform 0.15s var(--ease-out);
+}
+
+.sidebar-group.collapsed .sidebar-group-chevron {
+    transform: rotate(-90deg);
+}
+
+[dir="rtl"] .sidebar-group.collapsed .sidebar-group-chevron {
+    transform: rotate(90deg);
+}
+
+.sidebar-group-items {
+    overflow: hidden;
+    max-height: 500px;
+    transition: max-height 0.2s var(--ease-out);
+}
+
+.sidebar-group.collapsed .sidebar-group-items {
+    max-height: 0;
+}
+
+@media (min-width: 992px) {
+    /* Rail mode (not hovered): always show icons regardless of collapse/expand state. */
+    .sidebar-main:not(:hover) .sidebar-group-header {
+        display: none;
+    }
+    .sidebar-main:not(:hover) .sidebar-group-items {
+        max-height: none !important;
+    }
+}
+
+.sidebar-link {
+    color: var(--ava-muted);
+    padding: 10px 14px;
+    margin: 2px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: var(--bs-border-radius-sm);
+    text-decoration: none;
+    transition: all 0.15s var(--ease-out);
+}
+.sidebar-link:hover {
+    color: var(--ava-primary);
+    background: var(--ava-bg);
+}
+.sidebar-link.active {
+    color: var(--ava-primary);
+    font-weight: 600;
+    background: var(--ava-tertiary);
+    box-shadow: inset 3px 0 0 var(--ava-secondary);
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding-top: calc(1rem + var(--safe-top));
+    background: color-mix(in srgb, var(--ava-surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------- Bottom tab bar (mobile) ---------- */
+
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    display: flex;
+    background: color-mix(in srgb, var(--ava-surface) 94%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--ava-border);
+    padding: 6px calc(4px + var(--safe-left)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-right));
+    height: calc(var(--bottom-nav-height) + var(--safe-bottom));
+}
+
+.bottom-nav-link {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--ava-muted);
+    text-decoration: none;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    border-radius: var(--bs-border-radius-sm);
+    padding: 4px 2px;
+    transition: color 0.15s ease;
+}
+.bottom-nav-link i {
+    font-size: 1.25rem;
+}
+.bottom-nav-link.active {
+    color: var(--ava-secondary);
+}
+.bottom-nav-link:hover {
+    color: var(--ava-primary);
+}
+
+@media (max-width: 991.98px) {
+    .main-content-area.has-bottom-nav {
+        padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
+    }
+
+    /* Bigger touch targets so nothing needs a precise tap. */
+    .btn,
+    .form-control,
+    .form-select {
+        min-height: 44px;
+    }
+    /* iOS Safari zooms the page into any field under 16px when it is focused. */
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+    .btn-sm {
+        min-height: 36px;
+    }
+    .dropdown-item,
+    .sidebar-link {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+}
+

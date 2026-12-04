@@ -1,0 +1,94 @@
+import { Link } from '@inertiajs/react'
+import { useTranslation } from 'react-i18next'
+import { UserSummaryCells, UserSummaryRows } from '@/features/users'
+import ActionMenu from '@/shared/ui/ActionMenu'
+import DataTable from '@/shared/ui/DataTable'
+import UserCardHeader from '@/shared/ui/UserCardHeader'
+import UserCell from '@/shared/ui/UserCell'
+import { rowIgnore, rowLink, rowLinkHost } from '@/lib/rowLink'
+import type { User } from '@/types'
+import type { AdminRowActions } from './useAdminRowActions'
+
+interface AdminListProps {
+    admins: User[]
+    actions: AdminRowActions
+}
+
+const ADMIN_COLUMNS = ['table.name', 'table.membership', 'table.stage', 'table.role', 'table.status', 'admins.table.granted'] as const
+
+export function AdminTable({ admins, actions }: AdminListProps) {
+    const { t } = useTranslation('admin')
+
+    return (
+        <DataTable columns={ADMIN_COLUMNS.map((key) => t(key))}>
+            {admins.map((user) => (
+                <tr key={user.id} className="cursor-pointer" {...rowLinkHost}>
+                    <td>
+                        <Link href={`/admin/users/${user.id}`} className="text-reset text-decoration-none" {...rowLink}>
+                            <UserCell user={user} />
+                        </Link>
+                    </td>
+                    <UserSummaryCells user={user} />
+                    <td className="text-ava-muted text-tiny">{user.email_verified_at}</td>
+                    <td className="text-end" {...rowIgnore}>
+                        <ActionMenu
+                            items={[
+                                { label: t('actions.view'), icon: 'bi-eye', onClick: () => actions.view(user) },
+                                {
+                                    label: t('actions.toggleActive'),
+                                    icon: user.is_active ? 'bi-toggle2-on' : 'bi-toggle2-off',
+                                    onClick: () => actions.toggle(user),
+                                },
+                                ...(actions.canRevoke(user)
+                                    ? [
+                                          {
+                                              label: t('actions.revokeAdmin'),
+                                              icon: 'bi-shield-x',
+                                              danger: true,
+                                              disabled: actions.isSelf(user),
+                                              onClick: () => actions.revokeAdminAccess(user),
+                                          },
+                                      ]
+                                    : []),
+                            ]}
+                        />
+                    </td>
+                </tr>
+            ))}
+        </DataTable>
+    )
+}
+
+export function AdminCards({ admins, actions }: AdminListProps) {
+    const { t } = useTranslation('admin')
+
+    return (
+        <div className="d-md-none">
+            {admins.map((user) => (
+                <div key={user.id} className="record-card cursor-pointer" {...rowLinkHost}>
+                    <UserCardHeader user={user} />
+                    <UserSummaryRows user={user} />
+
+                    <div className="record-card-actions" {...rowIgnore}>
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => actions.view(user)} {...rowLink}>
+                            {t('actions.view')}
+                        </button>
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => actions.toggle(user)}>
+                            {t('actions.toggleActive')}
+                        </button>
+                        {actions.canRevoke(user) && (
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-outline-primary"
+                                disabled={actions.isSelf(user)}
+                                onClick={() => actions.revokeAdminAccess(user)}
+                            >
+                                {t('actions.revokeAdmin')}
+                            </button>
+                        )}
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}

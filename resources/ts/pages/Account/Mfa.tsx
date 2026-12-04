@@ -1,9 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import MfaSetupCard from '@/components/account/mfa/MfaSetupCard'
-import { MfaStatusCard, RecoveryCodesCard } from '@/components/account/mfa/MfaStatusCards'
-import OtpCodeForm from '@/components/account/mfa/OtpCodeForm'
-import { useMfaDisable, useMfaSetup, useRecoveryCodes } from '@/components/account/mfa/useMfa'
-import AppLayout from '@/components/layouts/AppLayout'
+import { MfaSetupCard, MfaStatusCard, RecoveryCodesCard, OtpCodeForm, useMfaDisable, useMfaSetup, useRecoveryCodes } from '@/features/account'
+import AppLayout from '@/shared/layouts/AppLayout'
 import type { UserMfa } from '@/types'
 
 interface MfaProps {

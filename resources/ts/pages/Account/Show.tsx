@@ -1,10 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import AccountDetails from '@/components/account/AccountDetails'
-import ChangePasswordModal from '@/components/account/ChangePasswordModal'
-import ProfileHeaderCard, { ProfileNotices } from '@/components/account/ProfileHeaderCard'
-import { ConnectedAppsPanel, SecurityPanel } from '@/components/account/ProfileSidePanels'
-import AppLayout from '@/components/layouts/AppLayout'
+import { AccountDetails, ChangePasswordModal, ProfileHeaderCard, ProfileNotices, ConnectedAppsPanel, SecurityPanel } from '@/features/account'
+import AppLayout from '@/shared/layouts/AppLayout'
 import type { User } from '@/types'
 
 interface ShowProps {

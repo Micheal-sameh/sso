@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import AppLayout from '@/components/layouts/AppLayout'
-import { useConfirm } from '@/components/shared/ConfirmDialog'
+import AppLayout from '@/shared/layouts/AppLayout'
+import { useConfirm } from '@/shared/ui/ConfirmDialog'
 import type { Token } from '@/types'
 
 interface AppsProps {

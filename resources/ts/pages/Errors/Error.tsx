@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import AuthLayout from '@/components/layouts/AuthLayout'
-import AvaLogo from '@/components/shared/AvaLogo'
+import AuthLayout from '@/shared/layouts/AuthLayout'
+import AvaLogo from '@/shared/ui/AvaLogo'
 
 interface ErrorProps {
     status: number

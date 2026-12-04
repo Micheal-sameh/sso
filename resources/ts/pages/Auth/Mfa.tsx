@@ -2,9 +2,9 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import type { FormEvent } from 'react'
 import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
-import AuthLayout from '@/components/layouts/AuthLayout'
-import OtpInput from '@/components/shared/OtpInput'
+import { AuthHeading, AuthLogo } from '@/features/auth'
+import AuthLayout from '@/shared/layouts/AuthLayout'
+import OtpInput from '@/shared/ui/OtpInput'
 
 interface MfaForm {
     code: string
