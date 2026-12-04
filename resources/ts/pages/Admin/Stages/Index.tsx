@@ -1,184 +1,39 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import StageFormModal from '@/components/admin/stages/StageFormModal'
+import type { StageForm } from '@/components/admin/stages/StageFormModal'
+import { StageCards, StageTable } from '@/components/admin/stages/StageList'
 import AdminLayout from '@/components/layouts/AdminLayout'
-import ActionMenu from '@/components/shared/ActionMenu'
 import AddButton from '@/components/shared/AddButton'
-import { useConfirm } from '@/components/shared/ConfirmDialog'
-import EmptyState from '@/components/shared/EmptyState'
-import FormField from '@/components/shared/FormField'
-import FormModal from '@/components/shared/FormModal'
-import RecordCardRow from '@/components/shared/RecordCardRow'
+import { useCrudModal } from '@/lib/useCrudModal'
 import type { Stage } from '@/types'
 
 interface IndexProps {
     stages: Stage[]
 }
 
-interface StageForm {
-    name: string
-    code: string
-}
-
 const emptyForm: StageForm = { name: '', code: '' }
 
 export default function Index({ stages }: IndexProps) {
     const { t } = useTranslation(['admin', 'common'])
-    const [showModal, setShowModal] = useState(false)
-    const [editingStage, setEditingStage] = useState<Stage | null>(null)
-    const form = useForm<StageForm>(emptyForm)
-    const confirm = useConfirm()
-
-    const openCreateModal = () => {
-        setEditingStage(null)
-        form.reset()
-        form.clearErrors()
-        setShowModal(true)
-    }
-
-    const openEditModal = (stage: Stage) => {
-        setEditingStage(stage)
-        form.setData({ name: stage.name, code: stage.code })
-        form.clearErrors()
-        setShowModal(true)
-    }
-
-    const closeModal = () => {
-        setShowModal(false)
-        setEditingStage(null)
-    }
-
-    const submit = (e: FormEvent) => {
-        e.preventDefault()
-        if (editingStage) {
-            form.put(`/admin/stages/${editingStage.id}`, { onSuccess: closeModal })
-        } else {
-            form.post('/admin/stages', { onSuccess: closeModal })
-        }
-    }
-
-    const remove = async (stage: Stage) => {
-        if (await confirm(t('stages.confirmDelete', { name: stage.name }), { confirmLabel: t('common:actions.delete') })) {
-            router.delete(`/admin/stages/${stage.id}`)
-        }
-    }
+    const crud = useCrudModal<Stage, StageForm>({
+        url: '/admin/stages',
+        initialData: emptyForm,
+        toFormData: (stage) => ({ name: stage.name, code: stage.code }),
+        confirmDeleteKey: 'stages.confirmDelete',
+    })
 
     return (
         <AdminLayout
             title={t('stages.title')}
-            action={<AddButton label={t('stages.addStage')} onClick={openCreateModal} />}
+            action={<AddButton label={t('stages.addStage')} onClick={crud.openCreateModal} />}
         >
             <p className="text-ava-muted mb-4">{t('stages.description')}</p>
 
-            {/* Table view (md and up) */}
-            <div className="ava-card d-none d-md-block">
-                <div className="table-responsive">
-                    <table className="table mb-0">
-                        <thead>
-                            <tr>
-                                <th>{t('table.name')}</th>
-                                <th>{t('table.code')}</th>
-                                <th>{t('table.users')}</th>
-                                <th />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {stages.map((stage) => (
-                                <tr key={stage.id}>
-                                    <td className="fw-semibold">{stage.name}</td>
-                                    <td>
-                                        <span className="code-chip">{stage.code}</span>
-                                    </td>
-                                    <td className="text-ava-muted">{stage.users_count ?? 0}</td>
-                                    <td className="text-end">
-                                        <ActionMenu
-                                            items={[
-                                                { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => openEditModal(stage) },
-                                                {
-                                                    label: t('common:actions.delete'),
-                                                    icon: 'bi-trash',
-                                                    danger: true,
-                                                    disabled: (stage.users_count ?? 0) > 0,
-                                                    title: (stage.users_count ?? 0) > 0 ? t('stages.reassignBeforeDelete') : undefined,
-                                                    onClick: () => remove(stage),
-                                                },
-                                            ]}
-                                        />
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    {stages.length === 0 && <EmptyState icon="bi-signpost-split" message={t('stages.empty')} />}
-                </div>
-            </div>
+            <StageTable stages={stages} onEdit={crud.openEditModal} onDelete={crud.remove} />
+            <StageCards stages={stages} onEdit={crud.openEditModal} onDelete={crud.remove} />
 
-            {/* Card view (below md) */}
-            <div className="d-md-none">
-                {stages.map((stage) => (
-                    <div key={stage.id} className="record-card">
-                        <div className="d-flex align-items-center justify-content-between mb-2">
-                            <div className="fw-semibold">{stage.name}</div>
-                            <span className="code-chip">{stage.code}</span>
-                        </div>
-
-                        <RecordCardRow label={t('table.users')}>
-                            <span className="text-ava-muted">{stage.users_count ?? 0}</span>
-                        </RecordCardRow>
-
-                        <div className="record-card-actions">
-                            <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => openEditModal(stage)}>
-                                {t('common:actions.edit')}
-                            </button>
-                            <button
-                                type="button"
-                                className="btn btn-sm btn-outline-primary"
-                                disabled={(stage.users_count ?? 0) > 0}
-                                title={
-                                    (stage.users_count ?? 0) > 0
-                                        ? t('stages.reassignBeforeDelete')
-                                        : undefined
-                                }
-                                onClick={() => remove(stage)}
-                            >
-                                {t('common:actions.delete')}
-                            </button>
-                        </div>
-                    </div>
-                ))}
-                {stages.length === 0 && (
-                    <div className="ava-card text-center text-ava-muted py-4">{t('stages.empty')}</div>
-                )}
-            </div>
-
-            {showModal && (
-                <FormModal
-                    title={editingStage ? t('stages.modal.editTitle', { name: editingStage.name }) : t('stages.modal.createTitle')}
-                    submitLabel={editingStage ? t('actions.saveChanges') : t('stages.addStage')}
-                    processing={form.processing}
-                    onSubmit={submit}
-                    onClose={closeModal}
-                >
-                    <FormField label={t('stages.modal.name')} htmlFor="name" error={form.errors.name}>
-                        <input
-                            id="name"
-                            className="form-control"
-                            placeholder={t('stages.modal.namePlaceholder')}
-                            value={form.data.name}
-                            onChange={(e) => form.setData('name', e.target.value)}
-                        />
-                    </FormField>
-                    <FormField label={t('stages.modal.code')} htmlFor="code" error={form.errors.code}>
-                        <input
-                            id="code"
-                            className="form-control"
-                            placeholder={t('stages.modal.codePlaceholder')}
-                            value={form.data.code}
-                            onChange={(e) => form.setData('code', e.target.value)}
-                        />
-                    </FormField>
-                </FormModal>
+            {crud.showModal && (
+                <StageFormModal form={crud.form} editing={crud.editing} onSubmit={crud.submit} onClose={crud.closeModal} />
             )}
         </AdminLayout>
     )
