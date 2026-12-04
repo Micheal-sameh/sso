@@ -86,13 +86,13 @@ class OAuthClientService
                 confidential: ! $dto->isPublicClient,
             );
 
-        $logoutSecret = $dto->logoutUri !== null ? Str::random(40) : null;
+        $logoutSecret = $dto->site->logoutUri !== null ? Str::random(40) : null;
 
         $meta = $this->clientMetaRepository->create($client->id, $dto, $logoutSecret);
 
-        if ($dto->appLogo !== null) {
-            $meta->addMedia($dto->appLogo)
-                ->usingFileName(MediaFileName::for($dto->appLogo, 'logo'))
+        if ($dto->site->appLogo !== null) {
+            $meta->addMedia($dto->site->appLogo)
+                ->usingFileName(MediaFileName::for($dto->site->appLogo, 'logo'))
                 ->toMediaCollection('logo');
         }
 
@@ -129,7 +129,7 @@ class OAuthClientService
         // otherwise keep the existing one so previously-issued signatures stay valid.
         $newLogoutSecret = null;
         $logoutSecret = $meta->logout_secret;
-        if ($dto->logoutUri === null) {
+        if ($dto->site->logoutUri === null) {
             $logoutSecret = null;
         } elseif ($logoutSecret === null) {
             $logoutSecret = $newLogoutSecret = Str::random(40);
@@ -137,16 +137,16 @@ class OAuthClientService
 
         $meta = $this->clientMetaRepository->update($meta, [
             'app_name' => $dto->name,
-            'homepage_url' => $dto->homepageUrl,
-            'logout_uri' => $dto->logoutUri,
+            'homepage_url' => $dto->site->homepageUrl,
+            'logout_uri' => $dto->site->logoutUri,
             'logout_secret' => $logoutSecret,
             'is_internal' => $dto->isInternal,
             'access_mode' => $dto->access->mode,
         ]);
 
-        if ($dto->appLogo !== null) {
-            $meta->addMedia($dto->appLogo)
-                ->usingFileName(MediaFileName::for($dto->appLogo, 'logo'))
+        if ($dto->site->appLogo !== null) {
+            $meta->addMedia($dto->site->appLogo)
+                ->usingFileName(MediaFileName::for($dto->site->appLogo, 'logo'))
                 ->toMediaCollection('logo');
         }
 

@@ -30,8 +30,8 @@ class ClientMetaRepository implements ClientMetaRepositoryContract
         return ClientMeta::create([
             'oauth_client_id' => $clientId,
             'app_name' => $dto->name,
-            'homepage_url' => $dto->homepageUrl,
-            'logout_uri' => $dto->logoutUri,
+            'homepage_url' => $dto->site->homepageUrl,
+            'logout_uri' => $dto->site->logoutUri,
             'logout_secret' => $logoutSecret,
             'is_internal' => $dto->isInternal,
             'access_mode' => $dto->access->mode,

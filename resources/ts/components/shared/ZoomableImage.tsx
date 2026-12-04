@@ -54,7 +54,7 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
         setOpen(true)
     }
 
-    useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef, closeRef })
+    useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, refs: { dialog: dialogRef, trigger: triggerRef, close: closeRef } })
     usePointerZoomAndPan(open, scrollRef, setZoom)
     useCloseOnBackdropClick(open, dialogRef, scrollRef, close)
 
@@ -149,9 +149,14 @@ interface ViewerWindowOptions {
     close: () => void
     setZoom: ZoomSetter
     setBaseWidth: (width: number) => void
-    dialogRef: RefObject<HTMLDivElement | null>
-    triggerRef: RefObject<HTMLButtonElement | null>
-    closeRef: RefObject<HTMLButtonElement | null>
+    refs: ViewerRefs
+}
+
+/** The viewer's dialog, the image button that opened it, and its close button. */
+interface ViewerRefs {
+    dialog: RefObject<HTMLDivElement | null>
+    trigger: RefObject<HTMLButtonElement | null>
+    close: RefObject<HTMLButtonElement | null>
 }
 
 /**
@@ -159,7 +164,11 @@ interface ViewerWindowOptions {
  * and no page scrolling behind it. Focus moves to the close button when it opens and
  * returns to the trigger when it closes.
  */
-function useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, dialogRef, triggerRef, closeRef }: ViewerWindowOptions) {
+function useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, refs }: ViewerWindowOptions) {
+    // Pull the refs out so the effect depends on the stable ref objects, not the
+    // `refs` wrapper, which is a new object every render.
+    const { dialog: dialogRef, trigger: triggerRef, close: closeRef } = refs
+
     useEffect(() => {
         if (!open) {
             return
