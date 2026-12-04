@@ -1,10 +1,11 @@
 import { useForm } from '@inertiajs/react'
-import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
+import PasswordInput from '@/components/auth/PasswordInput'
 import TurnstileField, { useTurnstile } from '@/components/auth/TurnstileField'
 import AuthLayout from '@/components/layouts/AuthLayout'
+import FormField from '@/components/shared/FormField'
 
 interface LoginProps {
     client?: { name: string; logo: string | null }
@@ -19,7 +20,6 @@ interface LoginForm {
 
 export default function Login({ client }: LoginProps) {
     const { t } = useTranslation('auth')
-    const [showPassword, setShowPassword] = useState(false)
     const form = useForm<LoginForm>({
         membership_code: '',
         password: '',
@@ -47,8 +47,7 @@ export default function Login({ client }: LoginProps) {
             <AuthHeading title={t('login.signInToAccount')} subtitle={t('login.welcomeBack')} />
 
             <form onSubmit={submit}>
-                <div className="mb-3">
-                    <label className="form-label" htmlFor="membership_code">{t('login.membershipCode')}</label>
+                <FormField label={t('login.membershipCode')} htmlFor="membership_code" error={form.errors.membership_code}>
                     <div className="input-icon-field">
                         <i className="bi bi-person input-icon" />
                         <input
@@ -62,35 +61,17 @@ export default function Login({ client }: LoginProps) {
                             autoFocus
                         />
                     </div>
-                    {form.errors.membership_code && (
-                        <div className="text-danger small mt-1">{form.errors.membership_code}</div>
-                    )}
-                </div>
+                </FormField>
 
-                <div className="mb-3">
-                    <label className="form-label" htmlFor="password">{t('login.password')}</label>
-                    <div className="input-icon-field has-action">
-                        <i className="bi bi-lock input-icon" />
-                        <input
-                            id="password"
-                            type={showPassword ? 'text' : 'password'}
-                            className="form-control"
-                            placeholder={t('placeholders.password')}
-                            autoComplete="current-password"
-                            value={form.data.password}
-                            onChange={(e) => form.setData('password', e.target.value)}
-                        />
-                        <button
-                            type="button"
-                            className="input-action"
-                            aria-label={t('login.togglePasswordVisibility')}
-                            onClick={() => setShowPassword(!showPassword)}
-                        >
-                            <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`} />
-                        </button>
-                    </div>
-                    {form.errors.password && <div className="text-danger small mt-1">{form.errors.password}</div>}
-                </div>
+                <FormField label={t('login.password')} htmlFor="password" error={form.errors.password}>
+                    <PasswordInput
+                        id="password"
+                        placeholder={t('placeholders.password')}
+                        autoComplete="current-password"
+                        value={form.data.password}
+                        onChange={(value) => form.setData('password', value)}
+                    />
+                </FormField>
 
                 <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
                     <div className="form-check mb-0">

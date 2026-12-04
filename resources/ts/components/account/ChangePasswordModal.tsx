@@ -1,13 +1,6 @@
-import type { FormEvent } from 'react'
-import { useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-
-interface PasswordForm {
-    current_password: string
-    password: string
-    password_confirmation: string
-    code: string
-}
+import { useChangePasswordForm } from '@/components/account/useChangePasswordForm'
+import FormField from '@/components/shared/FormField'
 
 interface ChangePasswordModalProps {
     /** Asks for an authentication code too when the user has MFA on. */
@@ -18,29 +11,7 @@ interface ChangePasswordModalProps {
 /** The change-password dialog. Its form starts empty each time it is opened. */
 export default function ChangePasswordModal({ mfaEnabled, onClose }: ChangePasswordModalProps) {
     const { t } = useTranslation('account')
-    const passwordForm = useForm<PasswordForm>({
-        current_password: '',
-        password: '',
-        password_confirmation: '',
-        code: '',
-    })
-
-    const submitPassword = (e: FormEvent) => {
-        e.preventDefault()
-        passwordForm.post('/account/password', {
-            preserveScroll: true,
-            onSuccess: () => {
-                onClose()
-                passwordForm.reset()
-            },
-        })
-    }
-
-    const closePasswordModal = () => {
-        onClose()
-        passwordForm.reset()
-        passwordForm.clearErrors()
-    }
+    const { form: passwordForm, submit: submitPassword, close: closePasswordModal } = useChangePasswordForm(onClose)
 
     return (
         <div className="modal d-block modal-backdrop-custom" tabIndex={-1}>
@@ -54,8 +25,7 @@ export default function ChangePasswordModal({ mfaEnabled, onClose }: ChangePassw
                         <div className="modal-body">
                             <p className="text-ava-muted text-tiny mb-3">{t('profile.strongPasswordHint')}</p>
 
-                            <div className="mb-3">
-                                <label className="form-label" htmlFor="current_password">{t('profile.currentPassword')}</label>
+                            <FormField label={t('profile.currentPassword')} htmlFor="current_password" error={passwordForm.errors.current_password}>
                                 <input
                                     id="current_password"
                                     type="password"
@@ -64,11 +34,9 @@ export default function ChangePasswordModal({ mfaEnabled, onClose }: ChangePassw
                                     value={passwordForm.data.current_password}
                                     onChange={(e) => passwordForm.setData('current_password', e.target.value)}
                                 />
-                                <FieldError error={passwordForm.errors.current_password} />
-                            </div>
+                            </FormField>
 
-                            <div className="mb-3">
-                                <label className="form-label" htmlFor="password">{t('profile.newPassword')}</label>
+                            <FormField label={t('profile.newPassword')} htmlFor="password" error={passwordForm.errors.password}>
                                 <input
                                     id="password"
                                     type="password"
@@ -76,11 +44,9 @@ export default function ChangePasswordModal({ mfaEnabled, onClose }: ChangePassw
                                     value={passwordForm.data.password}
                                     onChange={(e) => passwordForm.setData('password', e.target.value)}
                                 />
-                                <FieldError error={passwordForm.errors.password} />
-                            </div>
+                            </FormField>
 
-                            <div className={mfaEnabled ? 'mb-3' : 'mb-1'}>
-                                <label className="form-label" htmlFor="password_confirmation">{t('profile.confirmNewPassword')}</label>
+                            <FormField label={t('profile.confirmNewPassword')} htmlFor="password_confirmation" className={mfaEnabled ? 'mb-3' : 'mb-1'}>
                                 <input
                                     id="password_confirmation"
                                     type="password"
@@ -88,23 +54,14 @@ export default function ChangePasswordModal({ mfaEnabled, onClose }: ChangePassw
                                     value={passwordForm.data.password_confirmation}
                                     onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
                                 />
-                            </div>
+                            </FormField>
 
                             {mfaEnabled && (
-                                <div className="mb-1">
-                                    <label className="form-label" htmlFor="code">{t('profile.authenticationCode')}</label>
-                                    <p className="text-ava-muted text-tiny mb-2">{t('profile.authenticationCodeHint')}</p>
-                                    <input
-                                        id="code"
-                                        type="text"
-                                        inputMode="numeric"
-                                        autoComplete="one-time-code"
-                                        className="form-control"
-                                        value={passwordForm.data.code}
-                                        onChange={(e) => passwordForm.setData('code', e.target.value)}
-                                    />
-                                    <FieldError error={passwordForm.errors.code} />
-                                </div>
+                                <MfaCodeField
+                                    value={passwordForm.data.code}
+                                    error={passwordForm.errors.code}
+                                    onChange={(value) => passwordForm.setData('code', value)}
+                                />
                             )}
                         </div>
                         <div className="modal-footer">
@@ -123,6 +80,30 @@ export default function ChangePasswordModal({ mfaEnabled, onClose }: ChangePassw
     )
 }
 
-function FieldError({ error }: { error?: string }) {
-    return error ? <div className="text-danger small mt-1">{error}</div> : null
+interface MfaCodeFieldProps {
+    value: string
+    error?: string
+    onChange: (value: string) => void
+}
+
+/** The authenticator code input, with its hint between the label and the input. */
+function MfaCodeField({ value, error, onChange }: MfaCodeFieldProps) {
+    const { t } = useTranslation('account')
+
+    return (
+        <div className="mb-1">
+            <label className="form-label" htmlFor="code">{t('profile.authenticationCode')}</label>
+            <p className="text-ava-muted text-tiny mb-2">{t('profile.authenticationCodeHint')}</p>
+            <input
+                id="code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                className="form-control"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+            />
+            {error && <div className="text-danger small mt-1">{error}</div>}
+        </div>
+    )
 }

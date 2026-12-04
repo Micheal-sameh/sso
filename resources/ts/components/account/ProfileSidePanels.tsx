@@ -1,0 +1,55 @@
+import { Link } from '@inertiajs/react'
+import { useTranslation } from 'react-i18next'
+
+/** Two-factor status with a link to the security page. */
+export function SecurityPanel({ mfaEnabled }: { mfaEnabled: boolean }) {
+    const { t } = useTranslation('account')
+    const { t: tc } = useTranslation('common')
+    const mfaStatus = mfaEnabled ? t('profile.enabled') : t('profile.disabled')
+
+    return (
+        <section className="panel">
+            <div className={`${mfaEnabled ? 'confirm-icon' : 'danger-icon'} mb-3`}>
+                <i className="bi bi-shield-check" />
+            </div>
+            <h2 className="panel-title mb-2">{tc('nav.security')}</h2>
+            <p className="text-ava-muted small mb-3">
+                {t('profile.twoFactorAuthentication')}: {mfaStatus}
+            </p>
+            <Link href="/account/mfa" className="btn btn-outline-primary w-100">
+                {tc('nav.security')}
+            </Link>
+        </section>
+    )
+}
+
+/** The names of the apps this account has used, with a link to manage them. */
+export function ConnectedAppsPanel({ connectedApps }: { connectedApps: string[] }) {
+    const { t: tc } = useTranslation('common')
+
+    return (
+        <section className="panel">
+            <div className="status-row">
+                <h2 className="panel-title">{tc('nav.connectedApps')}</h2>
+                <i className="bi bi-grid text-ava-muted" />
+            </div>
+            {connectedApps.length > 0 ? (
+                <ul className="list-unstyled mt-3 mb-0">
+                    {connectedApps.map((name) => (
+                        <li key={name} className="d-flex align-items-center gap-2 py-2 border-top">
+                            <span className="app-card-logo app-card-logo-fallback app-card-logo-sm">
+                                {name.slice(0, 2).toUpperCase()}
+                            </span>
+                            <span className="fw-semibold text-truncate">{name}</span>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="text-ava-muted small mt-3 mb-0">{tc('welcome.noApps')}</p>
+            )}
+            <Link href="/account/apps" className="btn btn-outline-primary w-100 mt-3">
+                {tc('nav.connectedApps')}
+            </Link>
+        </section>
+    )
+}
