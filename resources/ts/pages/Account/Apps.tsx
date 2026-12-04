@@ -1,7 +1,6 @@
-import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import { useConfirmedDelete } from '@/lib/useConfirmedDelete'
 import AppLayout from '@/shared/layouts/AppLayout'
-import { useConfirm } from '@/shared/ui/ConfirmDialog'
 import type { Token } from '@/types'
 
 interface AppsProps {
@@ -10,13 +9,11 @@ interface AppsProps {
 
 export default function Apps({ tokens }: AppsProps) {
     const { t } = useTranslation('account')
-    const confirm = useConfirm()
-
-    const revoke = async (token: Token) => {
-        if (await confirm(t('apps.revokeConfirm', { name: token.client.name }), { confirmLabel: t('apps.revoke') })) {
-            router.delete(`/account/apps/${token.id}`)
-        }
-    }
+    const revoke = useConfirmedDelete<Token>({
+        url: (token) => `/account/apps/${token.id}`,
+        message: (token) => t('apps.revokeConfirm', { name: token.client.name }),
+        confirmLabel: t('apps.revoke'),
+    })
 
     if (tokens.length === 0) {
         return (

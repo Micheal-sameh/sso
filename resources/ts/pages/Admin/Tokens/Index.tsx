@@ -1,7 +1,6 @@
-import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import { useConfirmedDelete } from '@/lib/useConfirmedDelete'
 import AdminLayout from '@/shared/layouts/AdminLayout'
-import { useConfirm } from '@/shared/ui/ConfirmDialog'
 import DataTable from '@/shared/ui/DataTable'
 import Pagination from '@/shared/ui/Pagination'
 import RecordCardRow from '@/shared/ui/RecordCardRow'
@@ -15,13 +14,11 @@ interface IndexProps {
 
 export default function Index({ tokens }: IndexProps) {
     const { t } = useTranslation('admin')
-    const confirm = useConfirm()
-
-    const revoke = async (token: Token) => {
-        if (await confirm(t('tokens.confirmRevoke'), { confirmLabel: t('actions.revoke') })) {
-            router.delete(`/admin/tokens/${token.id}`)
-        }
-    }
+    const revoke = useConfirmedDelete<Token>({
+        url: (token) => `/admin/tokens/${token.id}`,
+        message: () => t('tokens.confirmRevoke'),
+        confirmLabel: t('actions.revoke'),
+    })
 
     return (
         <AdminLayout title={t('tokens.title')}>
