@@ -1,0 +1,553 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/CheckDefaultCredentials.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Console/Commands/CheckDefaultCredentials.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Console/Commands/CheckDefaultCredentials.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/DTOs/MfaStatusDTO.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/DTOs/MfaStatusDTO.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/DTOs/MfaStatusDTO.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/DTOs/ProfileDTO.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/DTOs/ProfileDTO.php
+
+		-
+			message: '#^Parameter \$role of class App\\DTOs\\UserAccessDTO constructor expects App\\Enums\\UserRole, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/DTOs/UserAccessDTO.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$children\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/DTOs/UserAffiliationsDTO.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$father\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/DTOs/UserAffiliationsDTO.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/DTOs/UserAffiliationsDTO.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mother\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/DTOs/UserAffiliationsDTO.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/DTOs/UserAffiliationsDTO.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/DTOs/UserAffiliationsDTO.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/DTOs/UserAffiliationsDTO.php
+
+		-
+			message: '#^Parameter \#1 \$stage of static method App\\DTOs\\StageDTO\:\:fromModel\(\) expects App\\Models\\Stage, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/DTOs/UserAffiliationsDTO.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/DTOs/UserDTO.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/DTOs/UserRecordDTO.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Account/PasswordController.php
+
+		-
+			message: '#^Cannot access property \$year on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Admin/BirthdayController.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Admin/BirthdayController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$display_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/FamilyController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Admin/FamilyController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Admin/FamilyController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Pagination\\LengthAwarePaginator\:\:through\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/TokenController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Pagination\\LengthAwarePaginator\:\:through\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:revoke\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/ExternalUserSyncController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SecurityController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$recovery_codes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SecurityController.php
+
+		-
+			message: '#^Access to an undefined property Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SecurityController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/SecurityController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$avatar_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AvatarUploadController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/AvatarUploadController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\UserService\:\:removeAvatar\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AvatarUploadController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\UserService\:\:updateAvatar\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AvatarUploadController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>app_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/OAuth/AuthorizationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Middleware/EnsureMfaEnabled.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Middleware/EnsureMfaEnabled.php
+
+		-
+			message: '#^Cannot call method getPreciseTimestamp\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Middleware/EnsureSessionIsCurrent.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/UpdateOwnPasswordRequest.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Requests/UpdateOwnPasswordRequest.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/BirthdayTemplate.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Models/Family.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Family.php
+
+		-
+			message: '#^Method App\\Models\\Token\:\:user\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Illuminate\\Foundation\\Auth\\User, \$this\(App\\Models\\Token\)\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(App\\Models\\Token\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Token.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''superadmin''\|''user'' and App\\Enums\\UserRole\:\:User will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Trait Laravel\\Passport\\HasApiTokens requires using class to implement Laravel\\Passport\\Contracts\\OAuthenticatable, but App\\Models\\User does not\.$#'
+			identifier: class.missingImplements
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Cannot call method isSuperAdmin\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Policies/ExternalSyncClientPolicy.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Policies/ExternalSyncClientPolicy.php
+
+		-
+			message: '#^Parameter \#2 \$target of method App\\Policies\\UserPolicy\:\:manage\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Policies/FamilyPolicy.php
+
+		-
+			message: '#^Parameter \#2 \$target of method App\\Policies\\UserPolicy\:\:manage\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Policies/GroupPolicy.php
+
+		-
+			message: '#^Called ''diff'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Policies/UserPolicy.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Policies/UserPolicy.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''superadmin''\|''user'' and App\\Enums\\UserRole\:\:User will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Policies/UserPolicy.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between App\\Enums\\UserRole and ''superadmin''\|''user'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Policies/UserPolicy.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Repositories/Eloquent/UserRepository.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/AccountSwitcher.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/AccountSwitcher.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/AuthService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/AuthService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>membership_code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/AuthService.php
+
+		-
+			message: '#^Match arm comparison between ''all''\|''specific''\|''stage'' and App\\Enums\\ClientAccessMode\:\:All is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/ClientAccessService.php
+
+		-
+			message: '#^Match arm comparison between ''all''\|''specific''\|''stage'' and App\\Enums\\ClientAccessMode\:\:AllExceptUsers is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/ClientAccessService.php
+
+		-
+			message: '#^Match arm comparison between ''all''\|''specific''\|''stage'' and App\\Enums\\ClientAccessMode\:\:Group is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/ClientAccessService.php
+
+		-
+			message: '#^Match arm comparison between ''all''\|''specific''\|''stage'' and App\\Enums\\ClientAccessMode\:\:Specific is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/ClientAccessService.php
+
+		-
+			message: '#^Match arm comparison between ''all''\|''specific''\|''stage'' and App\\Enums\\ClientAccessMode\:\:Stage is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/ClientAccessService.php
+
+		-
+			message: '#^Match expression does not handle remaining values\: ''all''\|''specific''\|''stage''$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/ClientAccessService.php
+
+		-
+			message: '#^Method App\\Services\\ClientAccessService\:\:accessibleApps\(\) should return Illuminate\\Support\\Collection\<int, array\{id\: string, name\: string, logo\: string\|null, url\: string\}\> but returns Illuminate\\Support\\Collection\<int, array\{id\: string, name\: string, logo\: string\|null, url\: string\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ClientAccessService.php
+
+		-
+			message: '#^Access to an undefined property Laravel\\Passport\\Client\:\:\$secret\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ExternalUserSyncService.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/ExternalUserSyncService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''superadmin''\|''user'' and App\\Enums\\UserRole\:\:User will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/ExternalUserSyncService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/ExternalUserSyncService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\User\)\: int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/GroupService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/MfaService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$recovery_codes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/MfaService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$secret\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/MfaService.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Services/MfaService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>recovery_codes" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/MfaService.php
+
+		-
+			message: '#^Call to function abort_if\(\) with true and 404 will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Services/OAuthClientService.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 2
+			path: app/Services/OAuthClientService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''all''\|''specific''\|''stage'' and App\\Enums\\ClientAccessMode\:\:Specific will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Services/OAuthClientService.php
+
+		-
+			message: '#^Access to an undefined property Laravel\\Passport\\Client\:\:\$secret\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/PasswordResetService.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\CredentialRevocationService\:\:revokeAll\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/PasswordResetService.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Enums\\UserRole and ''superadmin''\|''user'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Class Spatie\\MediaLibraryPro\\Models\\TemporaryUpload not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: config/media-library.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: database/seeders/ReviewerAccountSeeder.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 3
+			path: database/seeders/ReviewerAccountSeeder.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 4
+			path: database/seeders/SuperAdminSeeder.php
