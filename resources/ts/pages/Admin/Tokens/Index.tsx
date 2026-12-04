@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
+import DataTable from '@/components/shared/DataTable'
 import Pagination from '@/components/shared/Pagination'
 import RecordCardRow from '@/components/shared/RecordCardRow'
 import StatusBadge from '@/components/shared/StatusBadge'
@@ -25,48 +26,43 @@ export default function Index({ tokens }: IndexProps) {
     return (
         <AdminLayout title={t('tokens.title')}>
             {/* Table view (md and up) */}
-            <div className="ava-card d-none d-md-block">
-                <div className="table-responsive">
-                    <table className="table mb-0">
-                        <thead>
-                            <tr>
-                                <th>{t('tokens.table.user')}</th>
-                                <th>{t('tokens.table.client')}</th>
-                                <th>{t('tokens.table.scopes')}</th>
-                                <th>{t('tokens.table.created')}</th>
-                                <th>{t('tokens.table.expires')}</th>
-                                <th>{t('table.status')}</th>
-                                <th />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {tokens.data.map((token) => (
-                                <tr key={token.id}>
-                                    <td>{token.user ? <UserCell user={token.user} /> : '—'}</td>
-                                    <td>{token.client.name}</td>
-                                    <td>
-                                        {token.scopes.map((scope) => (
-                                            <span key={scope} className="scope-chip me-1">
-                                                {scope}
-                                            </span>
-                                        ))}
-                                    </td>
-                                    <td>{token.created_at}</td>
-                                    <td>{token.expires_at}</td>
-                                    <td>
-                                        <StatusBadge status={token.revoked ? 'revoked' : 'active'} />
-                                    </td>
-                                    <td>
-                                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => revoke(token)}>
-                                            {t('actions.revoke')}
-                                        </button>
-                                    </td>
-                                </tr>
+            <DataTable
+                head={
+                    <>
+                        <th>{t('tokens.table.user')}</th>
+                        <th>{t('tokens.table.client')}</th>
+                        <th>{t('tokens.table.scopes')}</th>
+                        <th>{t('tokens.table.created')}</th>
+                        <th>{t('tokens.table.expires')}</th>
+                        <th>{t('table.status')}</th>
+                        <th />
+                    </>
+                }
+            >
+                {tokens.data.map((token) => (
+                    <tr key={token.id}>
+                        <td>{token.user ? <UserCell user={token.user} /> : '—'}</td>
+                        <td>{token.client.name}</td>
+                        <td>
+                            {token.scopes.map((scope) => (
+                                <span key={scope} className="scope-chip me-1">
+                                    {scope}
+                                </span>
                             ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                        </td>
+                        <td>{token.created_at}</td>
+                        <td>{token.expires_at}</td>
+                        <td>
+                            <StatusBadge status={token.revoked ? 'revoked' : 'active'} />
+                        </td>
+                        <td>
+                            <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => revoke(token)}>
+                                {t('actions.revoke')}
+                            </button>
+                        </td>
+                    </tr>
+                ))}
+            </DataTable>
 
             {/* Card view (below md) */}
             <div className="d-md-none">

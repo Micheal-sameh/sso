@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import ActionMenu from '@/components/shared/ActionMenu'
+import DataTable from '@/components/shared/DataTable'
 import EmptyState from '@/components/shared/EmptyState'
 import RecordCardRow from '@/components/shared/RecordCardRow'
 import type { Stage } from '@/types'
@@ -19,47 +20,42 @@ export function StageTable({ stages, onEdit, onDelete }: StageListProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <div className="ava-card d-none d-md-block">
-            <div className="table-responsive">
-                <table className="table mb-0">
-                    <thead>
-                        <tr>
-                            <th>{t('table.name')}</th>
-                            <th>{t('table.code')}</th>
-                            <th>{t('table.users')}</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {stages.map((stage) => (
-                            <tr key={stage.id}>
-                                <td className="fw-semibold">{stage.name}</td>
-                                <td>
-                                    <span className="code-chip">{stage.code}</span>
-                                </td>
-                                <td className="text-ava-muted">{stage.users_count ?? 0}</td>
-                                <td className="text-end">
-                                    <ActionMenu
-                                        items={[
-                                            { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(stage) },
-                                            {
-                                                label: t('common:actions.delete'),
-                                                icon: 'bi-trash',
-                                                danger: true,
-                                                disabled: (stage.users_count ?? 0) > 0,
-                                                title: deleteBlockedReason(stage, t('stages.reassignBeforeDelete')),
-                                                onClick: () => onDelete(stage),
-                                            },
-                                        ]}
-                                    />
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {stages.length === 0 && <EmptyState icon="bi-signpost-split" message={t('stages.empty')} />}
-            </div>
-        </div>
+        <DataTable
+            head={
+                <>
+                    <th>{t('table.name')}</th>
+                    <th>{t('table.code')}</th>
+                    <th>{t('table.users')}</th>
+                    <th />
+                </>
+            }
+            footer={stages.length === 0 && <EmptyState icon="bi-signpost-split" message={t('stages.empty')} />}
+        >
+            {stages.map((stage) => (
+                <tr key={stage.id}>
+                    <td className="fw-semibold">{stage.name}</td>
+                    <td>
+                        <span className="code-chip">{stage.code}</span>
+                    </td>
+                    <td className="text-ava-muted">{stage.users_count ?? 0}</td>
+                    <td className="text-end">
+                        <ActionMenu
+                            items={[
+                                { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(stage) },
+                                {
+                                    label: t('common:actions.delete'),
+                                    icon: 'bi-trash',
+                                    danger: true,
+                                    disabled: (stage.users_count ?? 0) > 0,
+                                    title: deleteBlockedReason(stage, t('stages.reassignBeforeDelete')),
+                                    onClick: () => onDelete(stage),
+                                },
+                            ]}
+                        />
+                    </td>
+                </tr>
+            ))}
+        </DataTable>
     )
 }
 

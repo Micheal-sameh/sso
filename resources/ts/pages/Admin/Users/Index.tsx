@@ -7,6 +7,7 @@ import { UserCard, UserTableRow, type UserListItemProps } from '@/components/adm
 import { useBulkSetActive, useUserRowActions, useUserSelection } from '@/components/admin/users/useUserListActions'
 import AdminLayout from '@/components/layouts/AdminLayout'
 import AddButton from '@/components/shared/AddButton'
+import DataTable from '@/components/shared/DataTable'
 import Pagination from '@/components/shared/Pagination'
 import StatTiles from '@/components/shared/StatTiles'
 import { useDebouncedVisit } from '@/lib/useDebouncedVisit'
@@ -72,38 +73,33 @@ export default function Index({ users, stages, filters }: IndexProps) {
             <UserBulkBar count={selection.selected.length} onSetActive={bulkSetActive} onClear={selection.clear} />
 
             {/* Table view (md and up) */}
-            <div className="ava-card d-none d-md-block">
-                <div className="table-responsive">
-                    <table className="table mb-0">
-                        <thead>
-                            <tr>
-                                <th className="table-check-col">
-                                    <input
-                                        type="checkbox"
-                                        className="form-check-input"
-                                        aria-label={t('users.bulk.selectAll')}
-                                        checked={selection.allSelected}
-                                        disabled={selection.selectableIds.length === 0}
-                                        onChange={selection.toggleAll}
-                                    />
-                                </th>
-                                <th>{t('table.name')}</th>
-                                <th>{t('table.membership')}</th>
-                                <th>{t('table.stage')}</th>
-                                <th>{t('table.role')}</th>
-                                <th>{t('table.status')}</th>
-                                <th>{t('users.table.adminAccess')}</th>
-                                <th />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {users.data.map((user) => (
-                                <UserTableRow key={user.id} {...itemProps(user)} />
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <DataTable
+                head={
+                    <>
+                        <th className="table-check-col">
+                            <input
+                                type="checkbox"
+                                className="form-check-input"
+                                aria-label={t('users.bulk.selectAll')}
+                                checked={selection.allSelected}
+                                disabled={selection.selectableIds.length === 0}
+                                onChange={selection.toggleAll}
+                            />
+                        </th>
+                        <th>{t('table.name')}</th>
+                        <th>{t('table.membership')}</th>
+                        <th>{t('table.stage')}</th>
+                        <th>{t('table.role')}</th>
+                        <th>{t('table.status')}</th>
+                        <th>{t('users.table.adminAccess')}</th>
+                        <th />
+                    </>
+                }
+            >
+                {users.data.map((user) => (
+                    <UserTableRow key={user.id} {...itemProps(user)} />
+                ))}
+            </DataTable>
 
             {/* Card view (below md) */}
             <div className="d-md-none">

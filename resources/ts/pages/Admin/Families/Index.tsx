@@ -4,6 +4,7 @@ import AdminLayout from '@/components/layouts/AdminLayout'
 import ActionMenu from '@/components/shared/ActionMenu'
 import AddButton from '@/components/shared/AddButton'
 import { useConfirm } from '@/components/shared/ConfirmDialog'
+import DataTable from '@/components/shared/DataTable'
 import EmptyState from '@/components/shared/EmptyState'
 import RecordCardRow from '@/components/shared/RecordCardRow'
 import StatTiles from '@/components/shared/StatTiles'
@@ -52,57 +53,36 @@ export default function Index({ families, totalFamilies }: IndexProps) {
             <StatTiles colClassName="col-md-4" tiles={[{ label: t('families.stats.total'), value: totalFamilies }]} />
 
             {/* Table view (md and up) */}
-            <div className="ava-card d-none d-md-block">
-                <div className="table-responsive">
-                    <table className="table mb-0">
-                        <thead>
-                            <tr>
-                                <th>{t('families.table.father')}</th>
-                                <th>{t('families.table.mother')}</th>
-                                <th>{t('families.table.children')}</th>
-                                <th />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {families.map((family) => (
-                                <tr
-                                    key={family.id}
-                                    role="button"
-                                    className="cursor-pointer"
-                                    onClick={() => router.visit(`/admin/families/${family.id}`)}
-                                >
-                                    <td className="fw-semibold">{family.father?.name ?? t('families.notSet')}</td>
-                                    <td className="text-ava-muted">{family.mother?.name ?? t('families.notSet')}</td>
-                                    <td className="text-ava-muted">{family.children?.length ?? 0}</td>
-                                    <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
-                                        <div className="d-flex align-items-center justify-content-end gap-2">
-                                            <button
-                                                type="button"
-                                                className="btn btn-sm btn-primary"
-                                                onClick={() => router.visit(`/admin/families/${family.id}`)}
-                                            >
-                                                <i className="bi bi-people me-1" />
-                                                {t('families.manageMembers')}
-                                            </button>
-                                            <ActionMenu
-                                                items={[
-                                                    {
-                                                        label: t('common:actions.delete'),
-                                                        icon: 'bi-trash',
-                                                        danger: true,
-                                                        onClick: () => remove(family),
-                                                    },
-                                                ]}
-                                            />
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    {families.length === 0 && <EmptyState icon="bi-house-heart" message={t('families.empty')} />}
-                </div>
-            </div>
+            <DataTable
+                head={
+                    <>
+                        <th>{t('families.table.father')}</th>
+                        <th>{t('families.table.mother')}</th>
+                        <th>{t('families.table.children')}</th>
+                        <th />
+                    </>
+                }
+                footer={families.length === 0 && <EmptyState icon="bi-house-heart" message={t('families.empty')} />}
+            >
+                {families.map((family) => (
+                    <tr key={family.id} role="button" className="cursor-pointer" onClick={() => router.visit(`/admin/families/${family.id}`)}>
+                        <td className="fw-semibold">{family.father?.name ?? t('families.notSet')}</td>
+                        <td className="text-ava-muted">{family.mother?.name ?? t('families.notSet')}</td>
+                        <td className="text-ava-muted">{family.children?.length ?? 0}</td>
+                        <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
+                            <div className="d-flex align-items-center justify-content-end gap-2">
+                                <button type="button" className="btn btn-sm btn-primary" onClick={() => router.visit(`/admin/families/${family.id}`)}>
+                                    <i className="bi bi-people me-1" />
+                                    {t('families.manageMembers')}
+                                </button>
+                                <ActionMenu
+                                    items={[{ label: t('common:actions.delete'), icon: 'bi-trash', danger: true, onClick: () => remove(family) }]}
+                                />
+                            </div>
+                        </td>
+                    </tr>
+                ))}
+            </DataTable>
 
             {/* Card view (below md) */}
             <div className="d-md-none">

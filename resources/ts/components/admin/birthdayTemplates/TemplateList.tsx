@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import ActionMenu from '@/components/shared/ActionMenu'
+import DataTable from '@/components/shared/DataTable'
 import EmptyState from '@/components/shared/EmptyState'
 import RecordCardRow from '@/components/shared/RecordCardRow'
 import type { BirthdayTemplate } from './types'
@@ -45,49 +46,44 @@ export function TemplateTable({ templates, onEdit, onDelete }: TemplateListProps
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <div className="ava-card d-none d-md-block">
-            <div className="table-responsive">
-                <table className="table mb-0">
-                    <thead>
-                        <tr>
-                            <th>{t('birthdayTemplates.table.name')}</th>
-                            <th>{t('birthdayTemplates.table.targets')}</th>
-                            <th>{t('birthdayTemplates.table.priority')}</th>
-                            <th>{t('birthdayTemplates.table.status')}</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {templates.map((template) => (
-                            <tr key={template.id}>
-                                <td>
-                                    <div className="fw-semibold">{template.name}</div>
-                                    <div className="text-ava-muted small text-truncate" style={{ maxWidth: 360 }}>
-                                        {template.message}
-                                    </div>
-                                </td>
-                                <td>
-                                    <TargetChips template={template} />
-                                </td>
-                                <td className="text-ava-muted">{template.priority}</td>
-                                <td>
-                                    <TemplateStatusBadge template={template} />
-                                </td>
-                                <td className="text-end">
-                                    <ActionMenu
-                                        items={[
-                                            { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(template) },
-                                            { label: t('common:actions.delete'), icon: 'bi-trash', danger: true, onClick: () => onDelete(template) },
-                                        ]}
-                                    />
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {templates.length === 0 && <EmptyState icon="bi-chat-heart" message={t('birthdayTemplates.empty')} />}
-            </div>
-        </div>
+        <DataTable
+            head={
+                <>
+                    <th>{t('birthdayTemplates.table.name')}</th>
+                    <th>{t('birthdayTemplates.table.targets')}</th>
+                    <th>{t('birthdayTemplates.table.priority')}</th>
+                    <th>{t('birthdayTemplates.table.status')}</th>
+                    <th />
+                </>
+            }
+            footer={templates.length === 0 && <EmptyState icon="bi-chat-heart" message={t('birthdayTemplates.empty')} />}
+        >
+            {templates.map((template) => (
+                <tr key={template.id}>
+                    <td>
+                        <div className="fw-semibold">{template.name}</div>
+                        <div className="text-ava-muted small text-truncate" style={{ maxWidth: 360 }}>
+                            {template.message}
+                        </div>
+                    </td>
+                    <td>
+                        <TargetChips template={template} />
+                    </td>
+                    <td className="text-ava-muted">{template.priority}</td>
+                    <td>
+                        <TemplateStatusBadge template={template} />
+                    </td>
+                    <td className="text-end">
+                        <ActionMenu
+                            items={[
+                                { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(template) },
+                                { label: t('common:actions.delete'), icon: 'bi-trash', danger: true, onClick: () => onDelete(template) },
+                            ]}
+                        />
+                    </td>
+                </tr>
+            ))}
+        </DataTable>
     )
 }
 

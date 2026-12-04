@@ -1,8 +1,9 @@
 import type { FormEvent } from 'react'
 import { useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
+import NewPasswordFields from '@/components/auth/NewPasswordFields'
 import AuthLayout from '@/components/layouts/AuthLayout'
-import AvaLogo from '@/components/shared/AvaLogo'
 
 interface ResetPasswordLinkProps {
     status: 'form' | 'success' | 'invalid'
@@ -12,6 +13,18 @@ interface ResetPasswordLinkProps {
 interface ResetPasswordLinkForm {
     password: string
     password_confirmation: string
+}
+
+function StatusMessage({ variant, icon, message }: { variant: 'danger' | 'success'; icon: string; message: string }) {
+    return (
+        <AuthLayout>
+            <AuthLogo />
+            <div className={`security-icon security-icon-${variant}`}>
+                <i className={`bi ${icon}`} />
+            </div>
+            <p className="text-center text-ava-muted mb-0">{message}</p>
+        </AuthLayout>
+    )
 }
 
 export default function ResetPasswordLink({ status, token }: ResetPasswordLinkProps) {
@@ -24,69 +37,26 @@ export default function ResetPasswordLink({ status, token }: ResetPasswordLinkPr
     }
 
     if (status === 'invalid') {
-        return (
-            <AuthLayout>
-                <div className="text-center mb-4">
-                    <AvaLogo size={56} />
-                </div>
-                <div className="security-icon security-icon-danger">
-                    <i className="bi bi-exclamation-circle" />
-                </div>
-                <p className="text-center text-ava-muted mb-0">{t('common:avatarUpload.linkExpired')}</p>
-            </AuthLayout>
-        )
+        return <StatusMessage variant="danger" icon="bi-exclamation-circle" message={t('common:avatarUpload.linkExpired')} />
     }
 
     if (status === 'success') {
-        return (
-            <AuthLayout>
-                <div className="text-center mb-4">
-                    <AvaLogo size={56} />
-                </div>
-                <div className="security-icon security-icon-success">
-                    <i className="bi bi-check-lg" />
-                </div>
-                <p className="text-center text-ava-muted mb-0">{t('resetPassword.success')}</p>
-            </AuthLayout>
-        )
+        return <StatusMessage variant="success" icon="bi-check-lg" message={t('resetPassword.success')} />
     }
 
     return (
         <AuthLayout>
-            <div className="text-center mb-3">
-                <AvaLogo size={56} />
-            </div>
-            <div className="auth-heading">
-                <h1>{t('resetPassword.chooseNewPassword')}</h1>
-                <p>{t('resetPassword.chooseSubtitle')}</p>
-            </div>
+            <AuthLogo className="mb-3" />
+            <AuthHeading title={t('resetPassword.chooseNewPassword')} subtitle={t('resetPassword.chooseSubtitle')} />
 
             <form onSubmit={submit}>
-                <div className="mb-3">
-                    <label className="form-label" htmlFor="password">{t('resetPassword.newPassword')}</label>
-                    <input
-                        id="password"
-                        type="password"
-                        className="form-control"
-                        placeholder={t('placeholders.newPassword')}
-                        value={form.data.password}
-                        onChange={(e) => form.setData('password', e.target.value)}
-                        autoFocus
-                    />
-                    {form.errors.password && <div className="text-danger small mt-1">{form.errors.password}</div>}
-                </div>
-
-                <div className="mb-4">
-                    <label className="form-label" htmlFor="password_confirmation">{t('resetPassword.confirmNewPassword')}</label>
-                    <input
-                        id="password_confirmation"
-                        type="password"
-                        className="form-control"
-                        placeholder={t('placeholders.confirmPassword')}
-                        value={form.data.password_confirmation}
-                        onChange={(e) => form.setData('password_confirmation', e.target.value)}
-                    />
-                </div>
+                <NewPasswordFields
+                    password={form.data.password}
+                    confirmation={form.data.password_confirmation}
+                    error={form.errors.password}
+                    onPasswordChange={(value) => form.setData('password', value)}
+                    onConfirmationChange={(value) => form.setData('password_confirmation', value)}
+                />
 
                 <button type="submit" className="btn btn-primary w-100" disabled={form.processing}>
                     {t('resetPassword.resetPassword')}

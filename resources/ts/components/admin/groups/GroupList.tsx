@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import ActionMenu from '@/components/shared/ActionMenu'
+import DataTable from '@/components/shared/DataTable'
 import EmptyState from '@/components/shared/EmptyState'
 import RecordCardRow from '@/components/shared/RecordCardRow'
 import type { Group } from '@/types'
@@ -28,46 +29,36 @@ export function GroupTable({ groups, onEdit, onDelete }: GroupListProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <div className="ava-card d-none d-md-block">
-            <div className="table-responsive">
-                <table className="table mb-0">
-                    <thead>
-                        <tr>
-                            <th>{t('table.name')}</th>
-                            <th>{t('table.description')}</th>
-                            <th>{t('table.users')}</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {groups.map((group) => (
-                            <tr key={group.id} role="button" className="cursor-pointer" onClick={() => visitGroup(group)}>
-                                <td className="fw-semibold">{group.name}</td>
-                                <td className="text-ava-muted">{group.description ?? '—'}</td>
-                                <td className="text-ava-muted">{group.users_count ?? 0}</td>
-                                <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
-                                    <div className="d-flex align-items-center justify-content-end gap-2">
-                                        <ManageUsersButton group={group} />
-                                        <ActionMenu
-                                            items={[
-                                                { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(group) },
-                                                {
-                                                    label: t('common:actions.delete'),
-                                                    icon: 'bi-trash',
-                                                    danger: true,
-                                                    onClick: () => onDelete(group),
-                                                },
-                                            ]}
-                                        />
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {groups.length === 0 && <EmptyState icon="bi-collection" message={t('groups.empty')} />}
-            </div>
-        </div>
+        <DataTable
+            head={
+                <>
+                    <th>{t('table.name')}</th>
+                    <th>{t('table.description')}</th>
+                    <th>{t('table.users')}</th>
+                    <th />
+                </>
+            }
+            footer={groups.length === 0 && <EmptyState icon="bi-collection" message={t('groups.empty')} />}
+        >
+            {groups.map((group) => (
+                <tr key={group.id} role="button" className="cursor-pointer" onClick={() => visitGroup(group)}>
+                    <td className="fw-semibold">{group.name}</td>
+                    <td className="text-ava-muted">{group.description ?? '—'}</td>
+                    <td className="text-ava-muted">{group.users_count ?? 0}</td>
+                    <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
+                        <div className="d-flex align-items-center justify-content-end gap-2">
+                            <ManageUsersButton group={group} />
+                            <ActionMenu
+                                items={[
+                                    { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(group) },
+                                    { label: t('common:actions.delete'), icon: 'bi-trash', danger: true, onClick: () => onDelete(group) },
+                                ]}
+                            />
+                        </div>
+                    </td>
+                </tr>
+            ))}
+        </DataTable>
     )
 }
 

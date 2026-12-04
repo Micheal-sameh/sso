@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import ActionMenu from '@/components/shared/ActionMenu'
 import ClientLogo from '@/components/shared/ClientLogo'
+import DataTable from '@/components/shared/DataTable'
 import RecordCardRow from '@/components/shared/RecordCardRow'
 import StatusBadge from '@/components/shared/StatusBadge'
 import type { ClientMeta } from '@/types'
@@ -42,62 +43,57 @@ function ClientTable({ clients, onEdit, onRevoke }: ClientListProps) {
     const accessModeLabels = useAccessModeLabels()
 
     return (
-        <div className="ava-card d-none d-md-block">
-            <div className="table-responsive">
-                <table className="table mb-0">
-                    <thead>
-                        <tr>
-                            <th>{t('clients.table.appName')}</th>
-                            <th>{t('clients.table.clientId')}</th>
-                            <th>{t('clients.table.type')}</th>
-                            <th>{t('clients.table.access')}</th>
-                            <th>{t('table.status')}</th>
-                            <th>{t('clients.table.redirectUri')}</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {clients.map((client) => (
-                            <tr key={client.id}>
-                                <td>
-                                    <div className="d-flex align-items-center gap-2">
-                                        <ClientLogo client={client} size={32} />
-                                        <div>
-                                            <div>{client.app_name}</div>
-                                            {client.homepage_url && <div className="text-ava-muted text-tiny">{client.homepage_url}</div>}
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <code>{String(client.oauth_client.id).slice(0, 8)}...</code>
-                                    <button type="button" className="btn btn-sm btn-link" onClick={() => copyId(client.oauth_client.id)}>
-                                        <i className="bi bi-clipboard" />
-                                    </button>
-                                </td>
-                                <td>
-                                    <StatusBadge status={client.is_internal ? 'internal' : 'external'} />
-                                </td>
-                                <td>
-                                    <span className="role-chip">{accessModeLabels[client.access_mode]}</span>
-                                </td>
-                                <td>
-                                    <StatusBadge status={client.oauth_client.revoked ? 'revoked' : 'active'} />
-                                </td>
-                                <td className="text-truncate cell-truncate-220">{client.oauth_client.redirect_uris[0]}</td>
-                                <td className="text-end">
-                                    <ActionMenu
-                                        items={[
-                                            { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(client) },
-                                            { label: t('actions.revoke'), icon: 'bi-slash-circle', danger: true, onClick: () => onRevoke(client) },
-                                        ]}
-                                    />
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <DataTable
+            head={
+                <>
+                    <th>{t('clients.table.appName')}</th>
+                    <th>{t('clients.table.clientId')}</th>
+                    <th>{t('clients.table.type')}</th>
+                    <th>{t('clients.table.access')}</th>
+                    <th>{t('table.status')}</th>
+                    <th>{t('clients.table.redirectUri')}</th>
+                    <th />
+                </>
+            }
+        >
+            {clients.map((client) => (
+                <tr key={client.id}>
+                    <td>
+                        <div className="d-flex align-items-center gap-2">
+                            <ClientLogo client={client} size={32} />
+                            <div>
+                                <div>{client.app_name}</div>
+                                {client.homepage_url && <div className="text-ava-muted text-tiny">{client.homepage_url}</div>}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <code>{String(client.oauth_client.id).slice(0, 8)}...</code>
+                        <button type="button" className="btn btn-sm btn-link" onClick={() => copyId(client.oauth_client.id)}>
+                            <i className="bi bi-clipboard" />
+                        </button>
+                    </td>
+                    <td>
+                        <StatusBadge status={client.is_internal ? 'internal' : 'external'} />
+                    </td>
+                    <td>
+                        <span className="role-chip">{accessModeLabels[client.access_mode]}</span>
+                    </td>
+                    <td>
+                        <StatusBadge status={client.oauth_client.revoked ? 'revoked' : 'active'} />
+                    </td>
+                    <td className="text-truncate cell-truncate-220">{client.oauth_client.redirect_uris[0]}</td>
+                    <td className="text-end">
+                        <ActionMenu
+                            items={[
+                                { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(client) },
+                                { label: t('actions.revoke'), icon: 'bi-slash-circle', danger: true, onClick: () => onRevoke(client) },
+                            ]}
+                        />
+                    </td>
+                </tr>
+            ))}
+        </DataTable>
     )
 }
 

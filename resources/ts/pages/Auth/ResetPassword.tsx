@@ -1,12 +1,10 @@
-import { useForm, usePage } from '@inertiajs/react'
-import { useRef } from 'react'
+import { useForm } from '@inertiajs/react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AuthHeading, AuthLogo } from '@/components/auth/AuthHeader'
+import NewPasswordFields from '@/components/auth/NewPasswordFields'
+import TurnstileField, { useTurnstile } from '@/components/auth/TurnstileField'
 import AuthLayout from '@/components/layouts/AuthLayout'
-import AvaLogo from '@/components/shared/AvaLogo'
-import Turnstile from '@/components/shared/Turnstile'
-import type { TurnstileHandle } from '@/components/shared/Turnstile'
-import type { SharedProps } from '@/types'
 
 interface ResetPasswordProps {
     token: string
@@ -23,8 +21,6 @@ interface ResetPasswordForm {
 
 export default function ResetPassword({ token, email }: ResetPasswordProps) {
     const { t } = useTranslation('auth')
-    const { turnstile_site_key: turnstileSiteKey } = usePage<SharedProps>().props
-    const turnstileRef = useRef<TurnstileHandle>(null)
     const form = useForm<ResetPasswordForm>({
         token,
         email,
@@ -32,29 +28,17 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
         password_confirmation: '',
         'cf-turnstile-response': '',
     })
+    const turnstile = useTurnstile(form.data['cf-turnstile-response'], (value) => form.setData('cf-turnstile-response', value))
 
     const submit = (e: FormEvent) => {
         e.preventDefault()
-        form.post('/reset-password', {
-            onFinish: () => {
-                // A Turnstile token is single-use: the server already consumed
-                // it on this attempt (even one that failed for another reason,
-                // like an expired reset link), so a retry needs a fresh one.
-                turnstileRef.current?.reset()
-                form.setData('cf-turnstile-response', '')
-            },
-        })
+        form.post('/reset-password', { onFinish: turnstile.reset })
     }
 
     return (
         <AuthLayout>
-            <div className="text-center mb-3">
-                <AvaLogo size={56} />
-            </div>
-            <div className="auth-heading">
-                <h1>{t('resetPassword.chooseNewPassword')}</h1>
-                <p>{t('resetPassword.chooseSubtitle')}</p>
-            </div>
+            <AuthLogo className="mb-3" />
+            <AuthHeading title={t('resetPassword.chooseNewPassword')} subtitle={t('resetPassword.chooseSubtitle')} />
 
             <form onSubmit={submit}>
                 <div className="mb-3">
@@ -70,51 +54,17 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                     {form.errors.email && <div className="text-danger small mt-1">{form.errors.email}</div>}
                 </div>
 
-                <div className="mb-3">
-                    <label className="form-label" htmlFor="password">{t('resetPassword.newPassword')}</label>
-                    <input
-                        id="password"
-                        type="password"
-                        className="form-control"
-                        placeholder={t('placeholders.newPassword')}
-                        value={form.data.password}
-                        onChange={(e) => form.setData('password', e.target.value)}
-                        autoFocus
-                    />
-                    {form.errors.password && <div className="text-danger small mt-1">{form.errors.password}</div>}
-                </div>
+                <NewPasswordFields
+                    password={form.data.password}
+                    confirmation={form.data.password_confirmation}
+                    error={form.errors.password}
+                    onPasswordChange={(value) => form.setData('password', value)}
+                    onConfirmationChange={(value) => form.setData('password_confirmation', value)}
+                />
 
-                <div className="mb-4">
-                    <label className="form-label" htmlFor="password_confirmation">{t('resetPassword.confirmNewPassword')}</label>
-                    <input
-                        id="password_confirmation"
-                        type="password"
-                        className="form-control"
-                        placeholder={t('placeholders.confirmPassword')}
-                        value={form.data.password_confirmation}
-                        onChange={(e) => form.setData('password_confirmation', e.target.value)}
-                    />
-                </div>
+                <TurnstileField turnstile={turnstile} error={form.errors['cf-turnstile-response']} />
 
-                {turnstileSiteKey && (
-                    <div className="mb-3">
-                        <Turnstile
-                            ref={turnstileRef}
-                            siteKey={turnstileSiteKey}
-                            onVerify={(token) => form.setData('cf-turnstile-response', token)}
-                            onExpire={() => form.setData('cf-turnstile-response', '')}
-                        />
-                        {form.errors['cf-turnstile-response'] && (
-                            <div className="text-danger small mt-1">{form.errors['cf-turnstile-response']}</div>
-                        )}
-                    </div>
-                )}
-
-                <button
-                    type="submit"
-                    className="btn btn-primary w-100"
-                    disabled={form.processing || (!!turnstileSiteKey && !form.data['cf-turnstile-response'])}
-                >
+                <button type="submit" className="btn btn-primary w-100" disabled={form.processing || turnstile.pending}>
                     {t('resetPassword.resetPassword')}
                 </button>
             </form>

@@ -1,8 +1,8 @@
 import type { FormEvent } from 'react'
 import type { InertiaFormProps } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import NamedRecordFormModal from '@/components/admin/NamedRecordFormModal'
 import FormField from '@/components/shared/FormField'
-import FormModal from '@/components/shared/FormModal'
 import type { Group } from '@/types'
 
 export interface GroupForm {
@@ -21,22 +21,17 @@ export default function GroupFormModal({ form, editing, onSubmit, onClose }: Gro
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <FormModal
-            title={editing ? t('groups.modal.editTitle', { name: editing.name }) : t('groups.modal.createTitle')}
-            submitLabel={editing ? t('actions.saveChanges') : t('groups.addGroup')}
+        <NamedRecordFormModal
+            section="groups"
+            editingName={editing?.name ?? null}
+            createLabel={t('groups.addGroup')}
+            name={form.data.name}
+            nameError={form.errors.name}
+            onNameChange={(value) => form.setData('name', value)}
             processing={form.processing}
             onSubmit={onSubmit}
             onClose={onClose}
         >
-            <FormField label={t('groups.modal.name')} htmlFor="name" error={form.errors.name}>
-                <input
-                    id="name"
-                    className="form-control"
-                    placeholder={t('groups.modal.namePlaceholder')}
-                    value={form.data.name}
-                    onChange={(e) => form.setData('name', e.target.value)}
-                />
-            </FormField>
             <FormField label={t('groups.modal.description')} htmlFor="description" error={form.errors.description}>
                 <textarea
                     id="description"
@@ -46,6 +41,6 @@ export default function GroupFormModal({ form, editing, onSubmit, onClose }: Gro
                     onChange={(e) => form.setData('description', e.target.value)}
                 />
             </FormField>
-        </FormModal>
+        </NamedRecordFormModal>
     )
 }
