@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 
 interface ClientSecretModalProps {
     clientSecret: string | null
@@ -46,13 +46,10 @@ interface SecretFieldProps {
 }
 
 function SecretField({ description, secret, className }: SecretFieldProps) {
-    const [copied, setCopied] = useState(false)
+    const clipboard = useCopyToClipboard()
+    const copied = clipboard.isCopied()
 
-    const copy = async () => {
-        await navigator.clipboard.writeText(secret)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-    }
+    const copy = () => clipboard.copy(secret)
 
     return (
         <>

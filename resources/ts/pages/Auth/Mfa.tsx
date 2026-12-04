@@ -1,33 +1,12 @@
-import { useEffect, useEffectEvent, useState } from 'react'
-import type { FormEvent } from 'react'
-import { router, useForm } from '@inertiajs/react'
+import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import { AuthHeading, AuthLogo } from '@/features/auth'
+import { AuthHeading, AuthLogo, useMfaChallenge } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
 import OtpInput from '@/shared/ui/OtpInput'
 
-interface MfaForm {
-    code: string
-}
-
 export default function Mfa() {
     const { t } = useTranslation('auth')
-    const [mode, setMode] = useState<'totp' | 'recovery'>('totp')
-    const form = useForm<MfaForm>({ code: '' })
-
-    const autoSubmit = useEffectEvent(() => {
-        if (!form.processing) form.post('/mfa')
-    })
-
-    // Auto-submit as soon as the 6th authenticator digit is entered (typed or pasted).
-    useEffect(() => {
-        if (mode === 'totp' && /^\d{6}$/.test(form.data.code)) autoSubmit()
-    }, [form.data.code, mode])
-
-    const submit = (e: FormEvent) => {
-        e.preventDefault()
-        form.post('/mfa')
-    }
+    const { form, mode, toggleMode, submit } = useMfaChallenge()
 
     return (
         <AuthLayout>
@@ -73,7 +52,7 @@ export default function Mfa() {
                 <button
                     type="button"
                     className="btn btn-link text-ava-secondary text-decoration-none small"
-                    onClick={() => setMode(mode === 'totp' ? 'recovery' : 'totp')}
+                    onClick={toggleMode}
                 >
                     <i className={`bi ${mode === 'totp' ? 'bi-key' : 'bi-shield-lock'} me-1`} />
                     {mode === 'totp' ? t('mfa.useRecoveryCodeInstead') : t('mfa.useAuthenticatorInstead')}

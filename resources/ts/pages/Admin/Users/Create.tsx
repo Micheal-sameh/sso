@@ -1,7 +1,6 @@
-import type { FormEvent } from 'react'
-import { router, useForm } from '@inertiajs/react'
+import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import { UserProfileFields, UserAccessFields } from '@/features/users'
+import { UserProfileFields, UserAccessFields, useUserCreateForm } from '@/features/users'
 import AdminLayout from '@/shared/layouts/AdminLayout'
 import FormActions from '@/shared/ui/FormActions'
 import FormField from '@/shared/ui/FormField'
@@ -11,38 +10,9 @@ interface CreateProps {
     stages: Stage[]
 }
 
-interface CreateForm {
-    name: string
-    email: string
-    phone: string
-    date_of_birth: string
-    gender: string
-    membership_code: string
-    password: string
-    password_confirmation: string
-    role: string
-    stage_id: string
-}
-
 export default function Create({ stages }: CreateProps) {
     const { t } = useTranslation(['admin', 'common'])
-    const form = useForm<CreateForm>({
-        name: '',
-        email: '',
-        phone: '',
-        date_of_birth: '',
-        gender: '',
-        membership_code: '',
-        password: '',
-        password_confirmation: '',
-        role: 'user',
-        stage_id: stages[0] ? String(stages[0].id) : '',
-    })
-
-    const submit = (e: FormEvent) => {
-        e.preventDefault()
-        form.post('/admin/users')
-    }
+    const { form, submit } = useUserCreateForm(stages)
 
     return (
         <AdminLayout title={t('users.createTitle')}>

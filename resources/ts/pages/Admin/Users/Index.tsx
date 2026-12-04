@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { router, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { UserBulkBar, UserListFilters, UserCard, UserTableRow, useBulkSetActive, useUserRowActions, useUserSelection, type UserFilterValues, type UserListItemProps } from '@/features/users'
@@ -7,7 +6,7 @@ import AddButton from '@/shared/ui/AddButton'
 import DataTable from '@/shared/ui/DataTable'
 import Pagination from '@/shared/ui/Pagination'
 import StatTiles from '@/shared/ui/StatTiles'
-import { useDebouncedVisit } from '@/lib/useDebouncedVisit'
+import { useDebouncedFilters } from '@/lib/useDebouncedFilters'
 import type { PaginatedData, SharedProps, Stage, User } from '@/types'
 
 interface IndexProps {
@@ -18,7 +17,7 @@ interface IndexProps {
 
 export default function Index({ users, stages, filters }: IndexProps) {
     const { t } = useTranslation('admin')
-    const [filterValues, setFilterValues] = useState<UserFilterValues>({
+    const filterState = useDebouncedFilters<UserFilterValues>('/admin/users', {
         search: filters.search ?? '',
         role: filters.role ?? '',
         stage_id: filters.stage_id ?? '',
@@ -26,8 +25,6 @@ export default function Index({ users, stages, filters }: IndexProps) {
     const { auth } = usePage<SharedProps>().props
     const ownId = auth.user?.id
     const canManageAdminAccess = Boolean(auth.user?.can_manage_admin_access)
-
-    useDebouncedVisit('/admin/users', { ...filterValues })
 
     const actions = useUserRowActions()
     const selection = useUserSelection(users.data, ownId)
@@ -58,9 +55,9 @@ export default function Index({ users, stages, filters }: IndexProps) {
             />
 
             <UserListFilters
-                values={filterValues}
+                values={filterState.values}
                 stages={stages}
-                onChange={(key, value) => setFilterValues((current) => ({ ...current, [key]: value }))}
+                onChange={filterState.setFilter}
             />
 
             <UserBulkBar count={selection.selected.length} onSetActive={bulkSetActive} onClear={selection.clear} />

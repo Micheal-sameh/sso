@@ -1,6 +1,5 @@
-import { useState } from 'react'
-import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import { useGroupMembers } from '@/features/groups'
 import SummaryCard from '@/shared/ui/SummaryCard'
 import AdminLayout from '@/shared/layouts/AdminLayout'
 import BackButton from '@/shared/ui/BackButton'
@@ -13,24 +12,7 @@ interface ShowProps {
 
 export default function Show({ group, users }: ShowProps) {
     const { t } = useTranslation(['admin', 'common'])
-    const [search, setSearch] = useState('')
-
-    const toggleMembership = (user: GroupMemberOption) => {
-        if (user.is_member) {
-            router.delete(`/admin/users/${user.id}/groups/${group.id}`, { preserveScroll: true })
-        } else {
-            router.post(`/admin/users/${user.id}/groups/${group.id}`, {}, { preserveScroll: true })
-        }
-    }
-
-    const filteredUsers = users.filter(
-        (u) =>
-            u.name.toLowerCase().includes(search.toLowerCase()) ||
-            (u.email ?? '').toLowerCase().includes(search.toLowerCase()) ||
-            u.membership_code.toLowerCase().includes(search.toLowerCase()),
-    )
-
-    const memberCount = users.filter((u) => u.is_member).length
+    const { search, setSearch, filteredUsers, memberCount, toggleMembership } = useGroupMembers(group, users)
 
     return (
         <AdminLayout

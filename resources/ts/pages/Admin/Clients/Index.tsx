@@ -1,10 +1,7 @@
-import { useState } from 'react'
-import { router, useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/shared/layouts/AdminLayout'
-import { ClientFormModal, clientFormFrom, emptyClientForm, ClientList, ClientSecretModal, type ClientForm, type ClientFormOptions } from '@/features/clients'
+import { ClientFormModal, ClientList, ClientSecretModal, useClientManager, type ClientFormOptions } from '@/features/clients'
 import AddButton from '@/shared/ui/AddButton'
-import { useConfirm } from '@/shared/ui/ConfirmDialog'
 import Pagination from '@/shared/ui/Pagination'
 import StatTiles from '@/shared/ui/StatTiles'
 import type { ClientMeta, PaginatedData } from '@/types'
@@ -19,40 +16,7 @@ interface IndexProps extends ClientFormOptions {
 
 export default function Index({ clients, syncClientIds, newClientSecret, newLogoutSecret, ...formOptions }: IndexProps) {
     const { t } = useTranslation(['admin', 'common'])
-    const [showModal, setShowModal] = useState(false)
-    const [editingClient, setEditingClient] = useState<ClientMeta | null>(null)
-    const [revealedSecret, setRevealedSecret] = useState(newClientSecret)
-    const [revealedLogoutSecret, setRevealedLogoutSecret] = useState(newLogoutSecret)
-    const confirm = useConfirm()
-    const form = useForm<ClientForm>(emptyClientForm)
-
-    const openCreateModal = () => {
-        setEditingClient(null)
-        // Not form.reset(): Inertia v2 moves the form's defaults to the last
-        // successfully submitted data, so reset() would prefill the last edit.
-        form.setData(emptyClientForm)
-        form.clearErrors()
-        setRevealedLogoutSecret(null)
-        setShowModal(true)
-    }
-
-    const openEditModal = (client: ClientMeta) => {
-        setEditingClient(client)
-        form.setData(clientFormFrom(client, syncClientIds))
-        form.clearErrors()
-        setShowModal(true)
-    }
-
-    const closeModal = () => {
-        setShowModal(false)
-        setEditingClient(null)
-    }
-
-    const revoke = async (client: ClientMeta) => {
-        if (await confirm(t('clients.confirmRevoke', { name: client.app_name }), { confirmLabel: t('actions.revoke') })) {
-            router.delete(`/admin/clients/${client.oauth_client_id}`)
-        }
-    }
+    const manager = useClientManager({ syncClientIds, newClientSecret, newLogoutSecret })
 
     const internalCount = clients.data.filter((c) => c.is_internal).length
     const externalCount = clients.data.length - internalCount
@@ -60,7 +24,7 @@ export default function Index({ clients, syncClientIds, newClientSecret, newLogo
     return (
         <AdminLayout
             title={t('clients.title')}
-            action={<AddButton label={t('clients.registerNew')} onClick={openCreateModal} />}
+            action={<AddButton label={t('clients.registerNew')} onClick={manager.openCreateModal} />}
         >
             <StatTiles
                 colClassName="col-md-4"
@@ -71,29 +35,26 @@ export default function Index({ clients, syncClientIds, newClientSecret, newLogo
                 ]}
             />
 
-            <ClientList clients={clients.data} onEdit={openEditModal} onRevoke={revoke} />
+            <ClientList clients={clients.data} onEdit={manager.openEditModal} onRevoke={manager.revoke} />
 
             <div className="mt-3">
                 <Pagination pagination={clients} />
             </div>
 
-            {(revealedSecret || revealedLogoutSecret) && (
+            {(manager.secrets.client || manager.secrets.logout) && (
                 <ClientSecretModal
-                    clientSecret={revealedSecret}
-                    logoutSecret={revealedLogoutSecret}
-                    onDismiss={() => {
-                        setRevealedSecret(null)
-                        setRevealedLogoutSecret(null)
-                    }}
+                    clientSecret={manager.secrets.client}
+                    logoutSecret={manager.secrets.logout}
+                    onDismiss={manager.dismissSecrets}
                 />
             )}
 
-            {showModal && (
+            {manager.showModal && (
                 <ClientFormModal
-                    form={form}
-                    editingClient={editingClient}
+                    form={manager.form}
+                    editingClient={manager.editingClient}
                     options={formOptions}
-                    onClose={closeModal}
+                    onClose={manager.closeModal}
                 />
             )}
         </AdminLayout>

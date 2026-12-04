@@ -1,11 +1,8 @@
-import { useState } from 'react'
-import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
-import { FamilyMemberPicker, ChildMembers, FamilyRoleCard, ParentMember } from '@/features/families'
+import { FamilyMemberPicker, ChildMembers, FamilyRoleCard, ParentMember, useFamilyMembers } from '@/features/families'
 import SummaryCard from '@/shared/ui/SummaryCard'
 import AdminLayout from '@/shared/layouts/AdminLayout'
 import BackButton from '@/shared/ui/BackButton'
-import { useConfirm } from '@/shared/ui/ConfirmDialog'
 import { familyCodeBase, familyMemberCount, type FamilyRole } from '@/lib/familyCode'
 import type { Family, FamilyMemberOption } from '@/types'
 
@@ -16,40 +13,10 @@ interface ShowProps {
 
 export default function Show({ family, users }: ShowProps) {
     const { t } = useTranslation(['admin', 'common'])
-    const confirm = useConfirm()
-    const [pickerFor, setPickerFor] = useState<FamilyRole | null>(null)
+    const { pickerFor, togglePicker, assign, remove, requireDataUpdate } = useFamilyMembers(family)
 
     const memberCount = familyMemberCount(family)
     const familyBase = familyCodeBase(family)
-
-    const requireDataUpdate = async () => {
-        if (await confirm(t('familyShow.confirmRequireDataUpdate'), { confirmLabel: t('familyShow.requireDataUpdate') })) {
-            router.post(`/admin/families/${family.id}/require-data-update`, {}, { preserveScroll: true })
-        }
-    }
-
-    const assign = (userId: number, role: FamilyRole) => {
-        router.post(
-            `/admin/families/${family.id}/members`,
-            { user_id: userId, role },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                only: ['family', 'users', 'flash'],
-                onSuccess: () => setPickerFor(null),
-            },
-        )
-    }
-
-    const remove = (userId: number) => {
-        router.delete(`/admin/families/${family.id}/members/${userId}`, {
-            preserveScroll: true,
-            preserveState: true,
-            only: ['family', 'users', 'flash'],
-        })
-    }
-
-    const togglePicker = (role: FamilyRole) => setPickerFor(pickerFor === role ? null : role)
 
     const pickerSlot = (role: FamilyRole) =>
         pickerFor === role && (

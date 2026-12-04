@@ -4,6 +4,7 @@ import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm } from '@/shared/ui/ConfirmDialog'
 import StatusBadge from '@/shared/ui/StatusBadge'
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 import { whatsAppUrl } from '@/lib/whatsapp'
 import type { User } from '@/types'
 
@@ -172,7 +173,8 @@ interface ShareLinkButtonsProps {
 function ShareLinkButtons({ user, endpoint, whatsAppMessageKey, fetchLink }: ShareLinkButtonsProps) {
     const { t } = useTranslation(['admin', 'common'])
     const [busy, setBusy] = useState(false)
-    const [copied, setCopied] = useState(false)
+    const clipboard = useCopyToClipboard()
+    const copied = clipboard.isCopied()
 
     const requestLink = async () => {
         setBusy(true)
@@ -189,9 +191,7 @@ function ShareLinkButtons({ user, endpoint, whatsAppMessageKey, fetchLink }: Sha
             return
         }
 
-        await navigator.clipboard.writeText(link)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
+        await clipboard.copy(link)
     }
 
     const sendViaWhatsApp = async () => {
