@@ -5,7 +5,7 @@ namespace App\Services;
 use App\DTOs\CreateStageDTO;
 use App\Exceptions\Auth\StageInUseException;
 use App\Models\Stage;
-use App\Repositories\Contracts\StageRepositoryContract;
+use App\Repositories\Eloquent\StageRepository;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 class StageService
 {
     public function __construct(
-        protected StageRepositoryContract $stageRepository,
+        protected StageRepository $stageRepository,
     ) {}
 
     /**

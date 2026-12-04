@@ -5,11 +5,10 @@ namespace App\Repositories\Eloquent;
 use App\DTOs\OAuthClientDTO;
 use App\Enums\ClientAccessMode;
 use App\Models\ClientMeta;
-use App\Repositories\Contracts\ClientMetaRepositoryContract;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
-class ClientMetaRepository implements ClientMetaRepositoryContract
+class ClientMetaRepository
 {
     /**
      * Find client metadata by the associated OAuth client id, eager loading

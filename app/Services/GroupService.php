@@ -5,13 +5,13 @@ namespace App\Services;
 use App\DTOs\GroupDTO;
 use App\Models\Group;
 use App\Models\User;
-use App\Repositories\Contracts\GroupRepositoryContract;
+use App\Repositories\Eloquent\GroupRepository;
 use Illuminate\Support\Collection;
 
 class GroupService
 {
     public function __construct(
-        protected GroupRepositoryContract $groupRepository,
+        protected GroupRepository $groupRepository,
         protected OAuthClientService $oauthClientService,
     ) {}
 

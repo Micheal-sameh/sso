@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Account;
 use App\DTOs\UserDTO;
 use App\Http\Controllers\BaseController;
 use App\Http\Traits\HandlesInertiaResponses;
-use App\Repositories\Contracts\TokenRepositoryContract;
+use App\Repositories\Eloquent\TokenRepository;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Response;
 
@@ -13,7 +13,7 @@ class ProfileController extends BaseController
 {
     use HandlesInertiaResponses;
 
-    public function __construct(protected TokenRepositoryContract $tokenRepository) {}
+    public function __construct(protected TokenRepository $tokenRepository) {}
 
     public function show(): Response
     {

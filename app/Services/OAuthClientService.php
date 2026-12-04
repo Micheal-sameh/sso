@@ -12,8 +12,8 @@ use App\Jobs\NotifyClientUserUpdatedJob;
 use App\Models\ClientMeta;
 use App\Models\Token;
 use App\Models\User;
-use App\Repositories\Contracts\ClientMetaRepositoryContract;
-use App\Repositories\Contracts\TokenRepositoryContract;
+use App\Repositories\Eloquent\ClientMetaRepository;
+use App\Repositories\Eloquent\TokenRepository;
 use App\Support\MediaFileName;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -24,8 +24,8 @@ class OAuthClientService
 {
     public function __construct(
         protected ClientRepository $clientRepository,
-        protected ClientMetaRepositoryContract $clientMetaRepository,
-        protected TokenRepositoryContract $tokenRepository,
+        protected ClientMetaRepository $clientMetaRepository,
+        protected TokenRepository $tokenRepository,
         protected ClientAccessService $clientAccessService,
     ) {}
 
@@ -110,8 +110,8 @@ class OAuthClientService
      * Update an existing OAuth client's registration details and access rules.
      *
      * @return array{meta: ClientMeta, logoutSecret: ?string} logoutSecret is set only when a
-     *                                                         new one was just generated (i.e. logout_uri
-     *                                                         was newly configured), so it can be revealed once.
+     *                                                        new one was just generated (i.e. logout_uri
+     *                                                        was newly configured), so it can be revealed once.
      */
     public function updateClient(string $clientId, OAuthClientDTO $dto): array
     {

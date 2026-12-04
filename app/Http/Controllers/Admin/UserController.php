@@ -12,7 +12,7 @@ use App\Http\Traits\HandlesInertiaResponses;
 use App\Models\ClientMeta;
 use App\Models\Group;
 use App\Models\User;
-use App\Repositories\Contracts\TokenRepositoryContract;
+use App\Repositories\Eloquent\TokenRepository;
 use App\Services\GroupService;
 use App\Services\OAuthClientService;
 use App\Services\StageService;
@@ -28,7 +28,7 @@ class UserController extends BaseController
 
     public function __construct(
         protected UserService $userService,
-        protected TokenRepositoryContract $tokenRepository,
+        protected TokenRepository $tokenRepository,
         protected StageService $stageService,
         protected OAuthClientService $oauthClientService,
         protected GroupService $groupService,

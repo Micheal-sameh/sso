@@ -6,13 +6,13 @@ use App\Enums\FamilyRole;
 use App\Exceptions\Family\DuplicateFamilyRoleException;
 use App\Models\Family;
 use App\Models\User;
-use App\Repositories\Contracts\FamilyRepositoryContract;
+use App\Repositories\Eloquent\FamilyRepository;
 use Illuminate\Support\Collection;
 
 class FamilyService
 {
     public function __construct(
-        protected FamilyRepositoryContract $familyRepository,
+        protected FamilyRepository $familyRepository,
     ) {}
 
     /**

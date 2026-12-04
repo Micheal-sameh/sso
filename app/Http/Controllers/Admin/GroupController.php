@@ -7,7 +7,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\GroupRequest;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Models\Group;
-use App\Repositories\Contracts\UserRepositoryContract;
+use App\Repositories\Eloquent\UserRepository;
 use App\Services\GroupService;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ class GroupController extends BaseController
 
     public function __construct(
         protected GroupService $groupService,
-        protected UserRepositoryContract $userRepository,
+        protected UserRepository $userRepository,
         protected UserService $userService,
     ) {}
 

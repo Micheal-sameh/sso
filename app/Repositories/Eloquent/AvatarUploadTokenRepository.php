@@ -4,11 +4,14 @@ namespace App\Repositories\Eloquent;
 
 use App\Models\AvatarUploadToken;
 use App\Models\User;
-use App\Repositories\Contracts\AvatarUploadTokenRepositoryContract;
 use Illuminate\Support\Str;
 
-class AvatarUploadTokenRepository implements AvatarUploadTokenRepositoryContract
+class AvatarUploadTokenRepository
 {
+    /**
+     * Issue a fresh one-time upload token for the user, invalidating any
+     * previously issued tokens so only the newest link stays valid.
+     */
     public function create(User $user): AvatarUploadToken
     {
         AvatarUploadToken::where('user_id', $user->id)->delete();
@@ -29,6 +32,9 @@ class AvatarUploadTokenRepository implements AvatarUploadTokenRepositoryContract
         return $record;
     }
 
+    /**
+     * Find a token that is unused and not yet expired, eager loading its user.
+     */
     public function findValid(string $token): ?AvatarUploadToken
     {
         return AvatarUploadToken::with('user')
@@ -38,6 +44,11 @@ class AvatarUploadTokenRepository implements AvatarUploadTokenRepositoryContract
             ->first();
     }
 
+    /**
+     * Atomically claim a token so it cannot be used again.
+     *
+     * @return bool false if another request already claimed it
+     */
     public function markUsed(AvatarUploadToken $token): bool
     {
         // Conditional UPDATE: of two concurrent requests only one claims it.

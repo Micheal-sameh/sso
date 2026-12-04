@@ -7,7 +7,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\OAuthClientRequest;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Models\ExternalSyncClient;
-use App\Repositories\Contracts\UserRepositoryContract;
+use App\Repositories\Eloquent\UserRepository;
 use App\Services\GroupService;
 use App\Services\OAuthClientService;
 use App\Services\StageService;
@@ -21,7 +21,7 @@ class ClientController extends BaseController
     public function __construct(
         protected OAuthClientService $oauthClientService,
         protected StageService $stageService,
-        protected UserRepositoryContract $userRepository,
+        protected UserRepository $userRepository,
         protected GroupService $groupService,
     ) {}
 

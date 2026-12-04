@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Traits\HandlesInertiaResponses;
-use App\Repositories\Contracts\AvatarUploadTokenRepositoryContract;
+use App\Repositories\Eloquent\AvatarUploadTokenRepository;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -14,7 +14,7 @@ class AvatarUploadController extends BaseController
 
     public function __construct(
         protected UserService $userService,
-        protected AvatarUploadTokenRepositoryContract $avatarUploadTokenRepository,
+        protected AvatarUploadTokenRepository $avatarUploadTokenRepository,
     ) {}
 
     public function show(string $token): Response

@@ -3,10 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Group;
-use App\Repositories\Contracts\GroupRepositoryContract;
 use Illuminate\Support\Collection;
 
-class GroupRepository implements GroupRepositoryContract
+class GroupRepository
 {
     /**
      * List all groups ordered by name, with a count of member users.

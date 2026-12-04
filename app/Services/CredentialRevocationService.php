@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Models\Token;
 use App\Models\User;
-use App\Repositories\Contracts\TokenRepositoryContract;
+use App\Repositories\Eloquent\TokenRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 class CredentialRevocationService
 {
     public function __construct(
-        protected TokenRepositoryContract $tokenRepository,
+        protected TokenRepository $tokenRepository,
         protected OAuthClientService $oauthClientService,
     ) {}
 

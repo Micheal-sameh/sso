@@ -6,13 +6,12 @@ use App\DTOs\CreateUserDTO;
 use App\Enums\AdminRole;
 use App\Enums\UserRole;
 use App\Models\User;
-use App\Repositories\Contracts\UserRepositoryContract;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
-class UserRepository implements UserRepositoryContract
+class UserRepository
 {
     /**
      * Find a user by email, eager loading their MFA settings.

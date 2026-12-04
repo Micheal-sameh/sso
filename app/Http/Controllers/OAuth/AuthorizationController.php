@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\OAuth;
 
 use App\Enums\OAuthScope;
-use App\Repositories\Contracts\ClientMetaRepositoryContract;
+use App\Repositories\Eloquent\ClientMetaRepository;
 use App\Services\ClientAccessService;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\Request;
@@ -28,7 +28,7 @@ class AuthorizationController extends PassportAuthorizationController
         AuthorizationServer $server,
         StatefulGuard $guard,
         ClientRepository $clients,
-        protected ClientMetaRepositoryContract $clientMetaRepository,
+        protected ClientMetaRepository $clientMetaRepository,
         protected ClientAccessService $clientAccessService,
     ) {
         parent::__construct($server, $guard, $clients);

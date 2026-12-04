@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\BaseController;
 use App\Models\Token;
-use App\Repositories\Contracts\TokenRepositoryContract;
+use App\Repositories\Eloquent\TokenRepository;
 use App\Services\OAuthClientService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ use OpenApi\Attributes as OA;
 class ConnectedAppsController extends BaseController
 {
     public function __construct(
-        protected TokenRepositoryContract $tokenRepository,
+        protected TokenRepository $tokenRepository,
         protected OAuthClientService $oauthClientService,
     ) {}
 

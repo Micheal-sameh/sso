@@ -6,7 +6,7 @@ use App\DTOs\LoginDTO;
 use App\Exceptions\Auth\AuthenticationException;
 use App\Exceptions\Auth\TooManyLoginAttemptsException;
 use App\Models\User;
-use App\Repositories\Contracts\UserRepositoryContract;
+use App\Repositories\Eloquent\UserRepository;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Hash;
 class AuthService
 {
     public function __construct(
-        protected UserRepositoryContract $userRepository,
+        protected UserRepository $userRepository,
         protected LoginAttemptLimiter $loginAttemptLimiter,
         protected TrustedDeviceService $trustedDeviceService,
     ) {}

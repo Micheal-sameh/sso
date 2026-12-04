@@ -4,10 +4,9 @@ namespace App\Services;
 
 use App\Exceptions\Auth\OAuthClientException;
 use App\Exceptions\Auth\PasswordResetException;
-use App\Exceptions\Auth\UserNotFoundException;
 use App\Models\User;
 use App\Repositories\Contracts\PasswordResetLinkTokenRepositoryContract;
-use App\Repositories\Contracts\UserRepositoryContract;
+use App\Repositories\Eloquent\UserRepository;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Laravel\Passport\ClientRepository;
@@ -15,7 +14,7 @@ use Laravel\Passport\ClientRepository;
 class PasswordResetService
 {
     public function __construct(
-        protected UserRepositoryContract $userRepository,
+        protected UserRepository $userRepository,
         protected ClientRepository $clientRepository,
         protected PasswordResetLinkTokenRepositoryContract $passwordResetLinkTokenRepository,
         protected CredentialRevocationService $credentialRevocationService,

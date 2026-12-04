@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\BaseController;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Models\Token;
-use App\Repositories\Contracts\TokenRepositoryContract;
+use App\Repositories\Eloquent\TokenRepository;
 use App\Services\OAuthClientService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
@@ -15,7 +15,7 @@ class TokenController extends BaseController
     use HandlesInertiaResponses;
 
     public function __construct(
-        protected TokenRepositoryContract $tokenRepository,
+        protected TokenRepository $tokenRepository,
         protected OAuthClientService $oauthClientService,
     ) {}
 

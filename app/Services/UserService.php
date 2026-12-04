@@ -6,8 +6,8 @@ use App\DTOs\CreateUserDTO;
 use App\Enums\AdminRole;
 use App\Enums\UserRole;
 use App\Models\User;
-use App\Repositories\Contracts\AvatarUploadTokenRepositoryContract;
-use App\Repositories\Contracts\UserRepositoryContract;
+use App\Repositories\Eloquent\AvatarUploadTokenRepository;
+use App\Repositories\Eloquent\UserRepository;
 use App\Support\MediaFileName;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -19,8 +19,8 @@ use Illuminate\Support\Facades\Auth;
 class UserService
 {
     public function __construct(
-        protected UserRepositoryContract $userRepository,
-        protected AvatarUploadTokenRepositoryContract $avatarUploadTokenRepository,
+        protected UserRepository $userRepository,
+        protected AvatarUploadTokenRepository $avatarUploadTokenRepository,
         protected OAuthClientService $oauthClientService,
         protected CredentialRevocationService $credentialRevocationService,
         protected EmailVerificationService $emailVerificationService,

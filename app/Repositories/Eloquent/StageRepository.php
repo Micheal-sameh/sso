@@ -3,10 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Stage;
-use App\Repositories\Contracts\StageRepositoryContract;
 use Illuminate\Support\Collection;
 
-class StageRepository implements StageRepositoryContract
+class StageRepository
 {
     /**
      * List all stages ordered for display, with a count of users in each.

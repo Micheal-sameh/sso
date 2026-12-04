@@ -3,12 +3,11 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Token;
-use App\Repositories\Contracts\TokenRepositoryContract;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Laravel\Passport\RefreshToken;
 
-class TokenRepository implements TokenRepositoryContract
+class TokenRepository
 {
     /**
      * Paginate all issued tokens with their user and client relations.
