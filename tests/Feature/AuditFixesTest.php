@@ -261,6 +261,17 @@ class AuditFixesTest extends TestCase
         }
     }
 
+    public function test_membership_scope_releases_only_the_membership_code(): void
+    {
+        $user = $this->fullProfileUser();
+        Passport::actingAs($user, ['openid', 'membership'], 'api', $this->thirdPartyClient());
+
+        $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
+
+        $this->assertEqualsCanonicalizing(['sub', 'membership_code'], array_keys($data));
+        $this->assertSame($user->membership_code, $data['membership_code']);
+    }
+
     public function test_internal_clients_still_receive_the_full_profile(): void
     {
         $user = $this->fullProfileUser();

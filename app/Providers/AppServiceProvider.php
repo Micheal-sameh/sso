@@ -82,7 +82,7 @@ class AppServiceProvider extends ServiceProvider
             $subject = match (true) {
                 $request->hasSession() && $request->session()->has('mfa_user_id') => 'u'.$request->session()->get('mfa_user_id'),
                 $request->user() !== null => 'a'.$request->user()->getAuthIdentifier(),
-                $request->filled('mfa_token') => 't'.sha1((string) $request->input('mfa_token')),
+                $request->filled('mfa_token') => 't'.hash('sha256', (string) $request->input('mfa_token')),
                 default => 'ip'.$request->ip(),
             };
 
@@ -108,6 +108,7 @@ class AppServiceProvider extends ServiceProvider
             OAuthScope::OpenId->value => OAuthScope::OpenId->description(),
             OAuthScope::Profile->value => OAuthScope::Profile->description(),
             OAuthScope::Email->value => OAuthScope::Email->description(),
+            OAuthScope::Membership->value => OAuthScope::Membership->description(),
         ]);
 
         Passport::setDefaultScope([

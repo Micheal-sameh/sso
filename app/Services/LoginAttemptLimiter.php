@@ -104,7 +104,7 @@ class LoginAttemptLimiter
 
     private function scope(string $membershipCode, string $bucket): string
     {
-        return $this->normalise($membershipCode).':'.(int) Cache::get($this->epochKey($membershipCode), 0).':'.sha1($bucket);
+        return $this->normalise($membershipCode).':'.(int) Cache::get($this->epochKey($membershipCode), 0).':'.hash('sha256', $bucket);
     }
 
     private function epochKey(string $membershipCode): string
@@ -114,6 +114,6 @@ class LoginAttemptLimiter
 
     private function normalise(string $membershipCode): string
     {
-        return sha1(Str::lower(trim($membershipCode)));
+        return hash('sha256', Str::lower(trim($membershipCode)));
     }
 }

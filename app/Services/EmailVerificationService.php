@@ -16,7 +16,7 @@ class EmailVerificationService
 
     public static function hashFor(string $email): string
     {
-        return sha1(mb_strtolower(trim($email)));
+        return hash('sha256', mb_strtolower(trim($email)));
     }
 
     /**

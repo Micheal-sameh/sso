@@ -156,6 +156,7 @@ readonly class UserDTO
     public const OIDC_SCOPE_CLAIMS = [
         'profile' => ['name', 'picture', 'updated_at'],
         'email' => ['email', 'email_verified'],
+        'membership' => ['membership_code'],
     ];
 
     /**
