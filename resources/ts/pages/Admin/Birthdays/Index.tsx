@@ -37,6 +37,7 @@ export default function Index({ users, date, to, today }: IndexProps) {
     const [copiedId, setCopiedId] = useState<number | null>(null)
     const isRange = to !== null
     const isToday = !isRange && date === today
+    const view: BirthdayView = { date, isRange, isToday }
 
     const visit = (from: string, until: string | null) => {
         const params: Record<string, string> = {}
@@ -80,7 +81,7 @@ export default function Index({ users, date, to, today }: IndexProps) {
 
     return (
         <AdminLayout title={t('birthdays.title')}>
-            <BirthdayFilters date={date} to={to} today={today} rangeMode={rangeMode} setRangeMode={setRangeMode} visit={visit} />
+            <BirthdayFilters dates={{ date, to, today }} rangeMode={rangeMode} setRangeMode={setRangeMode} visit={visit} />
 
             <p className="text-ava-muted mb-3">{description}</p>
 
@@ -102,9 +103,7 @@ export default function Index({ users, date, to, today }: IndexProps) {
                                 <BirthdayRow
                                     key={user.id}
                                     user={user}
-                                    date={date}
-                                    isRange={isRange}
-                                    isToday={isToday}
+                                    view={view}
                                     copied={copiedId === user.id}
                                     onWish={() => sendWhatsApp(user)}
                                     onCopy={() => copyMessage(user)}
@@ -120,17 +119,17 @@ export default function Index({ users, date, to, today }: IndexProps) {
 }
 
 interface BirthdayFiltersProps {
-    date: string
-    to: string | null
-    today: string
+    /** The selected date (range start), the range end if any, and today's date. */
+    dates: { date: string; to: string | null; today: string }
     rangeMode: boolean
     setRangeMode: (enabled: boolean) => void
     visit: (from: string, until: string | null) => void
 }
 
 /** Date (or date range) pickers, the range switch and the back-to-today button. */
-function BirthdayFilters({ date, to, today, rangeMode, setRangeMode, visit }: BirthdayFiltersProps) {
+function BirthdayFilters({ dates, rangeMode, setRangeMode, visit }: BirthdayFiltersProps) {
     const { t } = useTranslation('admin')
+    const { date, to, today } = dates
 
     const goToDate = (newDate: string) => {
         // Keep the end of the range only while it is still after the new start.
@@ -206,18 +205,24 @@ function BirthdayFilters({ date, to, today, rangeMode, setRangeMode, visit }: Bi
     )
 }
 
-interface BirthdayRowProps {
-    user: BirthdayUser
+/** What the list is showing: the selected date (range start), and whether it is a range or today. */
+interface BirthdayView {
     date: string
     isRange: boolean
     isToday: boolean
+}
+
+interface BirthdayRowProps {
+    user: BirthdayUser
+    view: BirthdayView
     copied: boolean
     onWish: () => void
     onCopy: () => void
 }
 
-function BirthdayRow({ user, date, isRange, isToday, copied, onWish, onCopy }: BirthdayRowProps) {
+function BirthdayRow({ user, view, copied, onWish, onCopy }: BirthdayRowProps) {
     const { t } = useTranslation('admin')
+    const { date, isRange, isToday } = view
     const nextBirthday = birthdayInRange(user.date_of_birth, date)
 
     return (

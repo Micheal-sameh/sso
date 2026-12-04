@@ -85,24 +85,22 @@ export interface MembershipRow {
 
 interface MembershipPanelProps {
     title: string
-    emptyIcon: string
-    emptyMessage: string
+    /** What the card shows when there are no rows. */
+    empty: { icon: string; message: string }
     rows: MembershipRow[]
-    /** Button label for an active row (takes it away). */
-    removeLabel: string
-    /** Button label for an inactive row (grants it). */
-    addLabel: string
+    /** Button labels: `remove` for an active row (takes it away), `add` for an inactive one (grants it). */
+    labels: { add: string; remove: string }
     onToggle: (row: MembershipRow) => void
 }
 
 /** A list of things the user can be given or have taken away, such as app access or groups. */
-export function MembershipPanel({ title, emptyIcon, emptyMessage, rows, removeLabel, addLabel, onToggle }: MembershipPanelProps) {
+export function MembershipPanel({ title, empty, rows, labels, onToggle }: MembershipPanelProps) {
     return (
         <div className="col-lg-6">
             <h5 className="mb-3">{title}</h5>
 
             {rows.length === 0 ? (
-                <EmptyCard icon={emptyIcon} message={emptyMessage} />
+                <EmptyCard icon={empty.icon} message={empty.message} />
             ) : (
                 <div className="ava-card">
                     <ul className="list-group list-group-flush">
@@ -117,7 +115,7 @@ export function MembershipPanel({ title, emptyIcon, emptyMessage, rows, removeLa
                                     className={`btn btn-sm text-nowrap ${row.active ? 'btn-outline-primary' : 'btn-primary'}`}
                                     onClick={() => onToggle(row)}
                                 >
-                                    {row.active ? removeLabel : addLabel}
+                                    {row.active ? labels.remove : labels.add}
                                 </button>
                             </li>
                         ))}

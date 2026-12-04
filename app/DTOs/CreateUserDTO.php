@@ -10,8 +10,7 @@ readonly class CreateUserDTO
     public function __construct(
         public string $name,
         public ProfileDTO $profile,
-        public string $membershipCode,
-        public string $password,
+        public CredentialsDTO $credentials,
         public UserRole $role,
         public int $stageId,
     ) {}
@@ -21,8 +20,7 @@ readonly class CreateUserDTO
         return new self(
             name: $request->string('name')->toString(),
             profile: ProfileDTO::fromRequest($request),
-            membershipCode: $request->string('membership_code')->toString(),
-            password: $request->string('password')->toString(),
+            credentials: CredentialsDTO::fromRequest($request),
             role: UserRole::from($request->string('role')->toString()),
             stageId: $request->integer('stage_id'),
         );

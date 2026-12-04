@@ -4,18 +4,17 @@ import { useTranslation } from 'react-i18next'
 import FormField from '@/components/shared/FormField'
 import FormModal from '@/components/shared/FormModal'
 import TemplateTargetFields from './TemplateTargetFields'
-import type { BirthdayTemplate, Option, TemplateForm } from './types'
+import type { BirthdayTemplate, TemplateForm, TemplateTargets } from './types'
 
 interface TemplateFormModalProps {
     form: InertiaFormProps<TemplateForm>
     editing: BirthdayTemplate | null
-    stages: Option[]
-    groups: Option[]
+    targets: TemplateTargets
     onSubmit: (e: FormEvent) => void
     onClose: () => void
 }
 
-export default function TemplateFormModal({ form, editing, stages, groups, onSubmit, onClose }: TemplateFormModalProps) {
+export default function TemplateFormModal({ form, editing, targets, onSubmit, onClose }: TemplateFormModalProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
@@ -57,7 +56,7 @@ export default function TemplateFormModal({ form, editing, stages, groups, onSub
                 />
             </FormField>
 
-            <TemplateTargetFields form={form} stages={stages} groups={groups} />
+            <TemplateTargetFields form={form} targets={targets} />
 
             <div className="row g-3 align-items-end">
                 <FormField

@@ -59,8 +59,7 @@ export default function Show({ family, users }: ShowProps) {
 
     const roleCardProps = (role: FamilyRole, title: string, buttonLabel: string) => ({
         title,
-        buttonLabel,
-        onTogglePickerClick: () => togglePicker(role),
+        pickerToggle: { label: buttonLabel, onClick: () => togglePicker(role) },
         picker: pickerSlot(role),
     })
 

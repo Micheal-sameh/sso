@@ -36,8 +36,7 @@ export default function Index({ templates, stages, groups }: IndexProps) {
                 <TemplateFormModal
                     form={crud.form}
                     editing={crud.editing}
-                    stages={stages}
-                    groups={groups}
+                    targets={{ stages, groups }}
                     onSubmit={crud.submit}
                     onClose={crud.closeModal}
                 />

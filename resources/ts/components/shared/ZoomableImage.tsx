@@ -54,7 +54,12 @@ export default function ZoomableImage({ src, alt, width, height, children }: Zoo
         setOpen(true)
     }
 
-    useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, refs: { dialog: dialogRef, trigger: triggerRef, close: closeRef } })
+    useViewerWindow({
+        open,
+        size: { width, height },
+        actions: { close, setZoom, setBaseWidth },
+        refs: { dialog: dialogRef, trigger: triggerRef, close: closeRef },
+    })
     usePointerZoomAndPan(open, scrollRef, setZoom)
     useCloseOnBackdropClick(open, dialogRef, scrollRef, close)
 
@@ -144,12 +149,17 @@ function trapTabFocus(e: KeyboardEvent, dialog: HTMLElement) {
 
 interface ViewerWindowOptions {
     open: boolean
-    width: number
-    height: number
+    /** Natural size of the image, used to refit it when the window resizes. */
+    size: { width: number; height: number }
+    actions: ViewerActions
+    refs: ViewerRefs
+}
+
+/** State setters and callbacks the viewer's keyboard and resize handlers call. */
+interface ViewerActions {
     close: () => void
     setZoom: ZoomSetter
     setBaseWidth: (width: number) => void
-    refs: ViewerRefs
 }
 
 /** The viewer's dialog, the image button that opened it, and its close button. */
@@ -164,9 +174,11 @@ interface ViewerRefs {
  * and no page scrolling behind it. Focus moves to the close button when it opens and
  * returns to the trigger when it closes.
  */
-function useViewerWindow({ open, width, height, close, setZoom, setBaseWidth, refs }: ViewerWindowOptions) {
-    // Pull the refs out so the effect depends on the stable ref objects, not the
-    // `refs` wrapper, which is a new object every render.
+function useViewerWindow({ open, size, actions, refs }: ViewerWindowOptions) {
+    // Pull the values out so the effect depends on the stable values and ref objects,
+    // not the wrapper objects, which are new every render.
+    const { width, height } = size
+    const { close, setZoom, setBaseWidth } = actions
     const { dialog: dialogRef, trigger: triggerRef, close: closeRef } = refs
 
     useEffect(() => {

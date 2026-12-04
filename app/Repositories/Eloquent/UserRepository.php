@@ -94,13 +94,13 @@ class UserRepository implements UserRepositoryContract
     {
         return User::create([
             'uuid' => Str::uuid()->toString(),
-            'membership_code' => $dto->membershipCode,
+            'membership_code' => $dto->credentials->membershipCode,
             'name' => $dto->name,
             'email' => $dto->profile->email,
             'phone' => $dto->profile->phone,
             'date_of_birth' => $dto->profile->dateOfBirth,
             'gender' => $dto->profile->gender,
-            'password' => $dto->password,
+            'password' => $dto->credentials->password,
             'role' => $dto->role,
             'stage_id' => $dto->stageId,
         ]);

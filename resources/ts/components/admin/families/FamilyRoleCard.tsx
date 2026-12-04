@@ -4,21 +4,21 @@ import type { FamilyMemberSummary } from '@/types'
 
 interface FamilyRoleCardProps {
     title: string
-    buttonLabel: string
-    onTogglePickerClick: () => void
+    /** The heading's change/add button, which opens or closes the picker. */
+    pickerToggle: { label: string; onClick: () => void }
     className?: string
     picker: ReactNode
     children: ReactNode
 }
 
 /** Card frame for one family role: heading with a change/add button, the members, then the picker when open. */
-export function FamilyRoleCard({ title, buttonLabel, onTogglePickerClick, className = '', picker, children }: FamilyRoleCardProps) {
+export function FamilyRoleCard({ title, pickerToggle, className = '', picker, children }: FamilyRoleCardProps) {
     return (
         <div className={`ava-card p-3 ${className}`.trim()}>
             <div className="d-flex justify-content-between align-items-center mb-2">
                 <h5 className="mb-0">{title}</h5>
-                <button type="button" className="btn btn-sm btn-outline-primary" onClick={onTogglePickerClick}>
-                    {buttonLabel}
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={pickerToggle.onClick}>
+                    {pickerToggle.label}
                 </button>
             </div>
             {children}

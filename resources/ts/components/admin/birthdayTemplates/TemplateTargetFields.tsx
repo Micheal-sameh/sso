@@ -1,17 +1,17 @@
 import type { InertiaFormProps } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import FormField from '@/components/shared/FormField'
-import type { Option, TemplateForm } from './types'
+import type { TemplateForm, TemplateTargets } from './types'
 
 interface TemplateTargetFieldsProps {
     form: InertiaFormProps<TemplateForm>
-    stages: Option[]
-    groups: Option[]
+    targets: TemplateTargets
 }
 
 /** Stage, group and gender selects that narrow who a template applies to. */
-export default function TemplateTargetFields({ form, stages, groups }: TemplateTargetFieldsProps) {
+export default function TemplateTargetFields({ form, targets }: TemplateTargetFieldsProps) {
     const { t } = useTranslation(['admin', 'common'])
+    const { stages, groups } = targets
 
     return (
         <div className="row g-3 mb-3">

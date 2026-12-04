@@ -58,21 +58,17 @@ export function UserAccessPanels({ user, tokens, specificClients, groups }: User
 
             <MembershipPanel
                 title={t('users.specificUserAppAccess')}
-                emptyIcon="bi-shield-lock"
-                emptyMessage={t('users.noSpecificClients')}
+                empty={{ icon: 'bi-shield-lock', message: t('users.noSpecificClients') }}
                 rows={specificClients.map((client) => ({ id: client.id, name: client.app_name, active: client.has_access }))}
-                removeLabel={t('users.revokeAccess')}
-                addLabel={t('users.grantAccess')}
+                labels={{ add: t('users.grantAccess'), remove: t('users.revokeAccess') }}
                 onToggle={(row) => toggleMembership(`/admin/users/${user.id}/client-access/${row.id}`, row.active)}
             />
 
             <MembershipPanel
                 title={t('users.info.groups')}
-                emptyIcon="bi-collection"
-                emptyMessage={t('search.noGroupsCreateFirst')}
+                empty={{ icon: 'bi-collection', message: t('search.noGroupsCreateFirst') }}
                 rows={groups.map((group) => ({ id: group.id, name: group.name, active: group.is_member }))}
-                removeLabel={t('actions.remove')}
-                addLabel={t('actions.add')}
+                labels={{ add: t('actions.add'), remove: t('actions.remove') }}
                 onToggle={(row) => toggleMembership(`/admin/users/${user.id}/groups/${row.id}`, row.active)}
             />
         </div>

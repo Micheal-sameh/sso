@@ -3,6 +3,12 @@ export interface Option {
     name: string
 }
 
+/** The stages and groups a template can be narrowed to. */
+export interface TemplateTargets {
+    stages: Option[]
+    groups: Option[]
+}
+
 export interface BirthdayTemplate {
     id: number
     name: string
