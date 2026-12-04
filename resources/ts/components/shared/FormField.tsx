@@ -12,7 +12,9 @@ interface FormFieldProps {
 }
 
 /** A labelled form control with its help text and validation error underneath. */
-export default function FormField({ label, htmlFor, error, help, className = 'mb-3', children }: FormFieldProps) {
+export default function FormField(props: FormFieldProps) {
+    const { label, htmlFor, error, help, className = 'mb-3', children } = props
+
     return (
         <div className={className}>
             <label className="form-label" htmlFor={htmlFor}>
