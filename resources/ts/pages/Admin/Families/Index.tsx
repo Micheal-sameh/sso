@@ -1,12 +1,9 @@
-import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/components/layouts/AdminLayout'
-import ActionMenu from '@/components/shared/ActionMenu'
-import AddButton from '@/components/shared/AddButton'
-import { useConfirm } from '@/components/shared/ConfirmDialog'
+import { FamiliesHeaderActions, FamilyCard, FamilyTableRow } from '@/components/admin/families/FamilyListItems'
+import { useFamilyListActions } from '@/components/admin/families/useFamilyListActions'
 import DataTable from '@/components/shared/DataTable'
 import EmptyState from '@/components/shared/EmptyState'
-import RecordCardRow from '@/components/shared/RecordCardRow'
 import StatTiles from '@/components/shared/StatTiles'
 import type { Family } from '@/types'
 
@@ -17,36 +14,12 @@ interface IndexProps {
 
 export default function Index({ families, totalFamilies }: IndexProps) {
     const { t } = useTranslation(['admin', 'common'])
-    const confirm = useConfirm()
-
-    const createFamily = () => {
-        router.post('/admin/families')
-    }
-
-    const remove = async (family: Family) => {
-        if (await confirm(t('families.confirmDelete'), { confirmLabel: t('common:actions.delete') })) {
-            router.delete(`/admin/families/${family.id}`)
-        }
-    }
-
-    const requireDataUpdateAll = async () => {
-        if (await confirm(t('families.confirmRequireDataUpdateAll'), { confirmLabel: t('families.requireDataUpdateAll') })) {
-            router.post('/admin/families/require-data-update', {}, { preserveScroll: true })
-        }
-    }
+    const { open, create, remove, requireDataUpdateAll } = useFamilyListActions()
 
     return (
         <AdminLayout
             title={t('families.title')}
-            action={
-                <div className="d-flex gap-2">
-                    <button type="button" className="btn btn-outline-danger btn-sm" onClick={requireDataUpdateAll}>
-                        <i className="bi bi-exclamation-triangle" />
-                        <span className="d-none d-sm-inline ms-1">{t('families.requireDataUpdateAll')}</span>
-                    </button>
-                    <AddButton label={t('families.addFamily')} onClick={createFamily} />
-                </div>
-            }
+            action={<FamiliesHeaderActions onRequireDataUpdateAll={requireDataUpdateAll} onCreate={create} />}
         >
             <p className="text-ava-muted mb-3">{t('families.description')}</p>
 
@@ -58,58 +31,14 @@ export default function Index({ families, totalFamilies }: IndexProps) {
                 footer={families.length === 0 && <EmptyState icon="bi-house-heart" message={t('families.empty')} />}
             >
                 {families.map((family) => (
-                    <tr key={family.id} role="button" className="cursor-pointer" onClick={() => router.visit(`/admin/families/${family.id}`)}>
-                        <td className="fw-semibold">{family.father?.name ?? t('families.notSet')}</td>
-                        <td className="text-ava-muted">{family.mother?.name ?? t('families.notSet')}</td>
-                        <td className="text-ava-muted">{family.children?.length ?? 0}</td>
-                        <td className="text-nowrap" onClick={(e) => e.stopPropagation()}>
-                            <div className="d-flex align-items-center justify-content-end gap-2">
-                                <button type="button" className="btn btn-sm btn-primary" onClick={() => router.visit(`/admin/families/${family.id}`)}>
-                                    <i className="bi bi-people me-1" />
-                                    {t('families.manageMembers')}
-                                </button>
-                                <ActionMenu
-                                    items={[{ label: t('common:actions.delete'), icon: 'bi-trash', danger: true, onClick: () => remove(family) }]}
-                                />
-                            </div>
-                        </td>
-                    </tr>
+                    <FamilyTableRow key={family.id} family={family} onOpen={open} onRemove={remove} />
                 ))}
             </DataTable>
 
             {/* Card view (below md) */}
             <div className="d-md-none">
                 {families.map((family) => (
-                    <div
-                        key={family.id}
-                        className="record-card cursor-pointer"
-                        role="button"
-                        onClick={() => router.visit(`/admin/families/${family.id}`)}
-                    >
-                        <RecordCardRow label={t('families.table.father')}>
-                            <span className="text-ava-muted">{family.father?.name ?? t('families.notSet')}</span>
-                        </RecordCardRow>
-                        <RecordCardRow label={t('families.table.mother')}>
-                            <span className="text-ava-muted">{family.mother?.name ?? t('families.notSet')}</span>
-                        </RecordCardRow>
-                        <RecordCardRow label={t('families.table.children')}>
-                            <span className="text-ava-muted">{family.children?.length ?? 0}</span>
-                        </RecordCardRow>
-
-                        <div className="record-card-actions" onClick={(e) => e.stopPropagation()}>
-                            <button
-                                type="button"
-                                className="btn btn-sm btn-primary"
-                                onClick={() => router.visit(`/admin/families/${family.id}`)}
-                            >
-                                <i className="bi bi-people me-1" />
-                                {t('families.manageMembers')}
-                            </button>
-                            <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => remove(family)}>
-                                {t('common:actions.delete')}
-                            </button>
-                        </div>
-                    </div>
+                    <FamilyCard key={family.id} family={family} onOpen={open} onRemove={remove} />
                 ))}
                 {families.length === 0 && (
                     <div className="ava-card text-center text-ava-muted py-4">{t('families.empty')}</div>
