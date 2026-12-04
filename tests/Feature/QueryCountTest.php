@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\FamilyRole;
 use App\Enums\UserRole;
 use App\Models\BirthdayTemplate;
 use App\Models\ExternalSyncClient;
+use App\Models\Family;
 use App\Models\Group;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -27,10 +29,20 @@ class QueryCountTest extends MysqlFeatureTestCase
         return count(DB::getQueryLog());
     }
 
+    /**
+     * Each birthday user heads their own family (as father, with one child), so the
+     * family.father / family.mother / family.children eager loads run on every page.
+     */
     private function addBirthdayUsers(int $count, Group $group): void
     {
         for ($i = 0; $i < $count; $i++) {
-            $this->makeUser(UserRole::Admin, ['date_of_birth' => '2000-12-04'])->groups()->attach($group);
+            $family = Family::factory()->create();
+            $this->makeUser(UserRole::Admin, [
+                'date_of_birth' => '2000-12-04',
+                'family_id' => $family->id,
+                'family_role' => FamilyRole::Father,
+            ])->groups()->attach($group);
+            $this->makeUser(attributes: ['family_id' => $family->id, 'family_role' => FamilyRole::Child]);
         }
     }
 
