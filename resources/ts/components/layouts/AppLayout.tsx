@@ -20,18 +20,18 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
     // OAuth sign-in). The dashboard pages would sign them out, so they get Security and About only.
     const canAccessDashboard = auth.user != null && auth.user.role !== 'user'
 
+    const securityLink: SidebarLink = { href: '/account/mfa', label: t('nav.security'), icon: 'bi-shield-lock' }
+    const aboutLink: SidebarLink = { href: '/about', label: t('nav.about'), icon: 'bi-info-circle' }
+
     const navLinks: SidebarLink[] = canAccessDashboard
         ? [
               { href: '/account', label: t('nav.identity'), icon: 'bi-person' },
-              { href: '/account/mfa', label: t('nav.security'), icon: 'bi-shield-lock' },
+              securityLink,
               { href: '/account/my-apps', label: t('nav.myApps'), icon: 'bi-box-arrow-up-right' },
               { href: '/account/apps', label: t('nav.connectedApps'), icon: 'bi-grid' },
-              { href: '/about', label: t('nav.about'), icon: 'bi-info-circle' },
+              aboutLink,
           ]
-        : [
-              { href: '/account/mfa', label: t('nav.security'), icon: 'bi-shield-lock' },
-              { href: '/about', label: t('nav.about'), icon: 'bi-info-circle' },
-          ]
+        : [securityLink, aboutLink]
 
     const adminLink: SidebarLink = { href: '/admin/users', label: t('nav.manageSso'), icon: 'bi-speedometer2' }
 
@@ -40,13 +40,9 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
         ? [
               { href: '/account', label: t('nav.account'), icon: 'bi-person' },
               { href: '/account/my-apps', label: t('nav.home'), icon: 'bi-house-door' },
-              { href: '/account/mfa', label: t('nav.security'), icon: 'bi-shield-lock' },
+              securityLink,
           ]
-        : [
-              { href: '/account/mfa', label: t('nav.security'), icon: 'bi-shield-lock' },
-              { href: '/', label: t('nav.home'), icon: 'bi-house-door' },
-              { href: '/about', label: t('nav.about'), icon: 'bi-info-circle' },
-          ]
+        : [securityLink, { href: '/', label: t('nav.home'), icon: 'bi-house-door' }, aboutLink]
 
     const footerLinks = auth.user?.is_admin ? [adminLink] : undefined
 

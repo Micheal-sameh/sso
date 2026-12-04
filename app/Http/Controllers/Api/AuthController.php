@@ -46,11 +46,7 @@ class AuthController extends BaseController
                 response: 200,
                 description: 'Either an access token, or an MFA challenge if the account has 2FA enabled.',
                 content: new OA\JsonContent(oneOf: [
-                    new OA\Schema(properties: [
-                        new OA\Property(property: 'token', type: 'string'),
-                        new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
-                        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
-                    ]),
+                    new OA\Schema(ref: '#/components/schemas/TokenResponse'),
                     new OA\Schema(properties: [
                         new OA\Property(property: 'mfa_required', type: 'boolean', example: true),
                         new OA\Property(property: 'mfa_token', type: 'string'),
@@ -97,15 +93,7 @@ class AuthController extends BaseController
             ],
         )),
         responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Access token issued.',
-                content: new OA\JsonContent(properties: [
-                    new OA\Property(property: 'token', type: 'string'),
-                    new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
-                    new OA\Property(property: 'user', ref: '#/components/schemas/User'),
-                ]),
-            ),
+            new OA\Response(response: 200, description: 'Access token issued.', content: new OA\JsonContent(ref: '#/components/schemas/TokenResponse')),
             new OA\Response(response: 422, description: 'Invalid or expired MFA code/token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ],
     )]

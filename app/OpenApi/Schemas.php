@@ -55,6 +55,16 @@ use OpenApi\Attributes as OA;
     ],
 )]
 #[OA\Schema(
+    schema: 'TokenResponse',
+    type: 'object',
+    properties: [
+        new OA\Property(property: 'token', type: 'string'),
+        new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
+        new OA\Property(property: 'device_token', type: 'string', description: 'Send back as the X-Device-Token header on later logins'),
+        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+    ],
+)]
+#[OA\Schema(
     schema: 'PaginatedResponse',
     type: 'object',
     properties: [

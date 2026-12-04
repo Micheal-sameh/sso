@@ -96,25 +96,53 @@ export function ClientSwitches({ form, canManageUserSync }: { form: ClientFormSt
     )
 }
 
+type SelectFieldName = 'grant_type' | 'access_mode'
+
+interface SelectFieldProps<F extends SelectFieldName> {
+    form: ClientFormState
+    field: F
+    label: string
+    options: { value: ClientForm[F]; label: string }[]
+    children?: ReactNode
+}
+
+/** A labelled select bound to one of the form's choice fields; children render below it. */
+function SelectField<F extends SelectFieldName>({ form, field, label, options, children }: SelectFieldProps<F>) {
+    return (
+        <div className="mb-3">
+            <label className="form-label" htmlFor={field}>{label}</label>
+            <select
+                id={field}
+                className="form-select"
+                value={form.data[field]}
+                onChange={(e) => form.setData((data) => ({ ...data, [field]: e.target.value as ClientForm[F] }))}
+            >
+                {options.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+            </select>
+            {children}
+        </div>
+    )
+}
+
 /** Grant type and public-client choices; only offered when registering a new client. */
 export function GrantTypeFields({ form }: { form: ClientFormState }) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
         <>
-            <div className="mb-3">
-                <label className="form-label" htmlFor="grant_type">{t('clients.modal.grantType')}</label>
-                <select
-                    id="grant_type"
-                    className="form-select"
-                    value={form.data.grant_type}
-                    onChange={(e) => form.setData('grant_type', e.target.value as ClientForm['grant_type'])}
-                >
-                    <option value="authorization_code">{t('clients.modal.grantTypeAuthCode')}</option>
-                    <option value="implicit">{t('clients.modal.grantTypeImplicit')}</option>
-                </select>
+            <SelectField
+                form={form}
+                field="grant_type"
+                label={t('clients.modal.grantType')}
+                options={[
+                    { value: 'authorization_code', label: t('clients.modal.grantTypeAuthCode') },
+                    { value: 'implicit', label: t('clients.modal.grantTypeImplicit') },
+                ]}
+            >
                 <p className="text-ava-muted text-tiny mt-1 mb-0">{t('clients.modal.grantTypeHelp')}</p>
-            </div>
+            </SelectField>
 
             {form.data.grant_type === 'authorization_code' && (
                 <div className="form-check form-switch mb-3">
@@ -131,22 +159,20 @@ export function AccessModeSelect({ form }: { form: ClientFormState }) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <div className="mb-3">
-            <label className="form-label" htmlFor="access_mode">{t('clients.modal.whoCanAuthenticate')}</label>
-            <select
-                id="access_mode"
-                className="form-select"
-                value={form.data.access_mode}
-                onChange={(e) => form.setData('access_mode', e.target.value as ClientForm['access_mode'])}
-            >
-                <option value="all">{t('targeting.all')}</option>
-                <option value="stage">{t('targeting.stage')}</option>
-                <option value="specific">{t('targeting.specific')}</option>
-                <option value="group">{t('targeting.group')}</option>
-                <option value="all_except_users">{t('targeting.allExceptUsers')}</option>
-            </select>
+        <SelectField
+            form={form}
+            field="access_mode"
+            label={t('clients.modal.whoCanAuthenticate')}
+            options={[
+                { value: 'all', label: t('targeting.all') },
+                { value: 'stage', label: t('targeting.stage') },
+                { value: 'specific', label: t('targeting.specific') },
+                { value: 'group', label: t('targeting.group') },
+                { value: 'all_except_users', label: t('targeting.allExceptUsers') },
+            ]}
+        >
             <FieldError error={form.errors.access_mode} />
-        </div>
+        </SelectField>
     )
 }
 

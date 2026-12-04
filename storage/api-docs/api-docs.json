@@ -53,19 +53,7 @@
                                 "schema": {
                                     "oneOf": [
                                         {
-                                            "properties": {
-                                                "token": {
-                                                    "type": "string"
-                                                },
-                                                "token_type": {
-                                                    "type": "string",
-                                                    "example": "Bearer"
-                                                },
-                                                "user": {
-                                                    "$ref": "#/components/schemas/User"
-                                                }
-                                            },
-                                            "type": "object"
+                                            "$ref": "#/components/schemas/TokenResponse"
                                         },
                                         {
                                             "properties": {
@@ -138,19 +126,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "token": {
-                                            "type": "string"
-                                        },
-                                        "token_type": {
-                                            "type": "string",
-                                            "example": "Bearer"
-                                        },
-                                        "user": {
-                                            "$ref": "#/components/schemas/User"
-                                        }
-                                    },
-                                    "type": "object"
+                                    "$ref": "#/components/schemas/TokenResponse"
                                 }
                             }
                         }
@@ -189,97 +165,6 @@
                     },
                     "401": {
                         "description": "Unauthenticated"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/cmc-posts": {
-            "get": {
-                "tags": [
-                    "CMC Posts"
-                ],
-                "summary": "List CMC posts (paginated, newest first)",
-                "operationId": "ffe1e641d17204e4769ad878bc984161",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "allOf": [
-                                        {
-                                            "$ref": "#/components/schemas/PaginatedResponse"
-                                        },
-                                        {
-                                            "properties": {
-                                                "data": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "$ref": "#/components/schemas/CmcPost"
-                                                    }
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/cmc-posts/{cmcPost}": {
-            "get": {
-                "tags": [
-                    "CMC Posts"
-                ],
-                "summary": "Get a single CMC post",
-                "operationId": "bfa63206fac33cdbe3ac912676104e0e",
-                "parameters": [
-                    {
-                        "name": "cmcPost",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/CmcPost"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not found"
                     }
                 },
                 "security": [
@@ -348,210 +233,6 @@
                     },
                     "404": {
                         "description": "Token not found or not owned by this user"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/home": {
-            "get": {
-                "tags": [
-                    "Home"
-                ],
-                "summary": "Dashboard data (Coptic date + recent CMC posts)",
-                "operationId": "d65ef76cbb32ae304c5a24c525b95adb",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "coptic": {
-                                            "$ref": "#/components/schemas/CopticDate"
-                                        },
-                                        "recent_posts": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/CmcPost"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/notifications": {
-            "get": {
-                "tags": [
-                    "Notifications"
-                ],
-                "summary": "List notifications addressed to the current user (paginated)",
-                "operationId": "6d56a555955089a73fdf3f7229e8ead8",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "allOf": [
-                                        {
-                                            "$ref": "#/components/schemas/PaginatedResponse"
-                                        },
-                                        {
-                                            "properties": {
-                                                "data": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "$ref": "#/components/schemas/Notification"
-                                                    }
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/notifications/{notification}/read": {
-            "post": {
-                "tags": [
-                    "Notifications"
-                ],
-                "summary": "Mark one notification as read",
-                "operationId": "72e815431bf7f79bc33df9bcc2d4d957",
-                "parameters": [
-                    {
-                        "name": "notification",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Marked as read.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not found"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/notifications/read-all": {
-            "post": {
-                "tags": [
-                    "Notifications"
-                ],
-                "summary": "Mark every notification as read",
-                "operationId": "fc83170240b5026140e1ab9ffc095173",
-                "responses": {
-                    "200": {
-                        "description": "All marked as read.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/notifications/read-many": {
-            "post": {
-                "tags": [
-                    "Notifications"
-                ],
-                "summary": "Mark specific notifications as read",
-                "operationId": "8795cd0b503a0d33c5dc352f12bcf5e7",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "ids"
-                                ],
-                                "properties": {
-                                    "ids": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "integer"
-                                        }
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Marked as read.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error"
                     }
                 },
                 "security": [
@@ -941,7 +622,8 @@
                     },
                     "email": {
                         "type": "string",
-                        "format": "email"
+                        "format": "email",
+                        "nullable": true
                     },
                     "phone": {
                         "type": "string",
@@ -983,9 +665,6 @@
                         "type": "integer"
                     },
                     "can_manage_admin_access": {
-                        "type": "boolean"
-                    },
-                    "can_manage_cmc_posts": {
                         "type": "boolean"
                     },
                     "stage": {
@@ -1031,92 +710,21 @@
                 },
                 "type": "object"
             },
-            "CmcPost": {
+            "TokenResponse": {
                 "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "text": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "image_url": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "url": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "url_title": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "url_description": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "url_image": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "creator": {
-                        "properties": {
-                            "id": {
-                                "type": "integer"
-                            },
-                            "name": {
-                                "type": "string"
-                            }
-                        },
-                        "type": "object",
-                        "nullable": true
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "example": "21 Aug 2026, 14:05"
-                    }
-                },
-                "type": "object"
-            },
-            "Notification": {
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "message": {
+                    "token": {
                         "type": "string"
                     },
-                    "image_url": {
+                    "token_type": {
                         "type": "string",
-                        "nullable": true
+                        "example": "Bearer"
                     },
-                    "is_read": {
-                        "type": "boolean"
+                    "device_token": {
+                        "description": "Send back as the X-Device-Token header on later logins",
+                        "type": "string"
                     },
-                    "created_at": {
-                        "type": "string",
-                        "example": "2 hours ago"
-                    },
-                    "cmc_post_id": {
-                        "type": "integer",
-                        "nullable": true
-                    }
-                },
-                "type": "object"
-            },
-            "CopticDate": {
-                "properties": {
-                    "date": {
-                        "type": "string",
-                        "example": "14 Mesori 1742",
-                        "nullable": true
-                    },
-                    "commemorations": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
+                    "user": {
+                        "$ref": "#/components/schemas/User"
                     }
                 },
                 "type": "object"
@@ -1168,18 +776,8 @@
             "description": "First-party mobile login (membership code + password), no OAuth consent screen."
         },
         {
-            "name": "CMC Posts"
-        },
-        {
             "name": "Connected Apps",
             "description": "Third-party OAuth clients the user has authorized."
-        },
-        {
-            "name": "Home",
-            "description": "Dashboard: today's Coptic date/synaxarium and the latest CMC posts."
-        },
-        {
-            "name": "Notifications"
         },
         {
             "name": "Password Reset",
