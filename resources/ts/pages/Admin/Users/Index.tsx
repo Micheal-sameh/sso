@@ -38,10 +38,8 @@ export default function Index({ users, stages, filters }: IndexProps) {
 
     const itemProps = (user: User): UserListItemProps => ({
         user,
-        isSelf: user.id === ownId,
-        canManageAdminAccess,
-        checked: selection.selected.includes(user.id),
-        onToggleSelected: selection.toggleSelected,
+        access: { isSelf: user.id === ownId, canManageAdminAccess },
+        selection: { checked: selection.selected.includes(user.id), toggle: selection.toggleSelected },
         actions,
     })
 

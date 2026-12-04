@@ -13,20 +13,31 @@ import type { UserRowActions } from './useUserListActions'
 /** Props shared by the table row (md and up) and the card (below md). */
 export interface UserListItemProps {
     user: User
+    access: UserItemAccess
+    selection: UserItemSelection
+    actions: UserRowActions
+}
+
+/** What the signed-in admin may do to this row. */
+export interface UserItemAccess {
     /** The row is the signed-in admin's own account. */
     isSelf: boolean
     canManageAdminAccess: boolean
+}
+
+/** The row's bulk-selection checkbox state. */
+export interface UserItemSelection {
     checked: boolean
-    onToggleSelected: (id: number) => void
-    actions: UserRowActions
+    toggle: (id: number) => void
 }
 
 function AdminAccessBadge({ user }: { user: User }) {
     return <StatusBadge status={user.is_admin ? 'enabled' : 'disabled'} />
 }
 
-export function UserTableRow({ user, isSelf, canManageAdminAccess, checked, onToggleSelected, actions }: UserListItemProps) {
+export function UserTableRow({ user, access, selection, actions }: UserListItemProps) {
     const { t } = useTranslation('admin')
+    const { isSelf, canManageAdminAccess } = access
 
     const adminAccessItem = {
         label: user.is_admin ? t('actions.revokeAdmin') : t('actions.grantAdmin'),
@@ -57,10 +68,10 @@ export function UserTableRow({ user, isSelf, canManageAdminAccess, checked, onTo
                     type="checkbox"
                     className="form-check-input"
                     aria-label={t('users.bulk.selectUser', { name: user.name })}
-                    checked={checked}
+                    checked={selection.checked}
                     disabled={isSelf}
                     title={isSelf ? t('users.bulk.ownAccountSkipped') : undefined}
-                    onChange={() => onToggleSelected(user.id)}
+                    onChange={() => selection.toggle(user.id)}
                 />
             </td>
             <td>
@@ -79,8 +90,9 @@ export function UserTableRow({ user, isSelf, canManageAdminAccess, checked, onTo
     )
 }
 
-export function UserCard({ user, isSelf, canManageAdminAccess, checked, onToggleSelected, actions }: UserListItemProps) {
+export function UserCard({ user, access, selection, actions }: UserListItemProps) {
     const { t } = useTranslation('admin')
+    const { isSelf, canManageAdminAccess } = access
 
     return (
         <div className="record-card cursor-pointer" {...rowLinkHost}>
@@ -92,9 +104,9 @@ export function UserCard({ user, isSelf, canManageAdminAccess, checked, onToggle
                         type="checkbox"
                         className="form-check-input mt-0"
                         aria-label={t('users.bulk.selectUser', { name: user.name })}
-                        checked={checked}
+                        checked={selection.checked}
                         disabled={isSelf}
-                        onChange={() => onToggleSelected(user.id)}
+                        onChange={() => selection.toggle(user.id)}
                     />
                 }
             />

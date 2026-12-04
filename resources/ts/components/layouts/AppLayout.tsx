@@ -52,8 +52,7 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
 
     return (
         <LayoutShell
-            groups={[{ id: 'main', label: '', links: navLinks }]}
-            footerLinks={footerLinks}
+            sidebar={{ groups: [{ id: 'main', label: '', links: navLinks }], footerLinks }}
             header={title && <h3 className="mb-4">{title}</h3>}
             leading={<PullToRefresh />}
             bottomNav={<BottomNav links={bottomNavLinks} />}

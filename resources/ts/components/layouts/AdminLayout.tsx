@@ -51,7 +51,7 @@ export default function AdminLayout({ children, title, action }: AdminLayoutProp
     )
 
     return (
-        <LayoutShell groups={navGroups} footerLinks={[accountLink]} header={header}>
+        <LayoutShell sidebar={{ groups: navGroups, footerLinks: [accountLink] }} header={header}>
             {children}
         </LayoutShell>
     )
