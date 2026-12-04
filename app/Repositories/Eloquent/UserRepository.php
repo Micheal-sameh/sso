@@ -72,10 +72,16 @@ class UserRepository
     {
         return User::query()
             ->with(['roles.permissions', 'permissions', 'stage', 'groups', 'mfa', 'media', 'family.father', 'family.mother', 'family.children'])
-            ->whereHas('roles', fn ($query) => $query->whereIn('name', [
-                AdminRole::SuperAdmin->value,
-                AdminRole::Admin->value,
-            ]))
+            // A whereIn on the primary key, fed by model_has_roles (whose primary key
+            // leads with role_id), instead of a correlated whereHas that runs a
+            // subquery for every user row. The search LIKEs below then only touch
+            // the handful of admin rows rather than scanning the whole users table.
+            ->whereIn('users.id', fn ($query) => $query
+                ->select('mhr.'.config('permission.column_names.model_morph_key'))
+                ->from(config('permission.table_names.model_has_roles').' as mhr')
+                ->join(config('permission.table_names.roles').' as r', 'r.id', '=', 'mhr.role_id')
+                ->where('mhr.model_type', (new User)->getMorphClass())
+                ->whereIn('r.name', [AdminRole::SuperAdmin->value, AdminRole::Admin->value]))
             ->when($search, fn ($query) => $query->where(
                 fn ($q) => $q->where('name', 'like', $this->likeTerm($search))
                     ->orWhere('email', 'like', $this->likeTerm($search))
