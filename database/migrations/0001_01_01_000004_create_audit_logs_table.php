@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('ip_address')->nullable();
             $table->text('user_agent')->nullable();
             $table->timestamps();
+
+            $table->index(['model_type', 'model_id']);
         });
     }
 
