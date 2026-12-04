@@ -206,11 +206,33 @@ class ExternalUserSyncService
      */
     private function syncGroups(User $user, array $names): void
     {
+        // Names that differ only in case are one group; without this, a new name
+        // sent twice ('Choir', 'choir') would miss the lookup and be created twice.
+        $names = collect($names)->unique(fn (string $name) => mb_strtolower($name))->values()->all();
+
+        // One lookup for every name instead of a firstOrCreate per group. Keyed
+        // case-insensitively, as the column's collation matches names.
+        $existing = Group::query()->whereIn('name', $names)->get(['id', 'name'])
+            ->keyBy(fn (Group $group) => mb_strtolower($group->name));
+
         $groupIds = collect($names)
-            ->map(fn (string $name) => Group::firstOrCreate(['name' => $name])->id)
+            ->map(fn (string $name) => $existing->get(mb_strtolower($name))?->id
+                ?? Group::create(['name' => $name])->id)
+            ->unique()
             ->all();
 
-        $user->groups()->sync($groupIds);
+        // sync() inserts new memberships one row at a time; attach() takes them in one insert.
+        $current = $user->groups()->pluck('groups.id')->all();
+        $toDetach = array_diff($current, $groupIds);
+        $toAttach = array_diff($groupIds, $current);
+
+        if ($toDetach !== []) {
+            $user->groups()->detach($toDetach);
+        }
+
+        if ($toAttach !== []) {
+            $user->groups()->attach($toAttach);
+        }
     }
 
     /**

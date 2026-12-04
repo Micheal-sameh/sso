@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\BirthdayTemplate;
+use App\Models\ExternalSyncClient;
 use App\Models\Group;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Tests\MysqlFeatureTestCase;
 
 /**
@@ -72,6 +74,26 @@ class QueryCountTest extends MysqlFeatureTestCase
         $queries = $this->queriesDuring(fn () => $update('Renamed'));
 
         $this->assertLessThanOrEqual(10, $queries);
+    }
+
+    public function test_external_sync_does_not_query_per_group(): void
+    {
+        Notification::fake();
+        $client = $this->thirdPartyClient('Partner');
+        ExternalSyncClient::setAllowed($client->getKey(), true);
+        $sync = fn (string $code, array $groups) => $this->postJson('/api/external/users/sync', [
+            'client_id' => $client->getKey(), 'client_secret' => $client->plainSecret,
+            'membership_code' => $code, 'name' => 'Member', 'stage' => 'S1', 'groups' => $groups,
+        ])->assertSuccessful();
+        // Warm up once so one-off lookups (column listing, stage creation) don't count.
+        $sync('WARM', ['w']);
+        Group::factory()->create(['name' => 'existing']);
+
+        $few = $this->queriesDuring(fn () => $sync('A-1', ['existing', 'new-1']));
+        $many = $this->queriesDuring(fn () => $sync('A-2', ['existing', 'new-2', 'existing-2', 'x', 'y', 'z']));
+
+        // Only the creation of each missing group may add queries; lookups and memberships are batched.
+        $this->assertSame($few + 4, $many);
     }
 
     public function test_client_password_reset_looks_up_only_the_email(): void
