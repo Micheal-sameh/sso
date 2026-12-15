@@ -32,7 +32,10 @@ RUN --mount=type=cache,target=/tmp/cache composer install \
         --prefer-dist \
         --ignore-platform-req=ext-exif
 COPY . .
-RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
+RUN composer dump-autoload --optimize --no-dev --classmap-authoritative \
+    # Record which composer.lock this vendor/ was built from, so the entrypoint
+    # doesn't re-run a full `composer install` on every fresh container.
+    && md5sum composer.lock | cut -d' ' -f1 > vendor/.composer-lock-hash
 
 ########################################
 # 3) Runtime image: php-fpm + the Laravel scheduler, managed by supervisor
