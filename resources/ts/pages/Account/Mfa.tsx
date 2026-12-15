@@ -1,16 +1,17 @@
 import { useTranslation } from 'react-i18next'
-import { MfaSetupCard, MfaStatusCard, RecoveryCodesCard, OtpCodeForm, useMfaDisable, useMfaSetup, useRecoveryCodes } from '@/features/account'
+import { PasskeysCard, MfaSetupCard, MfaStatusCard, RecoveryCodesCard, OtpCodeForm, useMfaDisable, useMfaSetup, useRecoveryCodes } from '@/features/account'
 import AppLayout from '@/shared/layouts/AppLayout'
-import type { UserMfa } from '@/types'
+import type { PasskeySummary, UserMfa } from '@/types'
 
 interface MfaProps {
     mfa: UserMfa | null
     qrCodeSvg?: string
     secret?: string
     recoveryCodes?: string[] | null
+    passkeys: PasskeySummary[]
 }
 
-export default function Mfa({ mfa, qrCodeSvg, secret, recoveryCodes }: MfaProps) {
+export default function Mfa({ mfa, qrCodeSvg, secret, recoveryCodes, passkeys }: MfaProps) {
     const { t } = useTranslation('account')
     // State lives here, not in the conditionally rendered cards, so it survives them unmounting.
     const setup = useMfaSetup(qrCodeSvg, secret)
@@ -28,6 +29,8 @@ export default function Mfa({ mfa, qrCodeSvg, secret, recoveryCodes }: MfaProps)
                 </div>
 
                 <div className="col-lg-8">
+                    <PasskeysCard passkeys={passkeys} />
+
                     {!mfa?.is_enabled && <MfaSetupCard setup={setup} qrCodeSvg={qrCodeSvg} secret={secret} />}
 
                     {mfa?.is_enabled && (

@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next'
-import { AuthHeading, AuthLogo, PasswordInput, TurnstileField, useTurnstileForm } from '@/features/auth'
+import { AuthHeading, AuthLogo, PasskeyLoginButton, PasswordInput, TurnstileField, useTurnstileForm } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
 import FormField from '@/shared/ui/FormField'
 
@@ -86,6 +86,8 @@ export default function Login({ client }: LoginProps) {
                     <i className="bi bi-arrow-right ms-2 rtl-flip" />
                 </button>
             </form>
+
+            <PasskeyLoginButton remember={() => form.data.remember} />
 
             <p className="text-center text-ava-muted text-tiny mt-4 mb-0">
                 {t('login.needHelp')}{' '}

@@ -28,7 +28,10 @@ class RestrictByHost
     ];
 
     /** Reachable on the auth host only as part of an OAuth sign-in. */
-    private const AUTH_HOST_OAUTH_ONLY = ['login', 'account/mfa/*'];
+    private const AUTH_HOST_OAUTH_ONLY = [
+        'login', 'account/mfa', 'account/mfa/*',
+        'passkeys/login', 'passkeys/login/options', 'user/passkeys', 'user/passkeys/*',
+    ];
 
     public function handle(Request $request, Closure $next): Response
     {

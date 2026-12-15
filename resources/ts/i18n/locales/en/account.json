@@ -89,5 +89,18 @@
     "revokeConfirm": "Revoke access for {{name}}?",
     "revoke": "Revoke",
     "expires": "Expires {{date}}"
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "subtitle": "Sign in with Face ID, Touch ID or your device PIN instead of your membership code, password and authenticator code. A passkey works in all your Ava Rewase apps on this device.",
+    "nameLabel": "Device name",
+    "add": "Add passkey",
+    "adding": "Adding…",
+    "remove": "Remove",
+    "removeConfirm": "Remove the passkey \"{{name}}\"? You will not be able to sign in with it any more.",
+    "lastUsed": "Last used {{date}}",
+    "neverUsed": "Not used yet",
+    "unsupported": "This browser does not support passkeys.",
+    "failed": "The passkey could not be added. Try again."
   }
 }

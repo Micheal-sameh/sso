@@ -107,6 +107,13 @@ export type SharedUser = Pick<
     'id' | 'name' | 'email' | 'membership_code' | 'avatar' | 'role' | 'is_admin' | 'can_manage_admin_access'
 >
 
+export interface PasskeySummary {
+    id: number
+    name: string
+    last_used_at: string | null
+    created_at: string | null
+}
+
 export interface UserMfa {
     id: number
     is_enabled: boolean

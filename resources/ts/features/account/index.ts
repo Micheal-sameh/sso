@@ -1,5 +1,6 @@
 export { default as AccountDetails } from './AccountDetails'
 export { default as ChangePasswordModal } from './ChangePasswordModal'
+export { default as PasskeysCard } from './PasskeysCard'
 export { default as ProfileHeaderCard } from './ProfileHeaderCard'
 export * from './ProfileHeaderCard'
 export * from './ProfileSidePanels'

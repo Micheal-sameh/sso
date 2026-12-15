@@ -92,6 +92,36 @@ class HostSplitTest extends TestCase
         $this->on(self::ACCOUNTS, '/oauth/authorize')->assertNotFound();
     }
 
+    public function test_passkey_sign_in_is_available_on_the_auth_host_when_sent_from_an_app(): void
+    {
+        $this->fromOAuth()->getJson('http://'.self::AUTH.'/passkeys/login/options')
+            ->assertOk()
+            ->assertJsonStructure(['options' => ['challenge']]);
+    }
+
+    public function test_passkey_sign_in_is_not_offered_on_the_auth_host_when_opened_directly(): void
+    {
+        $this->on(self::AUTH, '/passkeys/login/options')
+            ->assertRedirect('http://'.self::ACCOUNTS.'/passkeys/login/options');
+    }
+
+    public function test_passkey_sign_in_is_available_on_the_accounts_host(): void
+    {
+        $this->getJson('http://'.self::ACCOUNTS.'/passkeys/login/options')->assertOk();
+    }
+
+    public function test_the_mfa_and_passkey_setup_pages_stay_on_the_auth_host_during_an_app_sign_in(): void
+    {
+        // A signed-out visitor is bounced to the login page on the same host,
+        // not off to the accounts host, so a plain user can enrol mid-flow.
+        $this->fromOAuth()->on(self::AUTH, '/account/mfa')->assertRedirect('http://'.self::AUTH.'/login');
+    }
+
+    public function test_the_mfa_page_opened_directly_on_the_auth_host_goes_to_the_accounts_host(): void
+    {
+        $this->on(self::AUTH, '/account/mfa')->assertRedirect('http://'.self::ACCOUNTS.'/account/mfa');
+    }
+
     public function test_split_is_off_when_hosts_are_not_configured(): void
     {
         config(['app.auth_host' => null, 'app.accounts_host' => null]);

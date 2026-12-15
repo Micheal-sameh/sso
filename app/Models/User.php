@@ -18,15 +18,17 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements HasMedia
+class User extends Authenticatable implements HasMedia, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasAuditLog, HasCreatedUpdatedBy, HasFactory, HasRoles, InteractsWithMedia, Notifiable, SoftDeletes;
+    use HasApiTokens, HasAuditLog, HasCreatedUpdatedBy, HasFactory, HasRoles, InteractsWithMedia, Notifiable, PasskeyAuthenticatable, SoftDeletes;
 
     protected $fillable = [
         'uuid',
@@ -118,6 +120,12 @@ class User extends Authenticatable implements HasMedia
     }
 
     /** Where this user lands after signing in or opening "/". */
+    /** Shown by the phone/browser's passkey picker instead of an e-mail address (many accounts have none). */
+    public function getPasskeyUsername(): string
+    {
+        return (string) $this->membership_code;
+    }
+
     public function homeRoute(): string
     {
         return $this->canAccessDashboard() ? 'account.my-apps' : 'welcome';

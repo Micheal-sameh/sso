@@ -16,6 +16,7 @@ export const router = {
     visit: vi.fn(),
     post: vi.fn(),
     reload: vi.fn(),
+    delete: vi.fn(),
 }
 
 export const formPost = vi.fn()

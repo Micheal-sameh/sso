@@ -8,6 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureMfaEnabled
 {
+    /** Session key holding the id of the user who signed in with a passkey. */
+    public const PASSKEY_SESSION_KEY = 'passkey_user_id';
+
     /**
      * Block access to protected routes for authenticated users who haven't
      * enabled MFA yet, when MFA is required app-wide (config('mfa.required')).
@@ -17,6 +20,13 @@ class EnsureMfaEnabled
         $user = $request->user();
 
         if (! config('mfa.required') || ! $user || ($user->mfa?->is_enabled ?? false)) {
+            return $next($request);
+        }
+
+        // A passkey sign-in is already two factors (device + biometric/PIN), so it
+        // satisfies the requirement without the authenticator app. Keyed to the user
+        // id so switching to another account in the same session doesn't inherit it.
+        if ($request->hasSession() && (int) $request->session()->get(self::PASSKEY_SESSION_KEY) === $user->id) {
             return $next($request);
         }
 

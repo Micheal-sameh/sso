@@ -20,7 +20,24 @@ class MfaSettingsController extends BaseController
 
     public function show(): Response
     {
-        return $this->inertia('Account/Mfa', $this->mfaService->getSetupData(Auth::user()));
+        return $this->inertia('Account/Mfa', $this->mfaService->getSetupData(Auth::user()) + [
+            'passkeys' => $this->passkeys(),
+        ]);
+    }
+
+    /** @return list<array{id: int, name: string, last_used_at: ?string, created_at: ?string}> */
+    private function passkeys(): array
+    {
+        return Auth::user()->passkeys()
+            ->latest()
+            ->get(['id', 'name', 'last_used_at', 'created_at'])
+            ->map(fn ($passkey) => [
+                'id' => $passkey->id,
+                'name' => $passkey->name,
+                'last_used_at' => $passkey->last_used_at?->toIso8601String(),
+                'created_at' => $passkey->created_at?->toIso8601String(),
+            ])
+            ->all();
     }
 
     public function enable(): RedirectResponse
