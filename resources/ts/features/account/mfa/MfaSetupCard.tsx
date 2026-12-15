@@ -77,10 +77,7 @@ function VerifyStep({ setup }: { setup: MfaSetup }) {
             <div className="flex-grow-1">
                 <h6 className="mb-2">{t('mfa.verifyConnection')}</h6>
                 <p className="text-ava-muted small mb-3">{t('mfa.verifyConnectionHint')}</p>
-                <OtpCodeForm form={setup.confirmForm} onSubmit={setup.confirmEnable} buttonClassName="btn btn-primary">
-                    <i className="bi bi-unlock me-1" />
-                    {t('mfa.enableTwoFactor')}
-                </OtpCodeForm>
+                <OtpCodeForm form={setup.confirmForm} onSubmit={setup.confirmEnable} />
             </div>
         </div>
     )

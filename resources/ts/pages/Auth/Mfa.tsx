@@ -42,10 +42,13 @@ export default function Mfa() {
                 )}
                 {form.errors.code && <div className="text-danger small mb-3">{form.errors.code}</div>}
 
-                <button type="submit" className="btn btn-primary w-100 mb-3 d-flex align-items-center justify-content-center gap-2" disabled={form.processing}>
-                    {t('mfa.verifyCode')}
-                    <i className="bi bi-arrow-right" />
-                </button>
+                {/* Authenticator codes submit by themselves; only recovery codes (no fixed length) need the button. */}
+                {mode === 'recovery' && (
+                    <button type="submit" className="btn btn-primary w-100 mb-3 d-flex align-items-center justify-content-center gap-2" disabled={form.processing}>
+                        {t('mfa.verifyCode')}
+                        <i className="bi bi-arrow-right" />
+                    </button>
+                )}
             </form>
 
             <div className="text-center">

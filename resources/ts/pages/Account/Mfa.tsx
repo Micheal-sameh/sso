@@ -36,9 +36,7 @@ export default function Mfa({ mfa, qrCodeSvg, secret, recoveryCodes }: MfaProps)
                             <div className="p-4">
                                 <h5 className="mb-2">{t('mfa.disableTitle')}</h5>
                                 <p className="text-ava-muted small mb-3">{t('mfa.disableSubtitle')}</p>
-                                <OtpCodeForm form={disableForm} onSubmit={disable} buttonClassName="btn btn-outline-primary">
-                                    {t('mfa.disable2fa')}
-                                </OtpCodeForm>
+                                <OtpCodeForm form={disableForm} onSubmit={disable} />
                             </div>
                         </div>
                     )}

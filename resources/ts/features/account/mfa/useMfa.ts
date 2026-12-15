@@ -11,8 +11,8 @@ export function useMfaSetup(qrCodeSvg: string | undefined, secret: string | unde
         router.post('/account/mfa/enable', {}, { onSuccess: () => setStep(2) })
     }
 
-    const confirmEnable = (e: FormEvent) => {
-        e.preventDefault()
+    const confirmEnable = (e?: FormEvent) => {
+        e?.preventDefault()
         confirmForm.post('/account/mfa/confirm')
     }
 
@@ -30,8 +30,8 @@ export type MfaSetup = ReturnType<typeof useMfaSetup>
 export function useMfaDisable() {
     const disableForm = useForm({ code: '' })
 
-    const disable = (e: FormEvent) => {
-        e.preventDefault()
+    const disable = (e?: FormEvent) => {
+        e?.preventDefault()
         disableForm.post('/account/mfa/disable')
     }
 
