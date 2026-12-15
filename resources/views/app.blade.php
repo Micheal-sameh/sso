@@ -12,7 +12,9 @@
     <title inertia>{{ config('app.name', 'Ava Rewase Auth') }}</title>
 
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#343a40">
+    {{-- Matches --ava-primary (light) and --ava-bg (dark) in tokens.css. --}}
+    <meta name="theme-color" content="#343a40" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1b201f" media="(prefers-color-scheme: dark)">
 
     {{-- iOS: Safari ignores the web manifest's own install/standalone hints --}}
     <meta name="mobile-web-app-capable" content="yes">

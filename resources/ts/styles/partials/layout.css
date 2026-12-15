@@ -2,6 +2,7 @@
 
 .auth-wrapper {
     min-height: 100vh;
+    min-height: 100dvh;
     background:
         radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--ava-gold) 12%, transparent), transparent 40%),
         radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--ava-secondary) 12%, transparent), transparent 40%),
@@ -9,7 +10,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    /* Keep the card clear of the notch / home indicator (iPhone standalone PWA). */
+    padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));
 }
 .auth-card {
     width: 100%;
@@ -24,6 +26,7 @@
 
 .welcome-page {
     min-height: 100vh;
+    min-height: 100dvh;
     background: var(--ava-bg);
 }
 .welcome-header {
@@ -45,9 +48,9 @@
 
 .toast-popup-wrapper {
     position: fixed;
-    top: 16px;
-    right: 16px;
-    left: 16px;
+    top: calc(16px + var(--safe-top));
+    right: calc(16px + var(--safe-right));
+    left: calc(16px + var(--safe-left));
     z-index: 1090;
     display: flex;
     justify-content: flex-end;
@@ -86,6 +89,8 @@
     left: 0;
     padding-top: var(--safe-top);
     padding-left: var(--safe-left);
+    /* Last link must clear the home indicator. */
+    padding-bottom: var(--safe-bottom);
     overflow-x: hidden;
     overflow-y: auto;
     flex-shrink: 0;
