@@ -82,6 +82,12 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->singleton(PasskeyLoginResponse::class, PasskeyLoginResponseImpl::class);
 
+        // Passkey endpoints. A guessed passkey is worthless (it needs a signature from the
+        // device), so this only guards against floods; it is generous because many people
+        // often share one public IP (church Wi-Fi, mobile carrier NAT).
+        RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(60)
+            ->by($request->user()?->getAuthIdentifier() ?: 'passkey-ip:'.$request->ip()));
+
         // 30 requests/second per authenticated user, falling back to per-IP
         // for unauthenticated requests.
         RateLimiter::for('per-second', function (Request $request) {

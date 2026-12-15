@@ -1,5 +1,9 @@
 @php
     $locale = app()->getLocale();
+    // The auth host redirects everything but the OAuth flow to the accounts host, so an app
+    // installed from it would leave its own origin on launch. Only offer install elsewhere.
+    $authHost = strtolower((string) config('app.auth_host'));
+    $installable = $authHost === '' || strtolower(request()->getHost()) !== $authHost;
     $direction = $locale === 'ar' ? 'rtl' : 'ltr';
 @endphp
 <!DOCTYPE html>
@@ -11,26 +15,32 @@
 
     <title inertia>{{ config('app.name', 'Ava Rewase Auth') }}</title>
 
-    <link rel="manifest" href="/manifest.webmanifest">
+    @if ($installable)
+        <link rel="manifest" href="/manifest.webmanifest">
+    @endif
     {{-- Matches --ava-primary (light) and --ava-bg (dark) in tokens.css. --}}
     <meta name="theme-color" content="#343a40" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1b201f" media="(prefers-color-scheme: dark)">
 
-    {{-- iOS: Safari ignores the web manifest's own install/standalone hints --}}
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Ava Rewase">
+    @if ($installable)
+        {{-- iOS: Safari ignores the web manifest's own install/standalone hints --}}
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="Ava Rewase">
+    @endif
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
     {{-- iOS launch screens (logo on the theme background) so the installed app doesn't flash white.
          iOS only uses an image whose size matches the phone exactly, hence one per iPhone size;
          generated from public/images/logo.png. --}}
+    @if ($installable)
     @foreach ([[375, 667, 2], [414, 736, 3], [375, 812, 3], [414, 896, 2], [414, 896, 3], [390, 844, 3], [428, 926, 3], [393, 852, 3], [430, 932, 3], [402, 874, 3], [440, 956, 3]] as [$w, $h, $r])
         @foreach (['light', 'dark'] as $mode)
             <link rel="apple-touch-startup-image" href="/icons/splash/{{ $w }}x{{ $h }}-{{ $r }}x-{{ $mode }}.png" media="(device-width: {{ $w }}px) and (device-height: {{ $h }}px) and (-webkit-device-pixel-ratio: {{ $r }}) and (orientation: portrait) and (prefers-color-scheme: {{ $mode }})">
         @endforeach
     @endforeach
+    @endif
 
     {{-- Start the hero banner download with the HTML instead of waiting for React to render it.
          Keep in sync with resources/ts/shared/ui/HeroImage.tsx. --}}

@@ -129,6 +129,25 @@ class HostSplitTest extends TestCase
         $this->on(self::AUTH, '/account/mfa')->assertRedirect('http://'.self::ACCOUNTS.'/account/mfa');
     }
 
+    public function test_the_auth_host_does_not_offer_to_install_the_app(): void
+    {
+        // Launching an app installed from here would redirect off its own origin.
+        $this->fromOAuth()->on(self::AUTH, '/login')
+            ->assertOk()
+            ->assertDontSee('rel="manifest"', false)
+            ->assertDontSee('apple-mobile-web-app-capable', false)
+            ->assertDontSee('apple-touch-startup-image', false);
+    }
+
+    public function test_the_accounts_host_offers_the_installable_app(): void
+    {
+        $this->on(self::ACCOUNTS, '/login')
+            ->assertOk()
+            ->assertSee('rel="manifest"', false)
+            ->assertSee('apple-mobile-web-app-capable', false)
+            ->assertSee('apple-touch-startup-image', false);
+    }
+
     public function test_split_is_off_when_hosts_are_not_configured(): void
     {
         config(['app.auth_host' => null, 'app.accounts_host' => null]);

@@ -60,6 +60,25 @@ docker compose exec app php artisan config:clear   # only if config was cached
 
 `SESSION_DOMAIN` must stay `null` so each host keeps its own session cookie.
 
+### Passkeys
+
+```
+PASSKEYS_RP_ID=avarewase.com
+PASSKEYS_USER_HANDLE_SECRET=<64 hex chars, generated once>
+```
+
+- `PASSKEYS_RP_ID` is the domain both hosts share; a passkey registered on one host then works on the other.
+- `PASSKEYS_USER_HANDLE_SECRET` is fixed for good: every passkey is derived from it. If it is unset the
+  app falls back to `APP_KEY`, and rotating `APP_KEY` would then break every registered passkey. On a server
+  where passkeys already exist, set it to the **current `APP_KEY` value** (so nothing changes), not a new one.
+  A fresh install can use a new random value: `php -r "echo bin2hex(random_bytes(32)),PHP_EOL;"`.
+
+### Installing the app on a phone
+
+Install it from **accounts.avarewase.com**. The auth host no longer offers "Add to Home Screen" as an app,
+because it redirects everything except the OAuth sign-in to the accounts host. An app installed earlier from
+the auth host keeps working but should be removed and added again from the accounts host.
+
 ## 6. Check
 
 ```bash

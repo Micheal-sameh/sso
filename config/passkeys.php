@@ -22,6 +22,9 @@ return [
     // Origins allowed to complete a WebAuthn ceremony.
     'allowed_origins' => array_values(array_unique($origins)),
 
+    // Every user's WebAuthn handle is derived from this secret, so changing it (or
+    // APP_KEY, the fallback) makes every registered passkey stop working. In
+    // production set PASSKEYS_USER_HANDLE_SECRET explicitly and never rotate it.
     'user_handle_secret' => env('PASSKEYS_USER_HANDLE_SECRET', env('APP_KEY')),
 
     'timeout' => 60000,
@@ -34,7 +37,9 @@ return [
     // password-confirm screen, and the routes already sit behind `auth`.
     'management_middleware' => [],
 
-    'throttle' => 'throttle:6,1',
+    // Own limiter (AppServiceProvider): the package default of 6 requests a minute
+    // per IP is about 3 sign-ins, which a church sharing one Wi-Fi would hit.
+    'throttle' => 'throttle:passkeys',
 
     'redirect' => '/',
 
