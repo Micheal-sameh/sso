@@ -5,7 +5,8 @@ namespace Tests\Feature;
 use Tests\TestCase;
 
 /**
- * auth.* is for OAuth sign-in only; accounts.* is the dashboard.
+ * auth.* is for OAuth sign-in only (anything else goes to accounts.*);
+ * accounts.* is the dashboard.
  */
 class HostSplitTest extends TestCase
 {
@@ -35,19 +36,23 @@ class HostSplitTest extends TestCase
         return $this->withSession(['url.intended' => 'http://'.self::AUTH.'/oauth/authorize?client_id=1']);
     }
 
-    public function test_auth_host_hides_landing_and_login_when_opened_directly(): void
+    public function test_auth_host_sends_direct_visits_to_the_accounts_host(): void
     {
-        $this->on(self::AUTH, '/')->assertNotFound();
-        $this->on(self::AUTH, '/about')->assertNotFound();
-        $this->on(self::AUTH, '/login')->assertNotFound();
-        $this->post('http://'.self::AUTH.'/login', [])->assertNotFound();
+        $this->on(self::AUTH, '/')->assertRedirect('http://'.self::ACCOUNTS.'/');
+        $this->on(self::AUTH, '/about')->assertRedirect('http://'.self::ACCOUNTS.'/about');
+        $this->on(self::AUTH, '/login')->assertRedirect('http://'.self::ACCOUNTS.'/login');
     }
 
-    public function test_auth_host_has_no_dashboard(): void
+    public function test_auth_host_sends_dashboard_urls_to_the_accounts_host(): void
     {
-        foreach (["/account", "/account/my-apps", "/admin/users", "/admin/clients"] as $path) {
-            $this->assertSame(404, $this->on(self::AUTH, $path)->getStatusCode(), $path);
+        foreach (['/account', '/account/my-apps', '/admin/users?page=2'] as $path) {
+            $this->on(self::AUTH, $path)->assertRedirect('http://'.self::ACCOUNTS.$path);
         }
+    }
+
+    public function test_auth_host_does_not_redirect_non_get_requests(): void
+    {
+        $this->post('http://'.self::AUTH.'/login', [])->assertNotFound();
     }
 
     public function test_auth_host_login_is_shown_when_sent_from_an_app(): void
@@ -59,17 +64,17 @@ class HostSplitTest extends TestCase
     {
         $this->withSession(['url.intended' => 'http://'.self::AUTH.'/admin/users'])
             ->on(self::AUTH, '/login')
-            ->assertNotFound();
+            ->assertRedirect('http://'.self::ACCOUNTS.'/login');
 
         // A lookalike path must not count either.
         $this->withSession(['url.intended' => 'http://'.self::AUTH.'/account?x=/oauth/authorize'])
             ->on(self::AUTH, '/login')
-            ->assertNotFound();
+            ->assertRedirect('http://'.self::ACCOUNTS.'/login');
     }
 
     public function test_auth_host_mfa_page_only_during_a_started_login(): void
     {
-        $this->on(self::AUTH, '/mfa')->assertNotFound();
+        $this->on(self::AUTH, '/mfa')->assertRedirect('http://'.self::ACCOUNTS.'/mfa');
         $this->withSession(['mfa_pending' => true])->on(self::AUTH, '/mfa')->assertOk();
     }
 

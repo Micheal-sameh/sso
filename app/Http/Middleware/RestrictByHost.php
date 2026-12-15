@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  * - AUTH_HOST (auth.…) is for authentication only: the OAuth flow plus the
  *   pages it needs. Login/MFA pages only exist there for someone who was sent
  *   from an app's /oauth/authorize; opened directly, or any dashboard URL,
- *   they are a plain 404.
+ *   a GET is redirected to the same path on ACCOUNTS_HOST (other methods 404).
  * - ACCOUNTS_HOST (accounts.…) is the management dashboard; it never serves
  *   the OAuth consent screen.
  *
@@ -37,6 +37,12 @@ class RestrictByHost
         $accountsHost = $this->configured('accounts_host');
 
         if ($authHost !== null && $host === $authHost && ! $this->allowedOnAuthHost($request)) {
+            // Browsers opening auth.* directly are sent to the same page on the
+            // dashboard host; anything else (form posts, etc.) is a plain 404.
+            if ($accountsHost !== null && $request->isMethod('GET')) {
+                return redirect()->away($request->getScheme().'://'.$accountsHost.$request->getRequestUri());
+            }
+
             abort(404);
         }
 
