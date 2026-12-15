@@ -2,24 +2,13 @@ import { router } from '@inertiajs/react'
 import { usePasskeyRegister } from '@laravel/passkeys/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { defaultPasskeyName } from '@/lib/passkeys'
 import { useConfirmedDelete } from '@/lib/useConfirmedDelete'
 import type { PasskeySummary } from '@/types'
 
-/** A readable default so the list isn't full of identical "Passkey" rows. */
-function defaultName(): string {
-    const ua = navigator.userAgent
-    if (/iPhone/.test(ua)) return 'iPhone'
-    if (/iPad/.test(ua)) return 'iPad'
-    if (/Android/.test(ua)) return 'Android'
-    if (/Windows/.test(ua)) return 'Windows'
-    if (/Macintosh/.test(ua)) return 'Mac'
-
-    return 'My device'
-}
-
 export default function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] }) {
     const { t, i18n } = useTranslation('account')
-    const [name, setName] = useState(defaultName)
+    const [name, setName] = useState(defaultPasskeyName)
     const { register, isLoading, error, isSupported } = usePasskeyRegister({
         onSuccess: () => router.reload({ only: ['passkeys'] }),
     })

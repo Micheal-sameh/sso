@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import AvaLogo from '@/shared/ui/AvaLogo'
+import PasskeyPrompt from '@/shared/ui/PasskeyPrompt'
 import UserMenu from '@/shared/ui/UserMenu'
 import type { SharedProps } from '@/types'
 
@@ -32,6 +33,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     )}
                 </div>
             </header>
+
+            <PasskeyPrompt />
 
             {children}
 

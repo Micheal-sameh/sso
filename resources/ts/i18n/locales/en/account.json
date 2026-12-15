@@ -102,5 +102,15 @@
     "neverUsed": "Not used yet",
     "unsupported": "This browser does not support passkeys.",
     "failed": "The passkey could not be added. Try again."
+  },
+  "passkeyPrompt": {
+    "title": "Sign in faster next time",
+    "body": "Set up a passkey to open your Ava Rewase apps with Face ID or your device PIN. No membership code, password or authenticator code needed.",
+    "setUp": "Set up passkey",
+    "notNow": "Not now",
+    "never": "Don't ask again",
+    "addedTitle": "Passkey added",
+    "addedBody": "Next time, tap \"Sign in with a passkey\" on the sign-in page.",
+    "done": "Done"
   }
 }

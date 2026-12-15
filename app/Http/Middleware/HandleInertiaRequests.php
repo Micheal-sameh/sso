@@ -32,6 +32,8 @@ class HandleInertiaRequests extends Middleware
                     ->map(fn ($u) => ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'membership_code' => $u->membership_code])
                     ->values()
                 : [],
+            // Signed in but no passkey yet: the layouts then offer to set one up.
+            'passkey_prompt' => fn () => $user !== null && ! $user->passkeys()->exists(),
             'locale' => app()->getLocale(),
             'direction' => app()->getLocale() === 'ar' ? 'rtl' : 'ltr',
             'flash' => [

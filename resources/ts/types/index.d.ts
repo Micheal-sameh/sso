@@ -197,4 +197,6 @@ export interface SharedProps {
     locale: string
     direction: 'ltr' | 'rtl'
     turnstile_site_key: string | null
+    /** Signed in without a passkey: offer to set one up. */
+    passkey_prompt: boolean
 }

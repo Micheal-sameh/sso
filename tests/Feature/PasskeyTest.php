@@ -80,6 +80,29 @@ class PasskeyTest extends TestCase
                 ->where('passkeys.0.name', 'My iPhone'));
     }
 
+    public function test_users_without_a_passkey_are_offered_the_set_up_prompt(): void
+    {
+        $this->actingAs($this->makeUser())
+            ->get(route('account.mfa'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('passkey_prompt', true));
+    }
+
+    public function test_users_with_a_passkey_are_not_prompted(): void
+    {
+        $user = $this->makeUser();
+        $this->passkeyFor($user);
+
+        $this->actingAs($user)
+            ->get(route('account.mfa'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('passkey_prompt', false));
+    }
+
+    public function test_guests_are_not_prompted(): void
+    {
+        $this->get(route('login'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('passkey_prompt', false));
+    }
+
     public function test_plain_app_users_can_reach_the_passkey_settings(): void
     {
         $this->actingAs($this->makeUser(UserRole::User))

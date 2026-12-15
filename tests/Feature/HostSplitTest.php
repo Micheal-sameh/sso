@@ -117,6 +117,13 @@ class HostSplitTest extends TestCase
         $this->fromOAuth()->on(self::AUTH, '/account/mfa')->assertRedirect('http://'.self::AUTH.'/login');
     }
 
+    public function test_the_passkey_setup_endpoints_answer_on_the_auth_host_for_the_consent_screen_prompt(): void
+    {
+        // Signed-out callers get a JSON 401 from the endpoint itself rather than
+        // being redirected away, so the prompt on the consent screen can use them.
+        $this->getJson('http://'.self::AUTH.'/user/passkeys/options')->assertUnauthorized();
+    }
+
     public function test_the_mfa_page_opened_directly_on_the_auth_host_goes_to_the_accounts_host(): void
     {
         $this->on(self::AUTH, '/account/mfa')->assertRedirect('http://'.self::ACCOUNTS.'/account/mfa');

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import FlashMessage from '@/shared/ui/FlashMessage'
+import PasskeyPrompt from '@/shared/ui/PasskeyPrompt'
 import Sidebar, { type SidebarGroup, type SidebarLink } from '@/shared/layouts/Sidebar'
 import TopBar from '@/shared/layouts/TopBar'
 
@@ -34,6 +35,7 @@ export default function LayoutShell({ children, sidebar, header, leading, bottom
                 <TopBar onToggleSidebar={() => setSidebarOpen((o) => !o)} />
                 <div className="p-3 p-md-4 page-content">
                     <FlashMessage />
+                    <PasskeyPrompt />
                     {header}
                     {children}
                 </div>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import FlashMessage from '@/shared/ui/FlashMessage'
 import LanguageSwitcher from '@/shared/ui/LanguageSwitcher'
+import PasskeyPrompt from '@/shared/ui/PasskeyPrompt'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 
 interface AuthLayoutProps {
@@ -20,6 +21,7 @@ export default function AuthLayout({ children, wide = false }: AuthLayoutProps) 
                     <LanguageSwitcher />
                 </div>
                 <FlashMessage />
+                <PasskeyPrompt />
                 <div className="ava-card">
                     <div className="card-accent card-accent-secondary" />
                     <div className="p-4 p-md-5">{children}</div>

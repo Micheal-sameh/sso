@@ -25,12 +25,14 @@ class RestrictByHost
     private const AUTH_HOST_OPEN = [
         'oauth/*', 'logout', 'locale/*', 'accounts/*', 'up',
         'forgot-password', 'reset-password/*', 'email/verify/*', 'avatar-upload/*',
+        // JSON endpoints behind `auth`: the passkey set-up prompt runs on the consent screen.
+        'user/passkeys', 'user/passkeys/*',
     ];
 
     /** Reachable on the auth host only as part of an OAuth sign-in. */
     private const AUTH_HOST_OAUTH_ONLY = [
         'login', 'account/mfa', 'account/mfa/*',
-        'passkeys/login', 'passkeys/login/options', 'user/passkeys', 'user/passkeys/*',
+        'passkeys/login', 'passkeys/login/options',
     ];
 
     public function handle(Request $request, Closure $next): Response
