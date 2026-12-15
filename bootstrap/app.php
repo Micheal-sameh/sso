@@ -15,6 +15,7 @@ use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HideServerFingerprint;
 use App\Http\Middleware\MfaPending;
+use App\Http\Middleware\RestrictByHost;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SuperAdmin;
@@ -60,7 +61,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(HideServerFingerprint::class);
         $middleware->append(SecurityHeaders::class);
 
+        // Auth middleware is sorted ahead of everything else; the host check must
+        // still run before it (and after the session starts).
+        $middleware->appendToPriorityList(\Illuminate\Session\Middleware\StartSession::class, RestrictByHost::class);
+
         $middleware->web(append: [
+            RestrictByHost::class,
             EnsureSessionIsCurrent::class,
             SetLocale::class,
             HandleInertiaRequests::class,

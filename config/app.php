@@ -54,6 +54,11 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Host split: auth host = OAuth sign-in only, accounts host = dashboard.
+    // Leave unset to serve everything on every host (local dev).
+    'auth_host' => env('AUTH_HOST'),
+    'accounts_host' => env('ACCOUNTS_HOST'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
