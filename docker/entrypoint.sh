@@ -16,18 +16,26 @@ DB_PORT="${DB_PORT:-3306}"
 DB_USERNAME="${DB_USERNAME:-root}"
 DB_PASSWORD="${DB_PASSWORD:-}"
 
-# Only re-run composer install when composer.lock actually changed (e.g. a new
-# package was added on the host), since vendor/ persists across restarts in
-# its own volume and a full install on every boot would be wasted work.
+# vendor/ lives in a volume that persists across container recreations, so it
+# can be stale after a deploy. Only touch it when composer.lock changed. The
+# image ships the matching vendor/ in /opt/vendor, so sync that (seconds, no
+# network); fall back to composer install only if it is missing.
 LOCK_HASH_FILE="vendor/.composer-lock-hash"
 CURRENT_LOCK_HASH=$(md5sum composer.lock 2>/dev/null | cut -d' ' -f1)
 
 if [ ! -f "$LOCK_HASH_FILE" ] || [ "$(cat "$LOCK_HASH_FILE" 2>/dev/null)" != "$CURRENT_LOCK_HASH" ]; then
-    echo "composer.lock changed, running composer install..."
-    composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-    echo "$CURRENT_LOCK_HASH" > "$LOCK_HASH_FILE"
+    if [ -f /opt/vendor/.composer-lock-hash ] && [ "$(cat /opt/vendor/.composer-lock-hash)" = "$CURRENT_LOCK_HASH" ]; then
+        echo "composer.lock changed, syncing vendor/ from the image..."
+        # vendor/ is a mount point, so empty it rather than removing it.
+        find vendor -mindepth 1 -delete
+        cp -a /opt/vendor/. vendor/
+    else
+        echo "composer.lock changed and image vendor/ does not match, running composer install..."
+        composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+        echo "$CURRENT_LOCK_HASH" > "$LOCK_HASH_FILE"
+    fi
 else
-    echo "composer.lock unchanged, skipping composer install."
+    echo "composer.lock unchanged, skipping vendor/ update."
 fi
 
 echo "Waiting for database at ${DB_HOST}:${DB_PORT}..."

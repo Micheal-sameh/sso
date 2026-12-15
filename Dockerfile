@@ -50,6 +50,12 @@ WORKDIR /var/www/html
 COPY --from=vendor /app ./
 COPY --from=frontend /app/public/build /opt/frontend-build
 
+# vendor/ is masked at runtime by an anonymous volume (docker-compose.yml) that
+# `docker compose up` carries over from the previous container, so it can hold
+# stale packages. Keep the release's vendor/ outside that mount path so the
+# entrypoint can sync it into the volume without a network `composer install`.
+RUN mv vendor /opt/vendor
+
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
