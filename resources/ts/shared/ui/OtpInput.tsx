@@ -54,7 +54,7 @@ export default function OtpInput({ value, onChange, length = 6, autoFocus }: Otp
     }
 
     return (
-        <div className="d-flex align-items-center justify-content-center gap-2">
+        <div className="otp-row d-flex align-items-center justify-content-center">
             {slots.map(({ id, position: index, digit }) => (
                 <Fragment key={id}>
                     {index === mid && <span className="otp-divider">&ndash;</span>}

@@ -52,8 +52,19 @@
     background: var(--ava-warning);
 }
 
+/* Boxes shrink to fit the card (a 390px iPhone leaves ~260px), up to 48px each. */
+.otp-row {
+    gap: 6px;
+    width: 100%;
+}
+@media (min-width: 576px) {
+    .otp-row { gap: 8px; }
+}
 .otp-box {
-    width: 48px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 48px;
+    width: auto;
     height: 56px;
     padding: 0;
     font-size: 1.375rem;
@@ -68,7 +79,8 @@
 .otp-divider {
     color: var(--ava-muted);
     font-size: 1.25rem;
-    padding: 0 2px;
+    padding: 0;
+    flex: 0 0 auto;
 }
 
 .text-ava-secondary { color: var(--ava-secondary); }
