@@ -35,8 +35,8 @@ class AuthorizationController extends PassportAuthorizationController
     }
 
     /**
-     * Authorize a client to access the user's account, auto-approving
-     * internal clients and rendering a consent screen for external ones.
+     * Authorize a client to access the user's account by rendering the
+     * consent screen, for internal and external clients alike.
      */
     public function authorize(
         ServerRequestInterface $psrRequest,
@@ -71,10 +71,6 @@ class AuthorizationController extends PassportAuthorizationController
             return Inertia::render('OAuth/AccessDenied', [
                 'client' => ['name' => $meta->app_name],
             ])->toResponse($request);
-        }
-
-        if ($meta?->is_internal) {
-            return $this->approveRequest($authRequest, $psrResponse);
         }
 
         $request->session()->put('authToken', $authToken = Str::random());
