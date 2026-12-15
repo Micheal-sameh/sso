@@ -6,6 +6,7 @@
 .nova
 .zed
 .codex
+.claude
 
 node_modules
 vendor
