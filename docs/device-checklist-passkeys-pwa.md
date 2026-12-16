@@ -9,6 +9,8 @@ apps send users).
 
 ## 0. Before you start
 
+- [ ] The server work in `todo-passkeys-and-pwa.md` ("Pending on the server") is done: deployed, and
+      `PASSKEYS_USER_HANDLE_SECRET` set to the current `APP_KEY`. Write the deployed commit in the result table.
 - [ ] Test account with a password, and no passkey yet. Know its membership code and password.
 - [ ] If the app was installed from `auth.avarewase.com` earlier, delete it from the Home Screen first.
 - [ ] Safari: Settings > Safari > Advanced > Website Data (or just clear data for avarewase.com) so nothing stale is cached.
@@ -23,7 +25,8 @@ apps send users).
 
 ## 2. Launch images (splash screen)
 
-Portrait iPhones only are expected to work; iPad and landscape are known gaps.
+Portrait iPhones only are expected to work; iPad and landscape are known gaps. (The manifest sets
+`orientation: portrait-primary`; iOS ignores it, so a landscape launch is still worth a look.)
 
 - [ ] Force-quit the app, then launch it from the Home Screen: the splash matches the screen size, with no white flash
       or wrong-size image.
@@ -58,12 +61,31 @@ Portrait iPhones only are expected to work; iPad and landscape are known gaps.
       button is shown there, and after Face ID you land back on the app's consent/return page.
 - [ ] Cancel the Face ID prompt (or fail it): a clear message, no stuck spinner, password login still works.
 - [ ] An account with MFA required and no authenticator app can sign in with the passkey without an OTP code.
+- [ ] An account that **has** MFA enabled also signs in with the passkey without an OTP code (deliberate: a passkey
+      counts as two factors).
+- [ ] A deactivated account with a valid passkey gets a clear "account inactive" message, not a generic failure.
+- [ ] Open `auth.avarewase.com/login` directly (not from an app): the passkey button is hidden.
 - [ ] Same passkey works from Safari (not just the standalone app), and vice versa.
 
 ## 6. Removing and recovery
 
 - [ ] Delete the passkey from Account > Passkeys: it disappears, and signing in with it no longer works.
 - [ ] Register a passkey on a second device and confirm both show up, then remove one.
+- [ ] Lost phone: signed in on device B with a passkey, remove that passkey from device A. B is logged out on its next
+      request and sees "session ended".
+- [ ] Recovery: do a password reset (and separately an MFA reset) for the account. Its passkeys are gone afterwards.
+- [ ] Admin: remove a user's passkey from the admin Users page. That user's passkey session ends.
+- [ ] Step-up: leave the session idle past the recent-sign-in window, then add a passkey. It asks for the password first.
+- [ ] Account switcher: sign in with a passkey, then switch to another remembered account. The second account does not
+      inherit the passkey's MFA exemption.
+
+## 6b. Offline, updates and Android
+
+- [ ] Airplane mode, open the installed app: note what you see (expected: a browser error page, as only static assets
+      are cached). Decide whether that is acceptable.
+- [ ] After a deploy that bumps `CACHE_NAME`, the installed app picks up the new assets without a reinstall.
+- [ ] Android + Chrome: install from `accounts.avarewase.com`; check the name ("Ava Rewase"), the maskable icon, that the
+      auth host does not offer install, and that passkey registration and sign-in work.
 
 ## 7. Arabic and right-to-left
 
@@ -80,6 +102,6 @@ The passkey strings are machine-written, so have a native Arabic reader judge wo
 
 ## Result
 
-| iOS version | Device | Date | Tester | Failed items |
-| ----------- | ------ | ---- | ------ | ------------ |
-|             |        |      |        |              |
+| iOS version | Device | Deployed commit | Date | Tester | Failed items |
+| ----------- | ------ | --------------- | ---- | ------ | ------------ |
+|             |        |                 |      |        |              |
