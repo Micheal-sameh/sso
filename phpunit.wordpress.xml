@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tests for the WordPress plugin (wordpress/avarewase-sso-login). They run against a small
+  WordPress stand-in (tests/WordPress/bootstrap.php), not the Laravel app, so they have their
+  own config: vendor/bin/phpunit -c phpunit.wordpress.xml
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/WordPress/bootstrap.php"
+         colors="true"
+         failOnWarning="true"
+>
+    <testsuites>
+        <testsuite name="WordPress plugin">
+            <directory suffix="Test.php">tests/WordPress</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
