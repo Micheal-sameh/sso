@@ -27,6 +27,8 @@ _(nothing open)_
 
 ## Not verified
 
+Step-by-step: [device-checklist-passkeys-pwa.md](device-checklist-passkeys-pwa.md).
+
 - [ ] **Real WebAuthn on a phone.** Tests run a software authenticator through the real ceremony (register on
       `accounts.`, sign in on `auth.`, forged/replayed/wrong-origin all refused), but not Face ID itself. Check
       passkeys inside an iOS standalone PWA.
