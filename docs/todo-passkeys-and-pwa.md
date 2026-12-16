@@ -18,8 +18,10 @@ _(nothing open)_
 
 ## Security
 
-- [ ] **Passkey sign-in skips the login lockout and the Turnstile captcha.** Probably fine (a guessed passkey is
-      worthless) but it is an unreviewed decision. The mobile API (`/api/auth/login`) has no passkey path at all.
+- [x] **Passkey sign-in skips the login lockout.** Decided: intended, since a passkey can't be guessed. Documented on
+      `LoginAttemptLimiter` and covered by `PasskeyCeremonyTest`.
+- [ ] **Passkey sign-in also skips the Turnstile captcha.** Same reasoning probably applies, but still unreviewed.
+      The mobile API (`/api/auth/login`) has no passkey path at all.
 - [ ] **Dependencies.** `laravel/passkeys` is pre-1.0 (API may change). `composer audit` and `npm audit` are clean now;
       re-check on each upgrade.
 

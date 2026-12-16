@@ -19,6 +19,13 @@ use Illuminate\Support\Str;
  * not the real user's own phone. Blocked attempts are rejected without being
  * checked or counted, so the next tier starts once the wait is over and the
  * user fails again.
+ *
+ * Passkey sign-in deliberately bypasses this limiter: it throttles password
+ * guessing, and a passkey can't be guessed (it needs the enrolled device plus
+ * its biometric/PIN). A locked account can therefore still sign in with a
+ * passkey, which neither counts toward nor clears the lockout. Covered by
+ * PasskeyCeremonyTest. To disable an account's passkeys, remove them (admin
+ * panel) or deactivate the account.
  */
 class LoginAttemptLimiter
 {

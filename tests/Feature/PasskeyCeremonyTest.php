@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Exceptions\Auth\TooManyLoginAttemptsException;
 use App\Http\Middleware\EnsureMfaEnabled;
 use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Models\Stage;
 use App\Models\User;
+use App\Services\LoginAttemptLimiter;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\SoftwareAuthenticator;
@@ -299,6 +301,40 @@ class PasskeyCeremonyTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertNull(session('mfa_pending'));
         $this->assertNull(session('mfa_user_id'));
+    }
+
+    /**
+     * Deliberate: the lockout throttles password guessing. A passkey can't be
+     * guessed (it needs the enrolled device plus its biometric/PIN), so a lock
+     * set by someone hammering the password form does not stop the real owner
+     * signing in with theirs. Passkey sign-in also neither counts toward nor
+     * clears the lockout; the password path stays locked.
+     */
+    public function test_a_passkey_signs_in_even_while_the_password_lockout_is_active(): void
+    {
+        $user = $this->makeUser();
+        $phone = new SoftwareAuthenticator;
+        $handle = $this->register($user, $phone);
+
+        $limiter = app(LoginAttemptLimiter::class);
+        for ($i = 0; $i < 4; $i++) {
+            $limiter->recordFailure($user->membership_code);
+        }
+
+        try {
+            $limiter->ensureNotLocked($user->membership_code);
+            $this->fail('The account should be locked out for password logins.');
+        } catch (TooManyLoginAttemptsException) {
+            // Locked, as intended.
+        }
+
+        $this->signOutAndComeFromAnApp();
+        $this->signIn($phone->sign($this->loginOptions(), 'https://'.self::AUTH, $handle))->assertOk();
+
+        $this->assertAuthenticatedAs($user);
+
+        $this->expectException(TooManyLoginAttemptsException::class);
+        $limiter->ensureNotLocked($user->membership_code);
     }
 
     public function test_the_auth_host_hides_passkey_sign_in_unless_an_app_sent_the_user(): void
