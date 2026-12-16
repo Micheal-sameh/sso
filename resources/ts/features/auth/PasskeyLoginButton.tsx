@@ -13,6 +13,8 @@ interface PasskeyLoginButtonProps {
 export default function PasskeyLoginButton({ remember }: PasskeyLoginButtonProps) {
     const { t } = useTranslation('auth')
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
+        // Also offer saved passkeys in the membership-code field's autofill list.
+        autofill: true,
         remember,
         onSuccess: (response) => {
             // Full navigation: the target is usually the OAuth consent screen of another app.

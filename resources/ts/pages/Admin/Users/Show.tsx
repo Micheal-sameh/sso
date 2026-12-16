@@ -1,17 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import AdminLayout from '@/shared/layouts/AdminLayout'
-import { UserAccountInfo, UserAdminActions, UserFamilyPanel, UserProfileCard, BirthdayBanner, UserAccessPanels, UserShowHeaderActions, useUserShowActions } from '@/features/users'
+import { UserAccountInfo, UserAdminActions, UserPasskeysPanel, UserFamilyPanel, UserProfileCard, BirthdayBanner, UserAccessPanels, UserShowHeaderActions, useUserShowActions } from '@/features/users'
 import { isBirthdayToday } from '@/lib/date'
-import type { SpecificClientAccess, Token, User, UserGroupOption } from '@/types'
+import type { PasskeySummary, SpecificClientAccess, Token, User, UserGroupOption } from '@/types'
 
 interface ShowProps {
     viewedUser: User
     tokens: Token[]
     specificClients: SpecificClientAccess[]
     groups: UserGroupOption[]
+    passkeys: PasskeySummary[]
 }
 
-export default function Show({ viewedUser, tokens, specificClients, groups }: ShowProps) {
+export default function Show({ viewedUser, tokens, specificClients, groups, passkeys }: ShowProps) {
     const { t } = useTranslation(['admin', 'common'])
     const { activeToggleLabel, fetchLink, toggleActive } = useUserShowActions(viewedUser)
 
@@ -29,6 +30,8 @@ export default function Show({ viewedUser, tokens, specificClients, groups }: Sh
 
             <h5 className="mb-3">{t('users.adminActions')}</h5>
             <UserAdminActions user={viewedUser} fetchLink={fetchLink} />
+
+            <UserPasskeysPanel userId={viewedUser.id} passkeys={passkeys} />
 
             <UserAccessPanels user={viewedUser} tokens={tokens} specificClients={specificClients} groups={groups} />
 

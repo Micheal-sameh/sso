@@ -8,6 +8,8 @@ import PasskeysCard from './PasskeysCard'
 
 vi.mock('@inertiajs/react', async () => (await import('@/test/inertia')).inertiaMock)
 
+const fetchMock = vi.fn()
+
 const hook = vi.hoisted(() => ({
     register: vi.fn(),
     state: { isLoading: false, error: null as string | null, isSupported: true },
@@ -34,6 +36,10 @@ describe('PasskeysCard', () => {
     beforeEach(() => {
         hook.register.mockReset()
         router.delete.mockReset()
+        router.reload.mockReset()
+        fetchMock.mockReset()
+        fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
+        vi.stubGlobal('fetch', fetchMock)
         hook.state = { isLoading: false, error: null, isSupported: true }
     })
 
@@ -69,6 +75,23 @@ describe('PasskeysCard', () => {
         await user.click(buttons[buttons.length - 1])
 
         expect(router.delete).toHaveBeenCalledWith('/user/passkeys/1')
+    })
+
+    it('renames a passkey', async () => {
+        const user = userEvent.setup()
+        renderCard()
+
+        await user.click(screen.getAllByRole('button', { name: 'Rename' })[0])
+        const input = screen.getByDisplayValue('My iPhone')
+        await user.clear(input)
+        await user.type(input, 'Mum\'s phone')
+        await user.click(screen.getByRole('button', { name: 'Save' }))
+
+        expect(fetchMock).toHaveBeenCalledWith(
+            '/account/passkeys/1',
+            expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ name: "Mum's phone" }) }),
+        )
+        await vi.waitFor(() => expect(router.reload).toHaveBeenCalledWith({ only: ['passkeys'] }))
     })
 
     it('explains when the browser has no passkey support', () => {

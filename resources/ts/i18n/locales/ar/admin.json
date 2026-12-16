@@ -370,6 +370,14 @@
     "confirmDeactivateUser": "هل أنت متأكد من رغبتك في إيقاف {{name}}؟",
     "resetLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لإعادة تعيين كلمة مرور Ava Rewase الخاصة بك: {{link}}",
     "avatarLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لتحديث صورة ملفك الشخصي في Ava Rewase: {{link}}",
-    "ageYears": "({{age}} سنة)"
+    "ageYears": "({{age}} سنة)",
+    "passkeys": {
+      "title": "مفاتيح المرور",
+      "none": "ليس لدى هذا المستخدم أي مفاتيح مرور.",
+      "lastUsed": "آخر استخدام {{date}}",
+      "neverUsed": "لم يُستخدم بعد",
+      "remove": "إزالة",
+      "removeConfirm": "إزالة مفتاح المرور \"{{name}}\"؟ ستنتهي أي جلسة سُجّل الدخول إليها به، ولن يتمكن هذا المستخدم من تسجيل الدخول به بعد ذلك."
+    }
   }
 }

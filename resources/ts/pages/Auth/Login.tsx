@@ -45,7 +45,7 @@ export default function Login({ client }: LoginProps) {
                             type="text"
                             className="form-control"
                             placeholder={t('placeholders.membershipCode')}
-                            autoComplete="username"
+                            autoComplete="username webauthn"
                             value={form.data.membership_code}
                             onChange={(e) => form.setData('membership_code', e.target.value)}
                             autoFocus

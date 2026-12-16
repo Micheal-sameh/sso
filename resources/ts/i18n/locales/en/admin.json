@@ -366,6 +366,14 @@
     "confirmDeactivateUser": "Are you sure you want to deactivate {{name}}?",
     "resetLinkWhatsAppMessage": "Hi {{name}}, use this link to reset your Ava Rewase password: {{link}}",
     "avatarLinkWhatsAppMessage": "Hi {{name}}, use this link to update your Ava Rewase profile picture: {{link}}",
-    "ageYears": "({{age}} yrs)"
+    "ageYears": "({{age}} yrs)",
+    "passkeys": {
+      "title": "Passkeys",
+      "none": "This user has no passkeys.",
+      "lastUsed": "Last used {{date}}",
+      "neverUsed": "Not used yet",
+      "remove": "Remove",
+      "removeConfirm": "Remove the passkey \"{{name}}\"? Any session signed in with it ends, and this user can no longer sign in with it."
+    }
   }
 }

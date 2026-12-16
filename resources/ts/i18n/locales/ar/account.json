@@ -101,7 +101,13 @@
     "lastUsed": "آخر استخدام {{date}}",
     "neverUsed": "لم يُستخدم بعد",
     "unsupported": "هذا المتصفح لا يدعم مفاتيح المرور.",
-    "failed": "تعذّرت إضافة مفتاح المرور. حاول مرة أخرى."
+    "failed": "تعذّرت إضافة مفتاح المرور. حاول مرة أخرى.",
+    "rename": "إعادة تسمية",
+    "save": "حفظ",
+    "confirmPasswordHint": "لحمايتك، أدخل كلمة المرور لإضافة مفتاح مرور.",
+    "confirmPasswordLabel": "كلمة المرور",
+    "confirmPasswordSubmit": "تأكيد ومتابعة",
+    "confirmPasswordWrong": "كلمة المرور غير صحيحة."
   },
   "passkeyPrompt": {
     "title": "سجّل دخولك أسرع في المرة القادمة",

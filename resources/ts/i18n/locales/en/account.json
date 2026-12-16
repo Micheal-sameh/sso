@@ -101,7 +101,13 @@
     "lastUsed": "Last used {{date}}",
     "neverUsed": "Not used yet",
     "unsupported": "This browser does not support passkeys.",
-    "failed": "The passkey could not be added. Try again."
+    "failed": "The passkey could not be added. Try again.",
+    "rename": "Rename",
+    "save": "Save",
+    "confirmPasswordHint": "For your security, enter your password to add a passkey.",
+    "confirmPasswordLabel": "Password",
+    "confirmPasswordSubmit": "Confirm and continue",
+    "confirmPasswordWrong": "That password is not correct."
   },
   "passkeyPrompt": {
     "title": "Sign in faster next time",
