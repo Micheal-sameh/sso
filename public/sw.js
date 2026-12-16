@@ -2,6 +2,12 @@
 // (Inertia pages carrying CSRF tokens and session-scoped props), so we never
 // cache navigations or API/data responses — only the versioned, immutable
 // Vite build assets (hashed filenames) are safe to cache aggressively.
+//
+// BUMP CACHE_NAME (v2 -> v3, ...) whenever a file under /icons/ changes (app
+// icons, iOS launch images). They keep stable names and are served cache-first,
+// so installed PWAs keep the old ones until the name changes (activate deletes
+// every other cache). /build/ is hashed and never needs a bump; /images/ is
+// refreshed in the background.
 const CACHE_NAME = 'avarewase-static-v2';
 const STATIC_PATH_PREFIXES = ['/build/', '/icons/'];
 // Public images keep stable names, so serve them from cache but refresh them in the background.

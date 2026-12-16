@@ -36,6 +36,11 @@ _(nothing open)_
 
 ## Process and ops
 
+- [ ] **Service worker cache version is manual.** `CACHE_NAME` in `public/sw.js` (`avarewase-static-v2`) must be bumped
+      whenever a file under `public/icons/` changes (app icons, launch images): those names are stable and served
+      cache-first, so installed PWAs keep the old files otherwise. `/build/` is hashed and needs no bump. Could be
+      removed by serving `/icons/` stale-while-revalidate like `/images/`.
+
 - [ ] **Server git state.** `/var/www/sso` has uncommitted edits (`docker-compose.yml` network `central_net`, the
       seeder) and `.env` backup files staged in git (`.env.backup-*`, `.env.bak-*`). Unstage the backups so they
       cannot be committed, and decide where the server-specific compose change should live.
