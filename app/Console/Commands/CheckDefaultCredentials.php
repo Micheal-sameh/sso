@@ -62,7 +62,7 @@ class CheckDefaultCredentials extends Command
 
         foreach ($matches as $user) {
             $user->forceFill(['password' => Str::password(40)])->save();
-            $revocation->revokeAll($user);
+            $revocation->revokeAll($user, removePasskeys: true);
         }
 
         $this->warn("Rotated {$matches->count()} account(s) to a random password and revoked their sessions and tokens. Issue each owner a password reset link, and review the audit log for actions taken by these accounts.");

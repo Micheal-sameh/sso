@@ -21,7 +21,7 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN', false);
         $response->headers->set('X-Content-Type-Options', 'nosniff', false);
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin', false);
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()', false);
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)', false);
 
         $this->applyContentSecurityPolicy($response);
 

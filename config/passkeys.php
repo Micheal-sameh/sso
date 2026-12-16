@@ -17,7 +17,7 @@ $origins = array_filter([
 
 return [
 
-    'relying_party_id' => env('PASSKEYS_RP_ID', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+    'relying_party_id' => env('PASSKEYS_RP_ID') ?: parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
 
     // Origins allowed to complete a WebAuthn ceremony.
     'allowed_origins' => array_values(array_unique($origins)),
@@ -25,7 +25,7 @@ return [
     // Every user's WebAuthn handle is derived from this secret, so changing it (or
     // APP_KEY, the fallback) makes every registered passkey stop working. In
     // production set PASSKEYS_USER_HANDLE_SECRET explicitly and never rotate it.
-    'user_handle_secret' => env('PASSKEYS_USER_HANDLE_SECRET', env('APP_KEY')),
+    'user_handle_secret' => env('PASSKEYS_USER_HANDLE_SECRET') ?: env('APP_KEY'),
 
     'timeout' => 60000,
 
@@ -33,9 +33,9 @@ return [
 
     'middleware' => ['web'],
 
-    // Managing passkeys needs a signed-in session only: the app has no
-    // password-confirm screen, and the routes already sit behind `auth`.
-    'management_middleware' => [],
+    // Adding a passkey needs a recent sign-in or a re-entered password
+    // (EnsureRecentAuthentication); removing one is never gated.
+    'management_middleware' => ['recent.auth'],
 
     // Own limiter (AppServiceProvider): the package default of 6 requests a minute
     // per IP is about 3 sign-ins, which a church sharing one Wi-Fi would hit.

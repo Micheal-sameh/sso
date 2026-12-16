@@ -2,10 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Listeners\AuditPasskeyActivity;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Laravel\Passkeys\Passkey;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -35,8 +37,12 @@ class EnsureSessionIsCurrent
         $signedInAt = $session->get(self::SIGNED_IN_AT);
         $revokedAt = $user->credentials_revoked_at?->getPreciseTimestamp(6);
 
+        $passkeyId = $session->get(AuditPasskeyActivity::SESSION_KEY);
+
         $stale = ! $user->is_active
-            || ($signedInAt !== null && $revokedAt !== null && $revokedAt / 1_000_000 > (float) $signedInAt);
+            || ($signedInAt !== null && $revokedAt !== null && $revokedAt / 1_000_000 > (float) $signedInAt)
+            // Signed in with a passkey that has since been removed (lost phone, admin action).
+            || ($passkeyId !== null && ! Passkey::whereKey($passkeyId)->exists());
 
         if ($stale) {
             Auth::guard('web')->logout();

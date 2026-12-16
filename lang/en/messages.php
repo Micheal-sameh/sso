@@ -15,6 +15,9 @@ return [
 
     // Auth / credentials
     'invalid_credentials' => 'Invalid credentials.',
+    'passkey_removed_for_user' => 'Passkey removed for :name.',
+    'passkey_rejected' => 'This passkey could not be verified. Try again, or use another way to sign in.',
+    'confirm_password_to_add_passkey' => 'Confirm your password to add a passkey.',
     'login_unlocked' => 'Login attempts reset for :name. They can try again now.',
     'verification_email_sent' => 'A verification email was sent to :name.',
     'verification_email_not_needed' => 'This user has no email address, or it is already verified.',

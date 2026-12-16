@@ -29,6 +29,8 @@ class PasskeyLoginResponse implements PasskeyLoginResponseContract
         $user = Auth::user();
 
         if ($user instanceof User) {
+            // A half-finished password login must not linger beside the passkey one.
+            $request->session()->forget(['mfa_pending', 'mfa_user_id', 'mfa_remember', 'mfa_started_at', 'mfa_attempts']);
             $request->session()->put(EnsureMfaEnabled::PASSKEY_SESSION_KEY, $user->id);
             $this->accountSwitcher->remember($user);
         }

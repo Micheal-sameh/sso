@@ -15,6 +15,9 @@ return [
 
     // Auth / credentials
     'invalid_credentials' => 'بيانات الدخول غير صحيحة.',
+    'passkey_removed_for_user' => 'تمت إزالة مفتاح المرور الخاص بـ :name.',
+    'passkey_rejected' => 'تعذّر التحقق من مفتاح المرور هذا. حاول مرة أخرى، أو استخدم طريقة أخرى لتسجيل الدخول.',
+    'confirm_password_to_add_passkey' => 'أكّد كلمة المرور لإضافة مفتاح مرور.',
     'login_unlocked' => 'تمت إعادة تعيين محاولات الدخول لـ :name. يمكنه المحاولة الآن.',
     'verification_email_sent' => 'تم إرسال رسالة تأكيد البريد الإلكتروني إلى :name.',
     'verification_email_not_needed' => 'لا يوجد بريد إلكتروني لهذا المستخدم، أو أنه مؤكد بالفعل.',

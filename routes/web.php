@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\ConnectedAppsController;
 use App\Http\Controllers\Account\MfaSettingsController;
 use App\Http\Controllers\Account\MyAppsController;
+use App\Http\Controllers\Account\PasskeyController;
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\BirthdayController;
@@ -78,6 +79,12 @@ Route::middleware('auth')->group(function () {
     // MFA setup is the exception: when MFA is required, a plain user coming
     // from another app's OAuth flow is sent here to enrol, so it must stay
     // reachable without the dashboard role (and then send them back).
+    Route::prefix('account/passkeys')->name('account.passkeys.')->group(function () {
+        Route::post('/confirm-password', [PasskeyController::class, 'confirmPassword'])->middleware('throttle:passkey-confirm')->name('confirm-password');
+        Route::patch('/{passkey}', [PasskeyController::class, 'rename'])->name('rename');
+        Route::post('/prompt/dismiss', [PasskeyController::class, 'dismissPrompt'])->name('prompt.dismiss');
+    });
+
     Route::prefix('account')->name('account.')->group(function () {
         Route::get('/mfa', [MfaSettingsController::class, 'show'])->name('mfa');
         Route::post('/mfa/enable', [MfaSettingsController::class, 'enable'])->name('mfa.enable');
@@ -127,6 +134,7 @@ Route::middleware('auth')->group(function () {
                 ->middleware('throttle:sensitive')
                 ->name('users.verification-email');
             Route::post('/users/{user}/mfa/reset', [UserSecurityController::class, 'resetMfa'])->name('users.mfa.reset');
+            Route::delete('/users/{user}/passkeys/{passkey}', [UserSecurityController::class, 'removePasskey'])->name('users.passkeys.remove');
             Route::post('/users/{user}/avatar-upload-link', [UserController::class, 'generateAvatarUploadLink'])
                 ->name('users.avatar-upload-link');
             Route::delete('/users/{user}/avatar', [UserController::class, 'removeAvatar'])->name('users.avatar.destroy');

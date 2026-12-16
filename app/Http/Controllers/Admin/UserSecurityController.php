@@ -12,6 +12,8 @@ use App\Services\PasswordResetService;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Laravel\Passkeys\Actions\DeletePasskey;
+use Laravel\Passkeys\Passkey;
 
 /**
  * Admin actions on a user's sign-in security: password reset links,
@@ -51,6 +53,17 @@ class UserSecurityController extends BaseController
         $this->loginAttemptLimiter->clearAll($user->membership_code);
 
         return $this->redirectBack(__('messages.login_unlocked', ['name' => $user->name]), 'success');
+    }
+
+    /** Remove one of the user's passkeys (lost or stolen phone). Sessions it created end on their next request. */
+    public function removePasskey(User $user, Passkey $passkey): RedirectResponse
+    {
+        $this->authorize('manage', $user);
+        abort_unless($passkey->user_id === $user->id, 404);
+
+        app(DeletePasskey::class)($user, $passkey);
+
+        return $this->redirectBack(__('messages.passkey_removed_for_user', ['name' => $user->name]), 'success');
     }
 
     public function resetMfa(User $user): RedirectResponse

@@ -93,6 +93,13 @@ class UserController extends BaseController
             'tokens' => $this->tokenRepository->listForUser($user->id)->map(fn ($token) => $token->toDisplayArray()),
             'specificClients' => $specificClients,
             'groups' => $groups,
+            'passkeys' => $user->passkeys()->latest()->get(['id', 'name', 'last_used_at', 'created_at'])
+                ->map(fn ($passkey) => [
+                    'id' => $passkey->id,
+                    'name' => $passkey->name,
+                    'last_used_at' => $passkey->last_used_at?->toIso8601String(),
+                    'created_at' => $passkey->created_at?->toIso8601String(),
+                ])->values(),
         ]);
     }
 

@@ -6,6 +6,9 @@ use App\Enums\OAuthScope;
 use App\Http\Controllers\OAuth\AuthorizationController;
 use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Http\Responses\PasskeyLoginResponse as PasskeyLoginResponseImpl;
+use App\Listeners\AuditPasskeyActivity;
+use App\Models\Token;
+use App\Passkeys\VerifyActivePasskey;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\StatefulGuard;
@@ -16,11 +19,14 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
+use Laravel\Passkeys\Actions\VerifyPasskey;
 use Laravel\Passkeys\Contracts\PasskeyLoginResponse;
 use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\Events\PasskeyDeleted;
+use Laravel\Passkeys\Events\PasskeyRegistered;
+use Laravel\Passkeys\Events\PasskeyVerified;
 use Laravel\Passkeys\Passkeys;
 use Laravel\Passport\Contracts\AuthorizationViewResponse;
 use Laravel\Passport\Http\Controllers\AccessTokenController;
@@ -73,13 +79,15 @@ class AppServiceProvider extends ServiceProvider
 
         // Passkey sign-in: same account rules as the password flow, and our own
         // response (MFA marker, account switcher, back to the OAuth request).
-        Passkeys::authorizeLoginUsing(function (Request $request, PasskeyUser $user): bool {
-            if (! $user->is_active) {
+        Passkeys::authorizeLoginUsing(function (Request $request, ?PasskeyUser $user): bool {
+            // A passkey whose owner was soft-deleted resolves to no user.
+            if ($user === null || ! $user->is_active) {
                 throw ValidationException::withMessages(['credential' => [__('messages.account_inactive')]]);
             }
 
             return true;
         });
+        $this->app->bind(VerifyPasskey::class, VerifyActivePasskey::class);
         $this->app->singleton(PasskeyLoginResponse::class, PasskeyLoginResponseImpl::class);
 
         // Passkey endpoints. A guessed passkey is worthless (it needs a signature from the
@@ -87,6 +95,14 @@ class AppServiceProvider extends ServiceProvider
         // often share one public IP (church Wi-Fi, mobile carrier NAT).
         RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(60)
             ->by($request->user()?->getAuthIdentifier() ?: 'passkey-ip:'.$request->ip()));
+
+        // Password re-entry before adding a passkey: guessing is the attack, so keep it tight, per account.
+        RateLimiter::for('passkey-confirm', fn (Request $request) => Limit::perMinute(5)
+            ->by('passkey-confirm:'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
+
+        foreach ([PasskeyRegistered::class, PasskeyVerified::class, PasskeyDeleted::class] as $passkeyEvent) {
+            Event::listen($passkeyEvent, AuditPasskeyActivity::class);
+        }
 
         // 30 requests/second per authenticated user, falling back to per-IP
         // for unauthenticated requests.
@@ -147,6 +163,6 @@ class AppServiceProvider extends ServiceProvider
 
         // Passport's own Token::user() throws when eager-loaded (see
         // App\Models\Token for why); use our override everywhere.
-        Passport::useTokenModel(\App\Models\Token::class);
+        Passport::useTokenModel(Token::class);
     }
 }

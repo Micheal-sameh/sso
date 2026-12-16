@@ -76,6 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'mfa.pending' => MfaPending::class,
             'mfa.required' => EnsureMfaEnabled::class,
             'dashboard' => EnsureCanAccessDashboard::class,
+            'recent.auth' => \App\Http\Middleware\EnsureRecentAuthentication::class,
             'superadmin' => SuperAdmin::class,
             'first-party' => EnsureFirstPartyToken::class,
             'scopes' => CheckToken::class,
@@ -86,6 +87,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // A passkey the server cannot verify (wrong site, wrong domain, no biometric, bad
+        // signature) is the client's error, not a crash. The reason stays in the log, not the response.
+        $exceptions->render(function (\Webauthn\Exception\WebauthnException $e, Request $request) {
+            report($e);
+
+            return response()->json(['message' => __('messages.passkey_rejected')], 422);
+        });
 
         $exceptions->render(function (AuthenticationException $e, Request $request) {
             if ($request->expectsJson()) {

@@ -143,6 +143,7 @@ class UserService
         $this->credentialRevocationService->revokeAll(
             $user,
             Auth::id() === $user->id ? session()->getId() : null,
+            removePasskeys: true,
         );
     }
 

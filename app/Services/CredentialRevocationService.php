@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Repositories\Eloquent\TokenRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Passkeys\Actions\DeletePasskey;
 
 /**
  * Invalidates everything a user could still be authenticated with once their
@@ -27,8 +28,15 @@ class CredentialRevocationService
      * @param  string|null  $keepSessionId  the caller's current session, to keep them signed in
      * @param  string|null  $keepTokenId  the caller's current API token, likewise
      */
-    public function revokeAll(User $user, ?string $keepSessionId = null, ?string $keepTokenId = null): void
+    public function revokeAll(User $user, ?string $keepSessionId = null, ?string $keepTokenId = null, bool $removePasskeys = false): void
     {
+        // Account recovery (forgotten password, admin reset, MFA reset): a passkey an attacker
+        // planted would otherwise survive it, so the owner starts again with a fresh one.
+        // Sessions created with a removed passkey end via EnsureSessionIsCurrent.
+        if ($removePasskeys) {
+            $user->passkeys()->get()->each(fn ($passkey) => app(DeletePasskey::class)($user, $passkey));
+        }
+
         // Collected before revoking: afterwards nothing marks which apps the
         // user was signed in to.
         $clientIds = Token::where('user_id', $user->id)

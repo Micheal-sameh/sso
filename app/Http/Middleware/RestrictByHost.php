@@ -26,7 +26,7 @@ class RestrictByHost
         'oauth/*', 'logout', 'locale/*', 'accounts/*', 'up',
         'forgot-password', 'reset-password/*', 'email/verify/*', 'avatar-upload/*',
         // JSON endpoints behind `auth`: the passkey set-up prompt runs on the consent screen.
-        'user/passkeys', 'user/passkeys/*',
+        'user/passkeys', 'user/passkeys/*', 'account/passkeys/*',
     ];
 
     /** Reachable on the auth host only as part of an OAuth sign-in. */

@@ -41,7 +41,7 @@ class PasswordResetService
             ['token' => $token, 'email' => $email, 'password' => $password, 'password_confirmation' => $password],
             function (User $user, string $password): void {
                 $user->forceFill(['password' => $password])->save();
-                $this->credentialRevocationService->revokeAll($user);
+                $this->credentialRevocationService->revokeAll($user, removePasskeys: true);
             }
         );
 
@@ -79,7 +79,7 @@ class PasswordResetService
         }
 
         $record->user->forceFill(['password' => $password])->save();
-        $this->credentialRevocationService->revokeAll($record->user);
+        $this->credentialRevocationService->revokeAll($record->user, removePasskeys: true);
     }
 
     /**

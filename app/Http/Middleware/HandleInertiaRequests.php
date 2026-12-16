@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\DTOs\UserDTO;
 use App\Services\AccountSwitcher;
+use App\Services\PasskeyPromptService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -33,7 +34,7 @@ class HandleInertiaRequests extends Middleware
                     ->values()
                 : [],
             // Signed in but no passkey yet: the layouts then offer to set one up.
-            'passkey_prompt' => fn () => $user !== null && ! $user->passkeys()->exists(),
+            'passkey_prompt' => fn () => $user !== null && app(PasskeyPromptService::class)->shouldPrompt($user),
             'locale' => app()->getLocale(),
             'direction' => app()->getLocale() === 'ar' ? 'rtl' : 'ltr',
             'flash' => [
