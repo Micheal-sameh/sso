@@ -31,7 +31,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', WelcomeController::class)->name('welcome');
+// Plain users land here after login; mfa.required lets guests through but sends
+// signed-in users without MFA to the setup page.
+Route::get('/', WelcomeController::class)->middleware('mfa.required')->name('welcome');
 Route::get('/about', fn () => Inertia::render('About'))->name('about');
 
 Route::middleware('guest')->group(function () {
