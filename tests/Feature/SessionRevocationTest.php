@@ -62,6 +62,9 @@ class SessionRevocationTest extends TestCase
 
         app(CredentialRevocationService::class)->revokeAll($admin);
 
+        // A real request reloads the user; the test guard keeps the old instance.
+        $this->actingAs($admin->fresh());
+
         $this->get(route('admin.users.index'))->assertRedirect(route('login'));
         $this->assertGuest('web');
     }
@@ -71,6 +74,7 @@ class SessionRevocationTest extends TestCase
         $admin = $this->signedInAdmin();
 
         $admin->forceFill(['is_active' => false])->save();
+        $this->actingAs($admin->fresh());
 
         $this->get(route('admin.users.index'))->assertRedirect(route('login'));
         $this->assertGuest('web');

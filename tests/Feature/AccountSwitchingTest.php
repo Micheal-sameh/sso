@@ -44,8 +44,8 @@ class AccountSwitchingTest extends TestCase
 
         $this->actingAs($a->fresh())
             ->withSession(['remembered_accounts' => [
-                $a->id => hash('sha256', $a->id.'|'.$a->password.'|user'),
-                $b->id => hash('sha256', $b->id.'|'.$b->password.'|user'),
+                $a->id => hash('sha256', $a->id.'|'.$a->password.'|user|'),
+                $b->id => hash('sha256', $b->id.'|'.$b->password.'|user|'),
             ]])
             ->post('/accounts/switch', ['user_id' => $b->id])
             ->assertRedirect();

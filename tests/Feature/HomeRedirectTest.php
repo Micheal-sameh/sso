@@ -101,7 +101,7 @@ class HomeRedirectTest extends TestCase
         $admin = $this->makeUser(UserRole::Admin);
         $user = $this->makeUser(UserRole::User);
         $remembered = fn (User ...$users) => collect($users)
-            ->mapWithKeys(fn (User $u) => [$u->id => hash('sha256', $u->id.'|'.$u->password.'|'.$u->role->value)])
+            ->mapWithKeys(fn (User $u) => [$u->id => hash('sha256', $u->id.'|'.$u->password.'|'.$u->role->value.'|'.$u->getRawOriginal('credentials_revoked_at'))])
             ->all();
 
         $this->actingAs($admin->fresh())

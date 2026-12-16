@@ -142,7 +142,7 @@ class GapFixesTest extends TestCase
         UserMfa::create(['user_id' => $user->id, 'secret' => $secret, 'is_enabled' => true, 'recovery_codes' => []]);
 
         $mfaToken = $this->postJson('/api/auth/login', ['membership_code' => 'MF-1', 'password' => 'correct-horse-battery'])
-            ->assertOk()->json('data.mfa_token');
+            ->assertOk()->json('mfa_token');
         $this->assertNotEmpty($mfaToken);
 
         $user->forceFill(['is_active' => false])->save();
