@@ -76,6 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'mfa.pending' => MfaPending::class,
             'mfa.required' => EnsureMfaEnabled::class,
             'dashboard' => EnsureCanAccessDashboard::class,
+            'honeypot' => \App\Http\Middleware\Honeypot::class,
             'recent.auth' => \App\Http\Middleware\EnsureRecentAuthentication::class,
             'superadmin' => SuperAdmin::class,
             'first-party' => EnsureFirstPartyToken::class,

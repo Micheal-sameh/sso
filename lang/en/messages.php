@@ -28,6 +28,7 @@ return [
     'session_ended' => 'Your session has ended. Please sign in again.',
     'dashboard_access_denied' => 'Your account does not have access to this dashboard.',
     'invalid_or_expired_verification_session' => 'Invalid or expired verification session.',
+    'request_rejected' => 'We could not process that request. Please reload the page and try again.',
     'logged_out' => 'Logged out.',
     'logged_out_flash' => 'You have been logged out.',
     'welcome_back' => 'Welcome back, :name!',

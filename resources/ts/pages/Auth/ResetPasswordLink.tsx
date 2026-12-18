@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { AuthHeading, AuthLogo, NewPasswordFields } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
+import HoneypotField from '@/shared/ui/HoneypotField'
 
 interface ResetPasswordLinkProps {
     status: 'form' | 'success' | 'invalid'
@@ -12,6 +13,7 @@ interface ResetPasswordLinkProps {
 interface ResetPasswordLinkForm {
     password: string
     password_confirmation: string
+    hp_extra: string
 }
 
 function StatusMessage({ variant, icon, message }: { variant: 'danger' | 'success'; icon: string; message: string }) {
@@ -28,7 +30,7 @@ function StatusMessage({ variant, icon, message }: { variant: 'danger' | 'succes
 
 export default function ResetPasswordLink({ status, token }: ResetPasswordLinkProps) {
     const { t } = useTranslation(['auth', 'common'])
-    const form = useForm<ResetPasswordLinkForm>({ password: '', password_confirmation: '' })
+    const form = useForm<ResetPasswordLinkForm>({ password: '', password_confirmation: '', hp_extra: '' })
 
     const submit = (e: FormEvent) => {
         e.preventDefault()
@@ -49,6 +51,7 @@ export default function ResetPasswordLink({ status, token }: ResetPasswordLinkPr
             <AuthHeading title={t('resetPassword.chooseNewPassword')} subtitle={t('resetPassword.chooseSubtitle')} />
 
             <form onSubmit={submit}>
+                <HoneypotField value={form.data.hp_extra} onChange={(value) => form.setData('hp_extra', value)} />
                 <NewPasswordFields
                     password={form.data.password}
                     confirmation={form.data.password_confirmation}

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { AuthHeading, AuthLogo, EmailField, NewPasswordFields, TurnstileField, useTurnstileForm } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
+import HoneypotField from '@/shared/ui/HoneypotField'
 
 interface ResetPasswordProps {
     token: string
@@ -13,6 +14,7 @@ interface ResetPasswordForm {
     password: string
     password_confirmation: string
     'cf-turnstile-response': string
+    hp_extra: string
 }
 
 export default function ResetPassword({ token, email }: ResetPasswordProps) {
@@ -23,6 +25,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
         password: '',
         password_confirmation: '',
         'cf-turnstile-response': '',
+        hp_extra: '',
     })
 
     return (
@@ -31,6 +34,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
             <AuthHeading title={t('resetPassword.chooseNewPassword')} subtitle={t('resetPassword.chooseSubtitle')} />
 
             <form onSubmit={submit}>
+                <HoneypotField value={form.data.hp_extra} onChange={(value) => form.setData('hp_extra', value)} />
                 <EmailField
                     label={t('resetPassword.email')}
                     value={form.data.email}

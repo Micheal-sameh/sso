@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { AuthHeading, AuthLogo, PasskeyLoginButton, PasswordInput, TurnstileField, useTurnstileForm } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
+import HoneypotField from '@/shared/ui/HoneypotField'
 import FormField from '@/shared/ui/FormField'
 
 interface LoginProps {
@@ -12,6 +13,7 @@ interface LoginForm {
     password: string
     remember: boolean
     'cf-turnstile-response': string
+    hp_extra: string
 }
 
 export default function Login({ client }: LoginProps) {
@@ -21,6 +23,7 @@ export default function Login({ client }: LoginProps) {
         password: '',
         remember: false,
         'cf-turnstile-response': '',
+        hp_extra: '',
     })
 
     return (
@@ -37,6 +40,7 @@ export default function Login({ client }: LoginProps) {
             <AuthHeading title={t('login.signInToAccount')} subtitle={t('login.welcomeBack')} />
 
             <form onSubmit={submit}>
+                <HoneypotField value={form.data.hp_extra} onChange={(value) => form.setData('hp_extra', value)} />
                 <FormField label={t('login.membershipCode')} htmlFor="membership_code" error={form.errors.membership_code}>
                     <div className="input-icon-field">
                         <i className="bi bi-person input-icon" />

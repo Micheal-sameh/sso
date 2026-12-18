@@ -26,6 +26,7 @@ return [
     'login_locked' => 'محاولات فاشلة كثيرة. يرجى المحاولة مرة أخرى بعد :seconds ثانية.',
     'account_inactive' => 'الحساب غير مفعّل.',
     'session_ended' => 'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.',
+    'request_rejected' => 'تعذّرت معالجة الطلب. أعد تحميل الصفحة وحاول مرة أخرى.',
     'dashboard_access_denied' => 'حسابك لا يملك صلاحية الوصول إلى هذه اللوحة.',
     'invalid_or_expired_verification_session' => 'جلسة التحقق غير صالحة أو منتهية الصلاحية.',
     'logged_out' => 'تم تسجيل الخروج.',

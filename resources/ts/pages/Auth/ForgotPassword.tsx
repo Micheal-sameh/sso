@@ -3,14 +3,16 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AuthHeading, AuthLogo, EmailField } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
+import HoneypotField from '@/shared/ui/HoneypotField'
 
 interface ForgotPasswordForm {
     email: string
+    hp_extra: string
 }
 
 export default function ForgotPassword() {
     const { t } = useTranslation('auth')
-    const form = useForm<ForgotPasswordForm>({ email: '' })
+    const form = useForm<ForgotPasswordForm>({ email: '', hp_extra: '' })
 
     const submit = (e: FormEvent) => {
         e.preventDefault()
@@ -27,6 +29,7 @@ export default function ForgotPassword() {
             <AuthHeading title={t('forgotPassword.resetYourPassword')} subtitle={t('forgotPassword.subtitle')} />
 
             <form onSubmit={submit}>
+                <HoneypotField value={form.data.hp_extra} onChange={(value) => form.setData('hp_extra', value)} />
                 <EmailField
                     label={t('forgotPassword.email')}
                     value={form.data.email}

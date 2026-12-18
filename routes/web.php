@@ -39,12 +39,12 @@ Route::get('/about', fn () => Inertia::render('About'))->name('about');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
+    Route::post('/login', [LoginController::class, 'login'])->middleware(['honeypot', 'throttle:login']);
 
     Route::get('/forgot-password', [ForgotPasswordController::class, 'show'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->middleware('throttle:sensitive')->name('password.email');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->middleware(['honeypot', 'throttle:sensitive'])->name('password.email');
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'show'])->name('password.reset');
-    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->middleware('throttle:sensitive')->name('password.update');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->middleware(['honeypot', 'throttle:sensitive'])->name('password.update');
 });
 
 Route::post('/locale/{locale}', [LocaleController::class, 'update'])->name('locale.update');
@@ -61,7 +61,7 @@ Route::get('/email/verify/{user}/{hash}', [EmailVerificationController::class, '
     ->name('email.verify');
 
 Route::get('/reset-password/link/{token}',[ResetPasswordController::class, 'showLink'])->name('password.reset.link');
-Route::post('/reset-password/link/{token}', [ResetPasswordController::class, 'resetLink'])->middleware('throttle:sensitive')->name('password.reset.link.update');
+Route::post('/reset-password/link/{token}', [ResetPasswordController::class, 'resetLink'])->middleware(['honeypot', 'throttle:sensitive'])->name('password.reset.link.update');
 
 Route::middleware('mfa.pending')->group(function () {
     Route::get('/mfa', [MfaController::class, 'showMfa'])->name('mfa.show');
