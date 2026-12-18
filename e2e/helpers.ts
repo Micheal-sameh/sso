@@ -15,7 +15,7 @@ export async function signIn(page: Page, membershipCode: string, password: strin
     await page.getByLabel('Membership Code').fill(membershipCode)
     await page.getByLabel('Password', { exact: true }).fill(password)
 
-    const submit = page.getByRole('button', { name: 'Sign In' })
+    const submit = page.getByRole('button', { name: /^Sign In(?! with)/ })
     await expect(submit).toBeEnabled({ timeout: 15_000 })
     await submit.click()
 }
