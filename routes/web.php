@@ -90,13 +90,18 @@ Route::middleware('auth')->group(function () {
         Route::post('/mfa/enable', [MfaSettingsController::class, 'enable'])->name('mfa.enable');
         Route::post('/mfa/confirm', [MfaSettingsController::class, 'confirmEnable'])->middleware('throttle:mfa')->name('mfa.confirm');
         Route::post('/mfa/disable', [MfaSettingsController::class, 'disable'])->middleware('throttle:mfa')->name('mfa.disable');
+
+        // The Identity page and password change are the user's own data, so plain "user"
+        // accounts reach them too (the mobile Identity tab).
+        Route::middleware('mfa.required')->group(function () {
+            Route::get('/', [ProfileController::class, 'show'])->name('show');
+            Route::post('/password', [PasswordController::class, 'update'])->middleware('throttle:mfa')->name('password.update');
+        });
     });
 
     Route::middleware('dashboard')->group(function () {
         Route::middleware('mfa.required')->group(function () {
             Route::prefix('account')->name('account.')->group(function () {
-                Route::get('/', [ProfileController::class, 'show'])->name('show');
-                Route::post('/password', [PasswordController::class, 'update'])->middleware('throttle:mfa')->name('password.update');
                 Route::get('/my-apps', [MyAppsController::class, 'index'])->name('my-apps');
                 Route::get('/apps', [ConnectedAppsController::class, 'index'])->name('apps');
                 Route::delete('/apps/{tokenId}', [ConnectedAppsController::class, 'revoke'])->name('apps.revoke');

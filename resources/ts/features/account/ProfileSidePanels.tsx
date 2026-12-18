@@ -1,5 +1,6 @@
-import { Link } from '@inertiajs/react'
+import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
+import type { SharedProps } from '@/types'
 
 /** Two-factor status with a link to the security page. */
 export function SecurityPanel({ mfaEnabled }: { mfaEnabled: boolean }) {
@@ -26,6 +27,8 @@ export function SecurityPanel({ mfaEnabled }: { mfaEnabled: boolean }) {
 /** The names of the apps this account has used, with a link to manage them. */
 export function ConnectedAppsPanel({ connectedApps }: { connectedApps: string[] }) {
     const { t: tc } = useTranslation('common')
+    // The manage page is dashboard-only; a plain "user" account would be signed out by it.
+    const canManage = usePage<SharedProps>().props.auth.user?.role !== 'user'
 
     return (
         <section className="panel">
@@ -47,9 +50,11 @@ export function ConnectedAppsPanel({ connectedApps }: { connectedApps: string[] 
             ) : (
                 <p className="text-ava-muted small mt-3 mb-0">{tc('welcome.noApps')}</p>
             )}
-            <Link href="/account/apps" className="btn btn-outline-primary w-100 mt-3">
-                {tc('nav.connectedApps')}
-            </Link>
+            {canManage && (
+                <Link href="/account/apps" className="btn btn-outline-primary w-100 mt-3">
+                    {tc('nav.connectedApps')}
+                </Link>
+            )}
         </section>
     )
 }

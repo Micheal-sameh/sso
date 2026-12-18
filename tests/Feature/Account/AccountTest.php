@@ -23,11 +23,22 @@ class AccountTest extends MysqlFeatureTestCase
         $this->post(route('account.password.update'), [])->assertRedirect(route('login'));
     }
 
+    public function test_plain_user_can_see_their_identity_page(): void
+    {
+        $user = $this->actingAsRole(UserRole::User);
+
+        $this->get(route('account.show'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Account/Show')
+                ->where('user.id', $user->id));
+    }
+
     public function test_plain_user_is_signed_out_of_the_dashboard(): void
     {
         $this->actingAsRole(UserRole::User);
 
-        $this->get(route('account.show'))->assertRedirect(route('login'));
+        $this->get(route('account.my-apps'))->assertRedirect(route('login'));
 
         $this->assertGuest();
     }
