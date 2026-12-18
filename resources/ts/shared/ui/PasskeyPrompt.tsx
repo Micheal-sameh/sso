@@ -49,7 +49,7 @@ export default function PasskeyPrompt() {
                             {added ? t('passkeyPrompt.addedTitle') : t('passkeyPrompt.title')}
                         </h5>
                         <p className="text-ava-muted mb-0">{added ? t('passkeyPrompt.addedBody') : t('passkeyPrompt.body')}</p>
-                        {setup.failed && <div className="text-danger small mt-3" role="alert">{t('passkeys.failed')}</div>}
+                        {setup.failure && <div className="text-danger small mt-3" role="alert">{t(`passkeys.${setup.failure}`)}</div>}
                         {setup.needsPassword && (
                             <div className="text-start">
                                 <PasskeyPasswordConfirm busy={setup.busy} onConfirm={setup.confirmPassword} onCancel={() => close()} />

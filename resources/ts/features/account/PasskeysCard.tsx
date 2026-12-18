@@ -120,7 +120,7 @@ export default function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] 
                     </form>
                 )}
 
-                {setup.failed && <div className="text-danger small mt-2" role="alert">{t('passkeys.failed')}</div>}
+                {setup.failure && <div className="text-danger small mt-2" role="alert">{t(`passkeys.${setup.failure}`)}</div>}
             </div>
         </div>
     )
