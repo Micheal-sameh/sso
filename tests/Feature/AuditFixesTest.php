@@ -191,10 +191,15 @@ class AuditFixesTest extends TestCase
 
     // --- Lead: uploads kept a client-chosen .html extension on the public disk ---
 
+    /** @var list<UploadedFile> */
+    private array $fakePngs = [];
+
     /** A real PNG whose client file name claims to be HTML. */
     private function pngNamed(string $name): UploadedFile
     {
-        $png = UploadedFile::fake()->image('real.png', 10, 10);
+        // Keep the fake on the test: its temp file is deleted when it is garbage
+        // collected, which would otherwise happen before the upload is read.
+        $this->fakePngs[] = $png = UploadedFile::fake()->image('real.png', 10, 10);
 
         return new UploadedFile($png->getPathname(), $name, 'image/png', null, true);
     }
