@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { documentLocale } from '@/i18n'
+import { currentTheme } from '@/lib/theme'
 
 declare global {
     interface Window {
@@ -87,6 +89,10 @@ const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Turnstile
 
             widgetIdRef.current = window.turnstile.render(containerRef.current, {
                 sitekey: siteKey,
+                // Match the app: its light/dark theme, its language, and the full width of the form.
+                theme: currentTheme(),
+                size: 'flexible',
+                language: documentLocale() === 'ar' ? 'ar' : 'en',
                 callback: (token: string) => onVerifyRef.current(token),
                 'expired-callback': () => onExpireRef.current?.(),
             })
