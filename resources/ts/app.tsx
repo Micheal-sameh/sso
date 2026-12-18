@@ -18,10 +18,12 @@ import '@fontsource/ibm-plex-sans-arabic/arabic-700.css'
 import '@/styles/generated/bootstrap-icons.css'
 import '@/styles/app.css'
 import { initRowLinks } from '@/lib/rowLink'
+import { initInstallPrompt } from '@/lib/installPrompt'
 import { initTheme } from '@/lib/theme'
 
 initTheme()
 initRowLinks()
+initInstallPrompt()
 
 const MIN_SPLASH_MS = 120
 const splashStartedAt = performance.now()

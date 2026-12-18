@@ -1,8 +1,11 @@
 import { router, usePage } from '@inertiajs/react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import InstallAppDialog from '@/shared/ui/InstallAppDialog'
 import UserAvatar from '@/shared/ui/UserAvatar'
 import UserMenuAccounts from '@/shared/ui/userMenu/UserMenuAccounts'
 import UserMenuProfile from '@/shared/ui/userMenu/UserMenuProfile'
+import { useInstallPrompt } from '@/lib/installPrompt'
 import { useDropdown } from '@/lib/useDropdown'
 import type { SharedProps } from '@/types'
 
@@ -18,6 +21,8 @@ export default function UserMenu() {
     // Plain React toggle instead of Bootstrap's dropdown JS: this is the only
     // dropdown in the app, and Bootstrap JS + Popper cost ~30 KB in the bundle.
     const { open, setOpen, rootRef, menuRef } = useDropdown()
+    const installPrompt = useInstallPrompt()
+    const [installOpen, setInstallOpen] = useState(false)
 
     if (!user) {
         return null
@@ -53,6 +58,14 @@ export default function UserMenu() {
                 <UserMenuAccounts currentName={user.name} otherAccounts={other_accounts} />
 
                 <li><hr className="dropdown-divider" /></li>
+                {installPrompt.available && (
+                    <li>
+                        <button type="button" className="dropdown-item" onClick={() => setInstallOpen(true)}>
+                            <i className="bi bi-download me-2" />
+                            {t('install.menu')}
+                        </button>
+                    </li>
+                )}
                 <li>
                     <button type="button" className="dropdown-item" onClick={() => router.post('/logout')}>
                         <i className="bi bi-box-arrow-right me-2" />
@@ -60,6 +73,8 @@ export default function UserMenu() {
                     </button>
                 </li>
             </ul>
+
+            {installOpen && <InstallAppDialog onClose={() => setInstallOpen(false)} />}
         </div>
     )
 }

@@ -99,6 +99,15 @@
     "addAccount": "Add another account",
     "signOutAll": "Sign out of all accounts"
   },
+  "install": {
+    "menu": "Install app",
+    "title": "Install Ava Rewase",
+    "body": "Install the app for quick access from your home screen or desktop, in its own window.",
+    "ios": "On iPhone or iPad: tap the Share button in Safari, then choose \"Add to Home Screen\".",
+    "manual": "Open your browser's menu and choose \"Install app\" or \"Add to Home screen\".",
+    "install": "Install",
+    "notNow": "Not now"
+  },
   "welcome": {
     "signIn": "Sign In",
     "eyebrow": "Identity & Access Management",
