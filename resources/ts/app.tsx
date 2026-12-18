@@ -19,6 +19,7 @@ import '@/styles/generated/bootstrap-icons.css'
 import '@/styles/app.css'
 import { initRowLinks } from '@/lib/rowLink'
 import { initInstallPrompt } from '@/lib/installPrompt'
+import { initPwaReloader } from '@/lib/pwaReloader'
 import { initTheme } from '@/lib/theme'
 
 initTheme()
@@ -90,12 +91,4 @@ function activateDeferredStyles(): Promise<void> {
     ).then(() => undefined)
 }
 
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {
-            // Installability/offline support is a progressive enhancement; a
-            // failed registration (e.g. unsupported browser policy) shouldn't
-            // block the app from working normally.
-        })
-    })
-}
+initPwaReloader()

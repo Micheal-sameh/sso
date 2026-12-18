@@ -41,6 +41,7 @@ export default function PullToRefresh() {
     const [refreshing, setRefreshing] = useState(false)
     const startY = useRef<number | null>(null)
     const pulling = useRef(false)
+    const distanceRef = useRef(0)
 
     useEffect(() => {
         const onTouchStart = (event: TouchEvent) => {
@@ -54,20 +55,21 @@ export default function PullToRefresh() {
         const onTouchMove = (event: TouchEvent) => {
             if (!pulling.current || startY.current === null) return
             const delta = event.touches[0].clientY - startY.current
-            setPullDistance(delta > 0 ? Math.min(delta * 0.5, MAX_PULL) : 0)
+            distanceRef.current = delta > 0 ? Math.min(delta * 0.5, MAX_PULL) : 0
+            setPullDistance(distanceRef.current)
         }
 
         const onTouchEnd = () => {
             if (!pulling.current) return
             pulling.current = false
             startY.current = null
-            setPullDistance((distance) => {
-                if (distance >= PULL_THRESHOLD) {
-                    setRefreshing(true)
-                    window.location.reload()
-                }
-                return 0
-            })
+            const shouldRefresh = distanceRef.current >= PULL_THRESHOLD
+            distanceRef.current = 0
+            setPullDistance(0)
+            if (shouldRefresh) {
+                setRefreshing(true)
+                window.location.reload()
+            }
         }
 
         window.addEventListener('touchstart', onTouchStart, { passive: true })
@@ -83,13 +85,18 @@ export default function PullToRefresh() {
 
     const progress = Math.min(pullDistance / PULL_THRESHOLD, 1)
     const active = refreshing || pullDistance > 0
+    const dragging = pullDistance > 0 && !refreshing
+    // Hidden above the screen at rest; follows the finger down while pulling and
+    // settles at the top once it's refreshing.
+    const offsetY = refreshing ? 0 : -48 + progress * 48
 
     return (
         <div
             className="pull-to-refresh-indicator"
             style={{
-                opacity: active ? 1 : 0,
-                transform: `translate(-50%, ${active ? 0 : -48}px)`,
+                opacity: active ? Math.max(progress, refreshing ? 1 : 0.2) : 0,
+                transform: `translate(-50%, ${offsetY}px)`,
+                transition: dragging ? 'none' : undefined,
             }}
         >
             <i
