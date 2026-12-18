@@ -48,10 +48,19 @@ describe('PasskeyLoginButton', () => {
         expect(hook.options?.remember()).toBe(true)
     })
 
-    it('shows a friendly message when sign-in fails', () => {
+    it('does not show an error for a background autofill failure the user never triggered', () => {
+        hook.state.error = 'SecurityError'
+
+        render(<PasskeyLoginButton remember={() => false} />)
+
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('shows a friendly message when the button the user pressed fails', async () => {
         hook.state.error = 'NotAllowedError'
 
         render(<PasskeyLoginButton remember={() => false} />)
+        await userEvent.setup().click(screen.getByRole('button', { name: 'Sign in with a passkey' }))
 
         expect(screen.getByRole('alert')).toHaveTextContent('We could not sign you in with a passkey')
     })

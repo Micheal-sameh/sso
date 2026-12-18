@@ -1,4 +1,5 @@
 import { usePasskeyVerify } from '@laravel/passkeys/react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 interface PasskeyLoginButtonProps {
@@ -12,6 +13,10 @@ interface PasskeyLoginButtonProps {
  */
 export default function PasskeyLoginButton({ remember }: PasskeyLoginButtonProps) {
     const { t } = useTranslation('auth')
+    // The autofill ceremony runs in the background from page load and can fail on its own
+    // (unreachable host, no authenticator). That must not greet the user with an error:
+    // only a failure of the button they pressed is worth showing.
+    const [pressed, setPressed] = useState(false)
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         // Also offer saved passkeys in the membership-code field's autofill list.
         autofill: true,
@@ -34,12 +39,15 @@ export default function PasskeyLoginButton({ remember }: PasskeyLoginButtonProps
                 <hr className="flex-grow-1 m-0" />
             </div>
 
-            <button type="button" className="btn btn-outline-secondary w-100" onClick={() => verify()} disabled={isLoading}>
+            <button type="button" className="btn btn-outline-secondary w-100" onClick={() => {
+                    setPressed(true)
+                    void verify()
+                }} disabled={isLoading}>
                 <i className="bi bi-fingerprint me-2" />
                 {isLoading ? t('login.passkeyChecking') : t('login.signInWithPasskey')}
             </button>
 
-            {error && <div className="text-danger small mt-2" role="alert">{t('login.passkeyFailed')}</div>}
+            {pressed && error && <div className="text-danger small mt-2" role="alert">{t('login.passkeyFailed')}</div>}
         </div>
     )
 }
