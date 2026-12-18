@@ -1,6 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { BirthdayFilters, BirthdayRow, useBirthdays, type BirthdayUser, type BirthdayView } from '@/features/birthdays'
+import {
+    BirthdayCard,
+    BirthdayFilters,
+    BirthdayRow,
+    useBirthdays,
+    type BirthdayUser,
+    type BirthdayView,
+} from '@/features/birthdays'
 import AdminLayout from '@/shared/layouts/AdminLayout'
+import DataTable from '@/shared/ui/DataTable'
 import EmptyState from '@/shared/ui/EmptyState'
 
 interface IndexProps {
@@ -23,6 +31,15 @@ export default function Index({ users, date, to, today }: IndexProps) {
           ? t('birthdays.todayDescription')
           : t('birthdays.onDateDescription', { date })
 
+    const rowProps = (user: BirthdayUser) => ({
+        user,
+        view,
+        copied: birthdays.isCopied(user.id),
+        onWish: () => birthdays.sendWhatsApp(user),
+        onCopy: () => birthdays.copyMessage(user),
+    })
+    const empty = users.length === 0 && <EmptyState icon="bi-cake2" message={t('birthdays.empty')} />
+
     return (
         <AdminLayout title={t('birthdays.title')}>
             <BirthdayFilters
@@ -34,34 +51,28 @@ export default function Index({ users, date, to, today }: IndexProps) {
 
             <p className="text-ava-muted mb-3">{description}</p>
 
-            <div className="ava-card">
-                <div className="table-responsive">
-                    <table className="table mb-0">
-                        <thead>
-                            <tr>
-                                <th>{t('table.name')}</th>
-                                <th>{t('table.stage')}</th>
-                                {isRange && <th>{t('birthdays.table.birthday')}</th>}
-                                <th>{t('birthdays.table.dob')}</th>
-                                <th>{t('birthdays.table.age')}</th>
-                                <th />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {users.map((user) => (
-                                <BirthdayRow
-                                    key={user.id}
-                                    user={user}
-                                    view={view}
-                                    copied={birthdays.isCopied(user.id)}
-                                    onWish={() => birthdays.sendWhatsApp(user)}
-                                    onCopy={() => birthdays.copyMessage(user)}
-                                />
-                            ))}
-                        </tbody>
-                    </table>
-                    {users.length === 0 && <EmptyState icon="bi-cake2" message={t('birthdays.empty')} />}
-                </div>
+            {/* Table view (md and up) */}
+            <DataTable
+                columns={[
+                    t('table.name'),
+                    t('table.stage'),
+                    ...(isRange ? [t('birthdays.table.birthday')] : []),
+                    t('birthdays.table.dob'),
+                    t('birthdays.table.age'),
+                ]}
+                footer={empty}
+            >
+                {users.map((user) => (
+                    <BirthdayRow key={user.id} {...rowProps(user)} />
+                ))}
+            </DataTable>
+
+            {/* Card view (below md) */}
+            <div className="d-md-none">
+                {users.map((user) => (
+                    <BirthdayCard key={user.id} {...rowProps(user)} />
+                ))}
+                {empty}
             </div>
         </AdminLayout>
     )

@@ -6,7 +6,7 @@ import { rowIgnore, rowLink, rowLinkHost } from '@/lib/rowLink'
 import type { BirthdayUser, BirthdayView } from './types'
 
 /** The next occurrence of a birthday on or after the range start `from`. */
-function birthdayInRange(dob: string | null, from: string): string | null {
+export function birthdayInRange(dob: string | null, from: string): string | null {
     if (!dob) {
         return null
     }

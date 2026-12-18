@@ -129,3 +129,52 @@ a { text-underline-offset: 3px; }
 /* Scrollbars follow the theme and stay unobtrusive */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ava-muted) 45%, transparent) transparent; }
 
+
+/* Touch targets: at least 44px to tap on phones and touch screens (WCAG 2.5.5).
+   Desktop with a mouse keeps its denser sizing. Inline links grow with padding
+   that a negative margin cancels, so the surrounding text does not move. */
+@media (max-width: 767.98px), (pointer: coarse) {
+    .form-check:not(.form-switch) {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding-inline-start: 0;
+    }
+    .form-check:not(.form-switch) .form-check-input {
+        float: none;
+        margin: 0;
+        flex: 0 0 auto;
+        width: 1.375rem;
+        height: 1.375rem;
+    }
+    .form-check:not(.form-switch) .form-check-label {
+        flex: 1;
+        padding-block: 12px;
+    }
+
+    .back-link {
+        min-height: 44px;
+        margin-bottom: 4px;
+        padding-block: 0;
+    }
+
+    .auth-card a:not(.btn):not(.back-link),
+    .auth-card-wide a:not(.btn):not(.back-link),
+    .welcome-page footer a,
+    .welcome-header a:not(.btn) {
+        display: inline-block;
+        padding-block: 12px;
+        margin-block: -12px;
+    }
+}
+
+@media (max-width: 767.98px), (pointer: coarse) {
+    .btn-sm {
+        min-height: 44px;
+        min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

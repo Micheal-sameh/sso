@@ -1,3 +1,4 @@
+export * from './BirthdayCard'
 export * from './BirthdayFilters'
 export * from './BirthdayRow'
 export * from './types'
