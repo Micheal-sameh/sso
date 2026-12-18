@@ -70,6 +70,16 @@
             $viteEntries[] = "resources/ts/i18n/locales/{$i18nLocale}/admin.json";
         }
     @endphp
+    {{-- Critical splash styles, inlined: the bundled CSS (base.css) arrives after
+         first paint, so without these the splash renders unstyled in the corner.
+         Keep in sync with .app-splash in resources/ts/styles/partials/base.css. --}}
+    <style>
+        .app-splash{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:var(--ava-bg,#f2f4f0);opacity:1;transition:opacity .25s ease-out}
+        .app-splash img{display:block}
+        .app-splash-spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--ava-border,#dbdfd8);border-top-color:var(--ava-secondary,#3f6b64);animation:app-splash-spin .8s linear infinite}
+        .app-splash-hide{opacity:0;pointer-events:none}
+        @keyframes app-splash-spin{to{transform:rotate(360deg)}}
+    </style>
     @viteReactRefresh
     @vite($viteEntries)
     @inertiaHead
