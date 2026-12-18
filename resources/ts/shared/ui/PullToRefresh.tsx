@@ -5,7 +5,7 @@ const MAX_PULL = 100
 // Gesture must start within this many px of the top of the viewport — not
 // just anywhere on an unscrolled page — so it can't be triggered by a
 // downward drag started lower on the screen (e.g. over a card or carousel).
-const TOP_ZONE_PX = 80
+const TOP_ZONE_PX = 180
 
 /**
  * Finds how far the content under `target` is scrolled from its top. The
@@ -86,15 +86,15 @@ export default function PullToRefresh() {
     const progress = Math.min(pullDistance / PULL_THRESHOLD, 1)
     const active = refreshing || pullDistance > 0
     const dragging = pullDistance > 0 && !refreshing
-    // Hidden above the screen at rest; follows the finger down while pulling and
-    // settles at the top once it's refreshing.
-    const offsetY = refreshing ? 0 : -48 + progress * 48
+    // Hidden above the screen at rest; as soon as a pull starts it is already
+    // peeking in, then follows the finger down and settles once refreshing.
+    const offsetY = refreshing ? 24 : -8 + progress * 32
 
     return (
         <div
             className="pull-to-refresh-indicator"
             style={{
-                opacity: active ? Math.max(progress, refreshing ? 1 : 0.2) : 0,
+                opacity: active ? 1 : 0,
                 transform: `translate(-50%, ${offsetY}px)`,
                 transition: dragging ? 'none' : undefined,
             }}
