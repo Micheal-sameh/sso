@@ -119,13 +119,21 @@ class User extends Authenticatable implements HasMedia, PasskeyUser
         return $this->role !== UserRole::User;
     }
 
-    /** Where this user lands after signing in or opening "/". */
-    /** Shown by the phone/browser's passkey picker instead of an e-mail address (many accounts have none). */
+    /**
+     * Shown by the phone/browser's passkey picker instead of an e-mail address (many
+     * accounts have none). iOS/Safari show only this line, so it carries the name as
+     * well as the code to tell apart several accounts on one device. Applies to
+     * passkeys registered from now on; existing ones keep the label they were saved with.
+     */
     public function getPasskeyUsername(): string
     {
-        return (string) $this->membership_code;
+        $code = (string) $this->membership_code;
+        $name = trim((string) $this->name);
+
+        return $name === '' ? $code : "{$name} ({$code})";
     }
 
+    /** Where this user lands after signing in or opening "/". */
     public function homeRoute(): string
     {
         return $this->canAccessDashboard() ? 'account.my-apps' : 'welcome';
