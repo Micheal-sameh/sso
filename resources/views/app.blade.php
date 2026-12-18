@@ -80,6 +80,12 @@
         .app-splash-hide{opacity:0;pointer-events:none}
         @keyframes app-splash-spin{to{transform:rotate(360deg)}}
     </style>
+    @php
+        // Load the bundled CSS without blocking first paint, so the splash above shows
+        // immediately instead of a white screen. app.tsx switches these to media="all"
+        // (inline onload handlers would be blocked by the CSP).
+        \Illuminate\Support\Facades\Vite::useStyleTagAttributes(['media' => 'print', 'data-defer' => '1']);
+    @endphp
     @viteReactRefresh
     @vite($viteEntries)
     @inertiaHead

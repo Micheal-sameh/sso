@@ -38,6 +38,7 @@ createInertiaApp({
         return page
     },
     async setup({ el, App, props }) {
+        const stylesReady = activateDeferredStyles()
         const { locale } = props.initialPage.props as unknown as SharedProps
         await loadLocale(locale === 'ar' ? 'ar' : 'en')
 
@@ -54,6 +55,10 @@ createInertiaApp({
         const elapsed = performance.now() - splashStartedAt
         const remaining = Math.max(MIN_SPLASH_MS - elapsed, 0)
 
+        // Don't reveal the app until its stylesheets are applied, or it would
+        // flash unstyled as the splash fades.
+        await stylesReady
+
         setTimeout(() => {
             const splash = document.getElementById('app-splash')
             if (!splash) return
@@ -62,6 +67,26 @@ createInertiaApp({
         }, remaining)
     },
 })
+
+/**
+ * app.blade.php emits the Vite stylesheets with media="print" so they don't
+ * block first paint (the splash shows immediately). Switch them to "all" and
+ * resolve once each has loaded. A no-op in dev, where Vite injects CSS itself.
+ */
+function activateDeferredStyles(): Promise<void> {
+    const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][data-defer]'))
+    return Promise.all(
+        links.map(
+            (link) =>
+                new Promise<void>((resolve) => {
+                    link.media = 'all'
+                    if (link.sheet) return resolve()
+                    link.addEventListener('load', () => resolve(), { once: true })
+                    link.addEventListener('error', () => resolve(), { once: true })
+                }),
+        ),
+    ).then(() => undefined)
+}
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
