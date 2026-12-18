@@ -154,6 +154,32 @@ class PasskeyTest extends TestCase
             ->assertOk();
     }
 
+    public function test_a_remember_cookie_login_keeps_a_passkey_users_mfa_standing(): void
+    {
+        $user = $this->makeUser();
+        $user->forceFill(['remember_token' => 'remember-token'])->save();
+        $this->passkeyFor($user);
+
+        $recaller = $user->id.'|remember-token|'.$user->getAuthPassword();
+        $cookie = auth('web')->getRecallerName();
+
+        // Session expired; only the remember cookie is left.
+        $this->withCookie($cookie, $recaller)
+            ->get(route('account.my-apps'))
+            ->assertOk()
+            ->assertSessionHas(EnsureMfaEnabled::PASSKEY_SESSION_KEY, $user->id);
+    }
+
+    public function test_a_remember_cookie_login_without_a_passkey_still_needs_mfa(): void
+    {
+        $user = $this->makeUser();
+        $user->forceFill(['remember_token' => 'remember-token'])->save();
+
+        $this->withCookie(auth('web')->getRecallerName(), $user->id.'|remember-token|'.$user->getAuthPassword())
+            ->get(route('account.my-apps'))
+            ->assertRedirect(route('account.mfa'));
+    }
+
     public function test_the_passkey_marker_does_not_carry_over_to_another_account(): void
     {
         $first = $this->makeUser();

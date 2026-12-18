@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureMfaEnabled
@@ -27,6 +28,19 @@ class EnsureMfaEnabled
         // satisfies the requirement without the authenticator app. Keyed to the user
         // id so switching to another account in the same session doesn't inherit it.
         if ($request->hasSession() && (int) $request->session()->get(self::PASSKEY_SESSION_KEY) === $user->id) {
+            return $next($request);
+        }
+
+        // "Remember me" after a passkey sign-in: once the session expires, the
+        // remember cookie restores the login in a fresh session that has no passkey
+        // marker. A user who has a passkey (and no authenticator app) can only have
+        // met this requirement through it, so re-stamp the new session instead of
+        // bouncing them to the MFA setup page.
+        if ($request->hasSession()
+            && Auth::guard('web')->viaRemember()
+            && $user->passkeys()->exists()) {
+            $request->session()->put(self::PASSKEY_SESSION_KEY, $user->id);
+
             return $next($request);
         }
 
