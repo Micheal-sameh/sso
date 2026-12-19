@@ -396,7 +396,14 @@ html[data-theme="dark"] .step-badge-active { color: var(--ava-bg); }
     padding: 0;
     display: inline-grid;
     place-items: center;
+    flex-shrink: 0;
+    line-height: 1;
 }
+.theme-toggle .bi { font-size: 1.1rem; line-height: 1; }
+/* Icon-only button: no hover lift or focus halo on pointer/touch use. */
+html .btn.btn-sm.theme-toggle { padding: 0; }
+html .btn.theme-toggle:hover { transform: none; }
+.theme-toggle:focus:not(:focus-visible) { box-shadow: var(--ava-shadow-xs); }
 
 /* ---------- Figma layout components ---------- */
 

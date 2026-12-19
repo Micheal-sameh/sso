@@ -6,10 +6,12 @@ export default function ThemeToggle() {
     const { t } = useTranslation('common')
     const [theme, setTheme] = useState<Theme>(currentTheme)
 
-    const toggle = () => {
+    const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
         const next: Theme = theme === 'dark' ? 'light' : 'dark'
         applyTheme(next)
         setTheme(next)
+        // Don't leave the focus ring/hover lift stuck on the button after a tap.
+        e.currentTarget.blur()
     }
 
     return (
