@@ -29,6 +29,14 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
     const { isCollapsed: isGroupCollapsed, toggleGroup } = useSidebarGroups()
     useDrawerDismiss(url, open, onClose)
 
+    // Only the most specific matching link is active, so /account doesn't light up on /account/my-apps.
+    const path = url.split('?')[0]
+    const matches = (href: string) => path === href || (href !== '/' && path.startsWith(`${href}/`))
+    const activeHref = [...groups.flatMap((group) => group.links), ...(footerLinks ?? [])]
+        .map((link) => link.href)
+        .filter(matches)
+        .sort((a, b) => b.length - a.length)[0]
+
     return (
         <>
             {/* Mouse/touch shortcut only: keyboard users have the close button and Escape. */}
@@ -52,7 +60,7 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
                             <Link
                                 key={link.href}
                                 href={link.href}
-                                className={`sidebar-link ${url.startsWith(link.href) ? 'active' : ''}`}
+                                className={`sidebar-link ${link.href === activeHref ? 'active' : ''}`}
                             >
                                 <i className={`bi ${link.icon}`} />
                                 <span className="sidebar-link-label">{link.label}</span>
