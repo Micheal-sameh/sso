@@ -43,7 +43,7 @@ describe('Login page', () => {
 
         expect(formPost).toHaveBeenCalledWith(
             '/login',
-            { membership_code: 'M-1001', password: 'correct horse', remember: true, 'cf-turnstile-response': '' },
+            { membership_code: 'M-1001', password: 'correct horse', remember: true, 'cf-turnstile-response': '', hp_extra: '' },
             expect.objectContaining({ onFinish: expect.any(Function) }),
         )
     })

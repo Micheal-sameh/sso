@@ -100,7 +100,6 @@
     "removeConfirm": "Remove the passkey \"{{name}}\"? You will not be able to sign in with it any more.",
     "lastUsed": "Last used {{date}}",
     "neverUsed": "Not used yet",
-    "unsupported": "This browser does not support passkeys.",
     "failed": "The passkey could not be added. Try again.",
     "invalidDomain": "Passkeys only work on a secure (HTTPS) address, or on localhost. Open the site from its official address and try again.",
     "exists": "This device already has a passkey for your account.",

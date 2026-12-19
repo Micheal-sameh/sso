@@ -99,7 +99,7 @@ describe('PasskeysCard', () => {
 
         renderCard()
 
-        expect(screen.getByText('This browser does not support passkeys.')).toBeInTheDocument()
+        expect(screen.getByText('This browser or device does not support passkeys.')).toBeInTheDocument()
         expect(screen.queryByRole('button', { name: 'Add passkey' })).not.toBeInTheDocument()
     })
 })
