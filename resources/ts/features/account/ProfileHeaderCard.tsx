@@ -32,10 +32,10 @@ export function ProfileNotices({ user }: { user: User }) {
 /** Photo, membership code, name, role, status and groups. */
 export default function ProfileHeaderCard({ user }: { user: User }) {
     return (
-        <div className="ava-card mb-4">
+        <div className="ava-card profile-hero mb-4">
             <div className="card-accent card-accent-primary" />
             <div className="p-4 d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-                <UserAvatar name={user.name} src={user.avatar} size={72} alt={user.name} className="rounded-circle object-fit-cover" />
+                <UserAvatar name={user.name} src={user.avatar} size={72} alt={user.name} className="rounded-circle object-fit-cover profile-hero-avatar" />
                 <div className="min-w-0">
                     <span className="eyebrow">{user.membership_code.toUpperCase()}</span>
                     <h4 className="mb-2">{user.name}</h4>

@@ -67,6 +67,7 @@ export default function OtpInput({ value, onChange, length = 6, autoFocus }: Otp
                         maxLength={1}
                         className="form-control otp-box"
                         value={digit}
+                        data-filled={digit ? 'true' : undefined}
                         autoFocus={autoFocus && index === 0}
                         onChange={(e) => onDigitChange(index, e)}
                         onKeyDown={(e) => onKeyDown(index, e)}

@@ -368,8 +368,8 @@
     "grantAccess": "منح الوصول",
     "confirmActivateUser": "هل أنت متأكد من رغبتك في تفعيل {{name}}؟",
     "confirmDeactivateUser": "هل أنت متأكد من رغبتك في إيقاف {{name}}؟",
-    "resetLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لإعادة تعيين كلمة مرور Ava Rewase الخاصة بك: {{link}}",
-    "avatarLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لتحديث صورة ملفك الشخصي في Ava Rewase: {{link}}",
+    "resetLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لإعادة تعيين كلمة مرور الأنبا رويس الخاصة بك: {{link}}",
+    "avatarLinkWhatsAppMessage": "مرحبًا {{name}}، استخدم هذا الرابط لتحديث صورة ملفك الشخصي في الأنبا رويس: {{link}}",
     "ageYears": "({{age}} سنة)",
     "passkeys": {
       "title": "مفاتيح المرور",

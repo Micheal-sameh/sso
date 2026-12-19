@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import EmptyCard from '@/shared/ui/EmptyCard'
+import SectionHeader from '@/shared/ui/SectionHeader'
 import type { User } from '@/types'
 
 interface FamilyMember {
@@ -26,21 +27,21 @@ export default function UserFamilyPanel({ user }: { user: User }) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <div className="row g-4 mt-0">
-            <div className="col-12">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                    <h5 className="mb-0">{t('users.info.family')}</h5>
-                    {user.family && (
+        <section>
+            <SectionHeader
+                title={t('users.info.family')}
+                action={
+                    user.family && (
                         <a href={`/admin/families/${user.family.id}`} className="btn btn-sm btn-outline-primary">
                             <i className="bi bi-people me-1" />
                             {t('families.manageMembers')}
                         </a>
-                    )}
-                </div>
+                    )
+                }
+            />
 
-                <FamilyMembers user={user} />
-            </div>
-        </div>
+            <FamilyMembers user={user} />
+        </section>
     )
 }
 
@@ -49,11 +50,11 @@ function FamilyMembers({ user }: { user: User }) {
     const members = otherFamilyMembers(user)
 
     if (!user.family) {
-        return <EmptyCard icon="bi-house-heart" message={t('users.info.noFamily')} />
+        return <EmptyCard compact icon="bi-house-heart" message={t('users.info.noFamily')} />
     }
 
     if (members.length === 0) {
-        return <EmptyCard message={t('users.info.noOtherFamilyMembers')} />
+        return <EmptyCard compact message={t('users.info.noOtherFamilyMembers')} />
     }
 
     return (

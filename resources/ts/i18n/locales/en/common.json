@@ -30,6 +30,10 @@
     "logOutConfirm": "Are you sure you want to log out?"
   },
   "brand": {
+    "tagline": "One account for every Ava Rewase service.",
+    "taglineSub": "Sign in once and move between your community apps securely.",
+    "point1": "Passkeys and two-step verification",
+    "point2": "Your data stays with your community",
     "securedBy": "Secured by Ava Rewase Identity",
     "welcomeBack": "Welcome back, {{name}}",
     "connectedServices": "Connected services",

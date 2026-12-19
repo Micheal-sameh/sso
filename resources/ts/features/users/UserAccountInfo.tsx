@@ -4,48 +4,29 @@ import { useTranslation } from 'react-i18next'
 import { useConfirm } from '@/shared/ui/ConfirmDialog'
 import type { User } from '@/types'
 
-/** The admin user page's account information grid. */
+/**
+ * The admin user page's account facts. The header card already shows the
+ * membership code, stage, role, status and groups, so only what it doesn't is here.
+ */
 export default function UserAccountInfo({ user }: { user: User }) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <div className="ava-card mb-4">
-            <div className="row g-0">
-                <InfoCell label={t('users.info.membershipCode')} borders="border-end border-bottom" valueClassName="fw-semibold text-uppercase">
-                    {user.membership_code}
-                </InfoCell>
-                <InfoCell label={t('users.info.stage')} borders="border-end border-bottom">
-                    {user.stage.name} <span className="text-ava-muted">({user.stage.code})</span>
-                </InfoCell>
-                <InfoCell label={t('users.info.emailVerified')} borders="border-end border-bottom">
+        <div className="ava-card info-card">
+            <dl className="info-grid">
+                <InfoItem label={t('users.info.emailVerified')}>
                     <EmailVerification user={user} />
-                </InfoCell>
-                <InfoCell label={t('users.info.adminAccess')} borders="border-bottom">
+                </InfoItem>
+                <InfoItem label={t('users.info.adminAccess')}>
                     {user.is_admin ? (
                         <IconLabel tone="text-success" icon="bi-shield-check" label={t('users.granted')} />
                     ) : (
                         <IconLabel tone="text-ava-muted" icon="bi-shield-slash" label={t('users.none')} />
                     )}
-                </InfoCell>
-                <InfoCell label={t('users.info.accountCreated')} borders="border-end">
-                    {user.created_at ?? '—'}
-                </InfoCell>
-                <InfoCell label={t('users.info.lastUpdated')} borders="border-end">
-                    {user.updated_at ?? '—'}
-                </InfoCell>
-                <InfoCell label={t('users.info.groups')} borders="border-end">
-                    {user.groups.length > 0 ? user.groups.length : t('users.none')}
-                </InfoCell>
-                <InfoCell label={t('users.info.family')} valueClassName={null}>
-                    {user.family ? (
-                        <a href={`/admin/families/${user.family.id}`} className="fw-semibold">
-                            {t('families.manageMembers')}
-                        </a>
-                    ) : (
-                        <span className="text-ava-muted">{t('users.info.noFamily')}</span>
-                    )}
-                </InfoCell>
-            </div>
+                </InfoItem>
+                <InfoItem label={t('users.info.accountCreated')}>{user.created_at ? <bdi>{user.created_at}</bdi> : '—'}</InfoItem>
+                <InfoItem label={t('users.info.lastUpdated')}>{user.updated_at ? <bdi>{user.updated_at}</bdi> : '—'}</InfoItem>
+            </dl>
         </div>
     )
 }
@@ -73,7 +54,7 @@ function EmailVerification({ user }: { user: User }) {
         <>
             <IconLabel tone="text-danger" icon="bi-exclamation-circle" label={t('users.notVerified')} />
             {user.email && (
-                <button type="button" className="btn btn-link btn-sm p-0 ms-2 align-baseline" onClick={sendVerificationEmail}>
+                <button type="button" className="btn btn-link btn-sm p-0 mt-1 d-block text-start fw-semibold" onClick={sendVerificationEmail}>
                     <i className="bi bi-envelope-check me-1" />
                     {t('users.sendVerificationEmail')}
                 </button>
@@ -82,21 +63,12 @@ function EmailVerification({ user }: { user: User }) {
     )
 }
 
-interface InfoCellProps {
-    label: string
-    /** Border classes that draw the grid lines around this cell. */
-    borders?: string
-    /** Class for the value wrapper; null renders the value without one. */
-    valueClassName?: string | null
-    children: ReactNode
-}
-
-/** One labelled cell of the account information grid. */
-function InfoCell({ label, borders = '', valueClassName = 'fw-semibold', children }: InfoCellProps) {
+/** One labelled fact of the account information grid. */
+function InfoItem({ label, children }: { label: string; children: ReactNode }) {
     return (
-        <div className={`col-sm-6 col-lg-3 p-3 ${borders}`.trim()}>
-            <div className="text-ava-muted text-tiny mb-1">{label}</div>
-            {valueClassName === null ? children : <div className={valueClassName}>{children}</div>}
+        <div className="info-item">
+            <dt>{label}</dt>
+            <dd>{children}</dd>
         </div>
     )
 }

@@ -32,8 +32,8 @@ export default function UserAdminActions({ user, fetchLink }: UserAdminActionsPr
     const resetMfa = () => confirmThenPost(t('users.confirmResetMfa', { name: user.name }), t('users.resetMfa'), 'mfa/reset')
 
     return (
-        <div className="ava-card mb-4">
-            <ul className="list-group list-group-flush">
+        <div className="ava-card">
+            <ul className="list-group list-group-flush action-list">
                 <DataUpdateAction user={user} />
                 <ActionRow icon="bi-key" title={t('users.passwordReset')} help={t('users.passwordResetHelp')}>
                     <ShareLinkButtons
@@ -142,11 +142,11 @@ interface ActionRowProps {
 /** One row of the actions list: icon tile, title with help text, and its buttons. */
 function ActionRow({ icon, title, badge, help, children }: ActionRowProps) {
     return (
-        <li className="list-group-item d-flex flex-wrap align-items-center gap-3 p-3">
-            <div className="icon-tile text-ava-primary flex-shrink-0">
+        <li className="list-group-item action-row">
+            <div className="icon-tile flex-shrink-0">
                 <i className={`bi ${icon}`} />
             </div>
-            <div className="min-w-0 flex-grow-1">
+            <div className="min-w-0">
                 {badge === undefined ? (
                     <div className="fw-semibold">{title}</div>
                 ) : (
@@ -157,7 +157,7 @@ function ActionRow({ icon, title, badge, help, children }: ActionRowProps) {
                 )}
                 <div className="text-ava-muted text-tiny">{help}</div>
             </div>
-            <div className="d-flex flex-wrap gap-2">{children}</div>
+            <div className="action-row-buttons">{children}</div>
         </li>
     )
 }

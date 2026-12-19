@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { MembershipPanel, TokensPanel, toggleMembership } from './UserAppAccess'
-import BackButton from '@/shared/ui/BackButton'
 import type { SpecificClientAccess, Token, User, UserGroupOption } from '@/types'
 
 interface UserShowHeaderActionsProps {
@@ -10,7 +9,7 @@ interface UserShowHeaderActionsProps {
     onToggleActive: () => void
 }
 
-/** Edit, activate/deactivate and back-to-users buttons in the page header. */
+/** Edit and activate/deactivate buttons in the page header. */
 export function UserShowHeaderActions({ user, activeToggleLabel, onToggleActive }: UserShowHeaderActionsProps) {
     const { t } = useTranslation(['admin', 'common'])
 
@@ -24,7 +23,6 @@ export function UserShowHeaderActions({ user, activeToggleLabel, onToggleActive 
                 <i className={`bi ${user.is_active ? 'bi-slash-circle' : 'bi-check-circle'} me-1`} />
                 {activeToggleLabel}
             </button>
-            <BackButton href="/admin/users" label={t('users.backToUsers')} />
         </div>
     )
 }
@@ -53,7 +51,7 @@ export function UserAccessPanels({ user, tokens, specificClients, groups }: User
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <div className="row g-4">
+        <>
             <TokensPanel user={user} tokens={tokens} />
 
             <MembershipPanel
@@ -71,6 +69,6 @@ export function UserAccessPanels({ user, tokens, specificClients, groups }: User
                 labels={{ add: t('actions.add'), remove: t('actions.remove') }}
                 onToggle={(row) => toggleMembership(`/admin/users/${user.id}/groups/${row.id}`, row.active)}
             />
-        </div>
+        </>
     )
 }

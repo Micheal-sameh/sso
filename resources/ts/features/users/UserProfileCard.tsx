@@ -9,7 +9,7 @@ import type { User } from '@/types'
 /** The admin user page's header card: avatar, name, contact details and status chips. */
 export default function UserProfileCard({ user }: { user: User }) {
     return (
-        <div className="ava-card mb-4">
+        <div className="ava-card profile-hero mb-4">
             <div className="card-accent card-accent-primary" />
             <div className="p-4 d-flex flex-column flex-sm-row align-items-sm-center gap-3">
                 {user.avatar ? (
@@ -77,7 +77,6 @@ function StatusChips({ user }: { user: User }) {
             <span className="role-chip">{user.stage.name}</span>
             <RoleChip role={user.role} />
             <StatusBadge status={user.is_active ? 'active' : 'revoked'} />
-            <StatusBadge status={user.is_admin ? 'enabled' : 'disabled'} />
             {user.requires_data_update && <StatusBadge status="warning" />}
             {user.groups.map((group) => (
                 <span key={group.id} className="scope-chip">

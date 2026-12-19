@@ -41,14 +41,16 @@ export function ScopeList({ clientName, scopes }: { clientName: string; scopes: 
     return (
         <div className="mb-4">
             <p className="fw-semibold small mb-2">{t('authorize.thisWillAllow', { clientName })}</p>
-            {scopes.map((scope) => (
-                <div key={scope.id} className="permission-row">
-                    <span className="permission-check">
-                        <i className="bi bi-check-lg" />
-                    </span>
-                    <span>{scope.description}</span>
-                </div>
-            ))}
+            <div className="consent-permissions">
+                {scopes.map((scope) => (
+                    <div key={scope.id} className="permission-row">
+                        <span className="permission-check">
+                            <i className="bi bi-check-lg" />
+                        </span>
+                        <span>{scope.description}</span>
+                    </div>
+                ))}
+            </div>
         </div>
     )
 }

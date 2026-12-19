@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { useConfirm } from '@/shared/ui/ConfirmDialog'
 import EmptyCard from '@/shared/ui/EmptyCard'
+import SectionHeader from '@/shared/ui/SectionHeader'
 import StatusBadge from '@/shared/ui/StatusBadge'
 import type { Token, User } from '@/types'
 
@@ -32,19 +33,21 @@ export function TokensPanel({ user, tokens }: TokensPanelProps) {
     }
 
     return (
-        <div className="col-lg-6">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 className="mb-0">{t('users.loggedInApps')}</h5>
-                {tokens.length > 0 && (
-                    <button type="button" className="btn btn-sm btn-outline-primary" onClick={forceLogoutAll}>
-                        <i className="bi bi-box-arrow-right me-1" />
-                        {t('users.forceLogoutAll')}
-                    </button>
-                )}
-            </div>
+        <section>
+            <SectionHeader
+                title={t('users.loggedInApps')}
+                action={
+                    tokens.length > 0 && (
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={forceLogoutAll}>
+                            <i className="bi bi-box-arrow-right me-1" />
+                            {t('users.forceLogoutAll')}
+                        </button>
+                    )
+                }
+            />
 
             {tokens.length === 0 ? (
-                <EmptyCard icon="bi-plug" message={t('users.notLoggedIntoApps')} padded={false} />
+                <EmptyCard compact icon="bi-plug" message={t('users.notLoggedIntoApps')} />
             ) : (
                 <div className="ava-card">
                     <ul className="list-group list-group-flush">
@@ -72,7 +75,7 @@ export function TokensPanel({ user, tokens }: TokensPanelProps) {
                     </ul>
                 </div>
             )}
-        </div>
+        </section>
     )
 }
 
@@ -96,11 +99,11 @@ interface MembershipPanelProps {
 /** A list of things the user can be given or have taken away, such as app access or groups. */
 export function MembershipPanel({ title, empty, rows, labels, onToggle }: MembershipPanelProps) {
     return (
-        <div className="col-lg-6">
-            <h5 className="mb-3">{title}</h5>
+        <section>
+            <SectionHeader title={title} />
 
             {rows.length === 0 ? (
-                <EmptyCard icon={empty.icon} message={empty.message} />
+                <EmptyCard compact icon={empty.icon} message={empty.message} />
             ) : (
                 <div className="ava-card">
                     <ul className="list-group list-group-flush">
@@ -122,7 +125,7 @@ export function MembershipPanel({ title, empty, rows, labels, onToggle }: Member
                     </ul>
                 </div>
             )}
-        </div>
+        </section>
     )
 }
 

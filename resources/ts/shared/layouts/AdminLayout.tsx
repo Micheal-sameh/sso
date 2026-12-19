@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import LayoutShell from '@/shared/layouts/LayoutShell'
 import type { SidebarGroup, SidebarLink } from '@/shared/layouts/Sidebar'
@@ -7,9 +8,11 @@ interface AdminLayoutProps {
     children: ReactNode
     title?: string
     action?: ReactNode
+    /** A link back to the list this page came from, shown above the title. */
+    back?: { href: string; label: string }
 }
 
-export default function AdminLayout({ children, title, action }: AdminLayoutProps) {
+export default function AdminLayout({ children, title, action, back }: AdminLayoutProps) {
     const { t } = useTranslation('common')
 
     const navGroups: SidebarGroup[] = [
@@ -42,6 +45,12 @@ export default function AdminLayout({ children, title, action }: AdminLayoutProp
         <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             {title && (
                 <div>
+                    {back && (
+                        <Link href={back.href} className="back-link">
+                            <i className="bi bi-arrow-left" />
+                            {back.label}
+                        </Link>
+                    )}
                     <span className="eyebrow admin-eyebrow">{t('nav.adminConsole')}</span>
                     <h3 className="mb-0">{title}</h3>
                 </div>
