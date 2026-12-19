@@ -1,12 +1,16 @@
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useInstallPrompt } from '@/lib/installPrompt'
 
-/** "Install the app" dialog: one-tap where the browser allows it, otherwise the manual steps. */
+/**
+ * "Install the app" dialog: one-tap where the browser allows it, otherwise the manual steps.
+ * Portaled to <body>: it's opened from the top bar, whose backdrop-filter would otherwise trap the fixed modal.
+ */
 export default function InstallAppDialog({ onClose }: { onClose: () => void }) {
     const { t } = useTranslation('common')
     const { canPromptNatively, isIos, install } = useInstallPrompt()
 
-    return (
+    return createPortal(
         <div className="modal d-block modal-backdrop-custom" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="install-app-title">
             <div className="modal-dialog modal-dialog-centered">
                 <div className="modal-content">
@@ -40,6 +44,7 @@ export default function InstallAppDialog({ onClose }: { onClose: () => void }) {
                     </div>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body,
     )
 }
