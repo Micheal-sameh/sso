@@ -1050,3 +1050,17 @@ section.d-flex > .ava-card.flex-grow-1 > .family-member, section.d-flex > .ava-c
 .tpl-insert-btn:hover { border-color: var(--ava-secondary); color: var(--ava-brand-deep); }
 .tpl-preview { display: flex; flex-direction: column; gap: 6px; }
 .tpl-block .row.g-3.mb-3 { margin-bottom: 0 !important; }
+
+/* ---------- OAuth clients list ---------- */
+.client-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.client-tile { display: flex; flex-direction: column; gap: 16px; padding: 18px 20px; border: 1px solid var(--ava-border); border-radius: 18px; background: var(--ava-surface); transition: border-color .18s, box-shadow .18s; }
+.client-tile:hover { border-color: color-mix(in srgb, var(--ava-secondary) 55%, var(--ava-border)); box-shadow: var(--ava-shadow-sm); }
+.client-tile.is-revoked { background: color-mix(in srgb, var(--ava-text) 3%, var(--ava-surface)); }
+.client-tile.is-revoked .client-tile-head, .client-tile.is-revoked .client-tile-facts { opacity: 0.65; }
+.client-tile-head { display: flex; align-items: center; gap: 14px; }
+.client-tile-name { margin: 0; font-size: 1.1rem; letter-spacing: -0.02em; }
+.client-tile-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 0; }
+.client-tile-facts > div { min-width: 0; }
+.client-tile-facts dt { margin-bottom: 4px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ava-muted); }
+.client-tile-facts dd { margin: 0; font-size: 0.9rem; }
+.client-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ava-border); }

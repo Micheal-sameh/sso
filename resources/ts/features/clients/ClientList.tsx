@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 import ActionMenu from '@/shared/ui/ActionMenu'
 import ClientLogo from '@/shared/ui/ClientLogo'
-import DataTable from '@/shared/ui/DataTable'
-import RecordCardRow from '@/shared/ui/RecordCardRow'
+import EmptyState from '@/shared/ui/EmptyState'
 import StatusBadge from '@/shared/ui/StatusBadge'
 import type { ClientMeta } from '@/types'
 
@@ -26,15 +25,6 @@ function useAccessModeLabels(): Record<ClientMeta['access_mode'], string> {
         all_except_users: t('targeting.allExceptUsers'),
     }
 }
-
-const CLIENT_COLUMNS = [
-    'clients.table.appName',
-    'clients.table.clientId',
-    'clients.table.type',
-    'clients.table.access',
-    'table.status',
-    'clients.table.redirectUri',
-] as const
 
 /** The client id, shortened, with a button that copies the full id and confirms it. */
 function CopyId({ id }: { id: string }) {
@@ -61,102 +51,76 @@ function CopyId({ id }: { id: string }) {
     )
 }
 
-/** The registered clients: a table from md up, cards below. */
-export default function ClientList(props: ClientListProps) {
-    return (
-        <>
-            <ClientTable {...props} />
-            <ClientCards {...props} />
-        </>
-    )
-}
-
-function ClientTable({ clients, onEdit, onRevoke }: ClientListProps) {
+/** The registered clients as cards: who, what kind, how it is reached, and who may use it. */
+export default function ClientList({ clients, onEdit, onRevoke }: ClientListProps) {
     const { t } = useTranslation(['admin', 'common'])
     const accessModeLabels = useAccessModeLabels()
 
+    if (clients.length === 0) {
+        return <EmptyState icon="bi-key" message={t('clients.empty')} />
+    }
+
     return (
-        <DataTable columns={CLIENT_COLUMNS.map((key) => t(key))}>
-            {clients.map((client) => (
-                <tr key={client.id}>
-                    <td>
-                        <div className="d-flex align-items-center gap-2">
-                            <ClientLogo client={client} size={32} />
-                            <div>
-                                <div className="fw-semibold">{client.app_name}</div>
-                                {client.homepage_url && <div className="text-ava-muted text-tiny">{client.homepage_url}</div>}
+        <div className="client-grid">
+            {clients.map((client) => {
+                const revoked = client.oauth_client.revoked
+
+                return (
+                    <article key={client.id} className={`client-tile${revoked ? ' is-revoked' : ''}`}>
+                        <header className="client-tile-head">
+                            <ClientLogo client={client} size={48} />
+                            <div className="min-w-0 flex-grow-1">
+                                <h3 className="client-tile-name text-truncate">{client.app_name}</h3>
+                                {client.homepage_url && (
+                                    <div className="text-ava-muted text-tiny text-truncate" dir="ltr">
+                                        {client.homepage_url.replace(/^https?:\/\//, '')}
+                                    </div>
+                                )}
                             </div>
-                        </div>
-                    </td>
-                    <td>
-                        <CopyId id={client.oauth_client.id} />
-                    </td>
-                    <td>
-                        <StatusBadge status={client.is_internal ? 'internal' : 'external'} />
-                    </td>
-                    <td>
-                        <span className="role-chip">{accessModeLabels[client.access_mode]}</span>
-                    </td>
-                    <td>
-                        <StatusBadge status={client.oauth_client.revoked ? 'revoked' : 'active'} />
-                    </td>
-                    <td className="text-truncate cell-truncate-220">{client.oauth_client.redirect_uris[0]}</td>
-                    <td className="text-end">
-                        <ActionMenu
-                            items={[
-                                { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(client) },
-                                { label: t('actions.revoke'), icon: 'bi-slash-circle', danger: true, onClick: () => onRevoke(client) },
-                            ]}
-                        />
-                    </td>
-                </tr>
-            ))}
-        </DataTable>
-    )
-}
+                            <StatusBadge status={revoked ? 'revoked' : 'active'} />
+                        </header>
 
-function ClientCards({ clients, onEdit, onRevoke }: ClientListProps) {
-    const { t } = useTranslation(['admin', 'common'])
-    const accessModeLabels = useAccessModeLabels()
+                        <dl className="client-tile-facts">
+                            <div>
+                                <dt>{t('clients.table.type')}</dt>
+                                <dd>
+                                    <StatusBadge status={client.is_internal ? 'internal' : 'external'} />
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{t('clients.table.access')}</dt>
+                                <dd>
+                                    <span className="role-chip">{accessModeLabels[client.access_mode]}</span>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{t('clients.table.clientId')}</dt>
+                                <dd>
+                                    <CopyId id={client.oauth_client.id} />
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{t('clients.table.redirectUri')}</dt>
+                                <dd className="text-truncate" dir="ltr" title={client.oauth_client.redirect_uris[0]}>
+                                    {client.oauth_client.redirect_uris[0] ?? '—'}
+                                </dd>
+                            </div>
+                        </dl>
 
-    return (
-        <div className="d-md-none">
-            {clients.map((client) => (
-                <div key={client.id} className="record-card">
-                    <div className="d-flex align-items-center gap-3 mb-2">
-                        <ClientLogo client={client} size={40} />
-                        <div className="min-w-0">
-                            <div className="fw-semibold text-truncate">{client.app_name}</div>
-                            {client.homepage_url && <div className="text-ava-muted text-tiny text-truncate">{client.homepage_url}</div>}
-                        </div>
-                    </div>
-
-                    <RecordCardRow label={t('clients.table.clientId')}>
-                        <CopyId id={client.oauth_client.id} />
-                    </RecordCardRow>
-                    <RecordCardRow label={t('clients.table.type')}>
-                        <StatusBadge status={client.is_internal ? 'internal' : 'external'} />
-                    </RecordCardRow>
-                    <RecordCardRow label={t('clients.table.access')}>
-                        <span className="role-chip">{accessModeLabels[client.access_mode]}</span>
-                    </RecordCardRow>
-                    <RecordCardRow label={t('table.status')}>
-                        <StatusBadge status={client.oauth_client.revoked ? 'revoked' : 'active'} />
-                    </RecordCardRow>
-                    <RecordCardRow label={t('clients.table.redirectUri')}>
-                        <span className="text-ava-muted text-tiny text-truncate cell-truncate-220">{client.oauth_client.redirect_uris[0]}</span>
-                    </RecordCardRow>
-
-                    <div className="record-card-actions">
-                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onEdit(client)}>
-                            {t('common:actions.edit')}
-                        </button>
-                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onRevoke(client)}>
-                            {t('actions.revoke')}
-                        </button>
-                    </div>
-                </div>
-            ))}
+                        <footer className="client-tile-foot">
+                            <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onEdit(client)}>
+                                <i className="bi bi-pencil me-1" aria-hidden="true" />
+                                {t('common:actions.edit')}
+                            </button>
+                            {!revoked && (
+                                <ActionMenu
+                                    items={[{ label: t('actions.revoke'), icon: 'bi-slash-circle', danger: true, onClick: () => onRevoke(client) }]}
+                                />
+                            )}
+                        </footer>
+                    </article>
+                )
+            })}
         </div>
     )
 }

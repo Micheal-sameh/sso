@@ -69,6 +69,7 @@
   },
   "clients": {
     "copyId": "نسخ معرّف التطبيق",
+    "empty": "لا توجد تطبيقات OAuth مسجّلة بعد.",
     "title": "تطبيقات OAuth",
     "registerNew": "تسجيل تطبيق جديد",
     "stats": {

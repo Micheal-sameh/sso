@@ -27,7 +27,7 @@ export default function Index({ clients, syncClientIds, newClientSecret, newLogo
             action={<AddButton label={t('clients.registerNew')} onClick={manager.openCreateModal} />}
         >
             <StatTiles
-                colClassName="col-md-4"
+                compact
                 tiles={[
                     { label: t('clients.stats.total'), value: clients.total },
                     { label: t('clients.stats.internalPage'), value: internalCount },
