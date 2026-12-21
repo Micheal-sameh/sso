@@ -1320,3 +1320,15 @@ html[data-theme="dark"] .auth-card a.text-body { color: var(--ava-text) !importa
 
 /* The account pill's name uses text-body, which stays dark on the dark theme. */
 .topbar-actions .dropdown > .btn-link .text-body { color: var(--ava-text) !important; }
+
+/* ---------- Arabic: small labels need size and no tracking ---------- */
+/* Letter-spacing pulls cursive letters apart, and 11px is too small for Arabic script. */
+[dir="rtl"] :is(.eyebrow, .page-header .eyebrow, .stat-strip-item dt, .stat-tile-label, .client-tile-facts dt, .connected-label,
+    .family-tile-role, .tpl-insert-label, .tpl-block-title, .sidebar-group-label, .user-menu .dropdown-header, .table thead th,
+    .data-table thead th, .launcher-count) {
+    letter-spacing: 0;
+    text-transform: none;
+}
+[dir="rtl"] :is(.eyebrow, .stat-strip-item dt, .stat-tile-label, .client-tile-facts dt, .connected-label, .family-tile-role,
+    .tpl-insert-label, .user-menu .dropdown-header, .table thead th) { font-size: 0.8125rem; }
+[dir="rtl"] .sidebar-group-label { font-size: 0.8125rem; }

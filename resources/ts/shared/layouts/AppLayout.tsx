@@ -6,7 +6,7 @@ import BottomNav from '@/shared/layouts/BottomNav'
 import LayoutShell from '@/shared/layouts/LayoutShell'
 import { useBottomNavLinks } from '@/shared/layouts/useBottomNavLinks'
 import PullToRefresh from '@/shared/ui/PullToRefresh'
-import type { SidebarLink } from '@/shared/layouts/Sidebar'
+import type { SidebarGroup, SidebarLink } from '@/shared/layouts/Sidebar'
 
 interface AppLayoutProps {
     children: ReactNode
@@ -25,15 +25,20 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
     const securityLink: SidebarLink = { href: '/account/mfa', label: t('nav.security'), icon: 'bi-shield-lock' }
     const aboutLink: SidebarLink = { href: '/about', label: t('nav.about'), icon: 'bi-info-circle' }
 
-    const navLinks: SidebarLink[] = canAccessDashboard
+    const navGroups: SidebarGroup[] = canAccessDashboard
         ? [
-              identityLink,
-              securityLink,
-              { href: '/account/my-apps', label: t('nav.myApps'), icon: 'bi-box-arrow-up-right' },
-              { href: '/account/apps', label: t('nav.connectedApps'), icon: 'bi-grid' },
-              aboutLink,
+              { id: 'account', label: t('nav.groupAccount'), links: [identityLink, securityLink] },
+              {
+                  id: 'apps',
+                  label: t('nav.groupApps'),
+                  links: [
+                      { href: '/account/my-apps', label: t('nav.myApps'), icon: 'bi-box-arrow-up-right' },
+                      { href: '/account/apps', label: t('nav.connectedApps'), icon: 'bi-grid' },
+                  ],
+              },
+              { id: 'about', label: '', links: [aboutLink] },
           ]
-        : [identityLink, securityLink, aboutLink]
+        : [{ id: 'main', label: '', links: [identityLink, securityLink, aboutLink] }]
 
     const adminLink: SidebarLink = { href: '/admin/users', label: t('nav.manageSso'), icon: 'bi-speedometer2' }
 
@@ -44,7 +49,7 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
 
     return (
         <LayoutShell
-            sidebar={{ groups: [{ id: 'main', label: '', links: navLinks }], footerLinks }}
+            sidebar={{ groups: navGroups, footerLinks }}
             header={title && <h3 className="mb-4">{title}</h3>}
             leading={<PullToRefresh />}
             bottomNav={<BottomNav links={bottomNavLinks} />}

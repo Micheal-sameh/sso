@@ -347,6 +347,11 @@
   "tokens": {
     "empty": "No tokens have been issued yet.",
     "title": "Tokens",
+    "stats": {
+      "total": "Total tokens",
+      "active": "Active (this page)",
+      "revoked": "Revoked (this page)"
+    },
     "table": {
       "user": "User",
       "client": "Client",

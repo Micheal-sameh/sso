@@ -23,6 +23,8 @@
     "backToAccount": "Back to Account",
     "groupPeople": "People",
     "groupAccessSecurity": "Access & Security",
+    "groupAccount": "Account",
+    "groupApps": "Apps",
     "about": "About"
   },
   "topbar": {

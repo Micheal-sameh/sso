@@ -5,6 +5,7 @@ import DataTable from '@/shared/ui/DataTable'
 import EmptyState from '@/shared/ui/EmptyState'
 import Pagination from '@/shared/ui/Pagination'
 import RecordCardRow from '@/shared/ui/RecordCardRow'
+import StatTiles from '@/shared/ui/StatTiles'
 import StatusBadge from '@/shared/ui/StatusBadge'
 import UserCell from '@/shared/ui/UserCell'
 import type { PaginatedData, Token } from '@/types'
@@ -21,8 +22,19 @@ export default function Index({ tokens }: IndexProps) {
         confirmLabel: t('actions.revoke'),
     })
 
+    const revokedCount = tokens.data.filter((token) => token.revoked).length
+
     return (
         <AdminLayout title={t('tokens.title')}>
+            <StatTiles
+                compact
+                tiles={[
+                    { label: t('tokens.stats.total'), value: tokens.total },
+                    { label: t('tokens.stats.active'), value: tokens.data.length - revokedCount },
+                    { label: t('tokens.stats.revoked'), value: revokedCount },
+                ]}
+            />
+
             {/* Table view (md and up) */}
             <DataTable
                 columns={[
