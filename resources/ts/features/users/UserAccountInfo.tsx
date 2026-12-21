@@ -14,18 +14,18 @@ export default function UserAccountInfo({ user }: { user: User }) {
     return (
         <div className="ava-card info-card">
             <dl className="info-grid">
-                <InfoItem label={t('users.info.emailVerified')}>
+                <InfoItem icon="bi-envelope-check" label={t('users.info.emailVerified')}>
                     <EmailVerification user={user} />
                 </InfoItem>
-                <InfoItem label={t('users.info.adminAccess')}>
+                <InfoItem icon="bi-shield-check" label={t('users.info.adminAccess')}>
                     {user.is_admin ? (
                         <IconLabel tone="text-success" icon="bi-shield-check" label={t('users.granted')} />
                     ) : (
                         <IconLabel tone="text-ava-muted" icon="bi-shield-slash" label={t('users.none')} />
                     )}
                 </InfoItem>
-                <InfoItem label={t('users.info.accountCreated')}>{user.created_at ? <bdi>{user.created_at}</bdi> : '—'}</InfoItem>
-                <InfoItem label={t('users.info.lastUpdated')}>{user.updated_at ? <bdi>{user.updated_at}</bdi> : '—'}</InfoItem>
+                <InfoItem icon="bi-calendar-plus" label={t('users.info.accountCreated')}>{user.created_at ? <bdi>{user.created_at}</bdi> : '—'}</InfoItem>
+                <InfoItem icon="bi-clock-history" label={t('users.info.lastUpdated')}>{user.updated_at ? <bdi>{user.updated_at}</bdi> : '—'}</InfoItem>
             </dl>
         </div>
     )
@@ -64,11 +64,14 @@ function EmailVerification({ user }: { user: User }) {
 }
 
 /** One labelled fact of the account information grid. */
-function InfoItem({ label, children }: { label: string; children: ReactNode }) {
+function InfoItem({ icon, label, children }: { icon: string; label: string; children: ReactNode }) {
     return (
         <div className="info-item">
-            <dt>{label}</dt>
-            <dd>{children}</dd>
+            <i className={`bi ${icon} info-icon`} aria-hidden="true" />
+            <div className="min-w-0">
+                <dt>{label}</dt>
+                <dd>{children}</dd>
+            </div>
         </div>
     )
 }

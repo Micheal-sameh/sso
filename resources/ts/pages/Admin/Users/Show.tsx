@@ -58,7 +58,14 @@ export default function Show({ viewedUser, tokens, specificClients, groups, serv
         >
             {isBirthdayToday(viewedUser.date_of_birth) && <BirthdayBanner name={viewedUser.name} />}
 
-            <UserProfileCard user={viewedUser} />
+            <UserProfileCard
+                user={viewedUser}
+                stats={[
+                    { label: t('users.heroStats.apps'), value: tokens.length, icon: 'bi-plug' },
+                    { label: t('users.heroStats.groups'), value: viewedUser.groups.length, icon: 'bi-collection' },
+                    { label: t('users.heroStats.services'), value: services.filter((service) => service.role !== null).length, icon: 'bi-journal-bookmark' },
+                ]}
+            />
 
             <div className="profile-tabs" role="tablist" aria-label={t('users.tabs.label')}>
                 {TABS.map((item) => (

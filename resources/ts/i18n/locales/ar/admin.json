@@ -352,6 +352,7 @@
     "indexTitle": "المستخدمون",
     "showTitle": "تفاصيل المستخدم",
     "tabs": { "label": "الأقسام", "overview": "نظرة عامة", "access": "الوصول", "security": "الأمان" },
+    "heroStats": { "apps": "تطبيقات مسجّل دخولها", "groups": "المجموعات", "services": "الخدمات" },
     "createUser": "إنشاء مستخدم",
     "backToUser": "الرجوع إلى {{name}}",
     "form": {

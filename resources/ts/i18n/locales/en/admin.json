@@ -348,6 +348,7 @@
     "indexTitle": "Users",
     "showTitle": "User Detail",
     "tabs": { "label": "Sections", "overview": "Overview", "access": "Access", "security": "Security" },
+    "heroStats": { "apps": "Apps signed in", "groups": "Groups", "services": "Services" },
     "createUser": "Create User",
     "backToUser": "Back to {{name}}",
     "form": {

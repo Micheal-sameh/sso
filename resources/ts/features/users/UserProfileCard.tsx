@@ -7,8 +7,14 @@ import { calculateAge, formatDateDMY } from '@/lib/date'
 import { whatsAppUrl } from '@/lib/whatsapp'
 import type { User } from '@/types'
 
+export interface HeroStat {
+    label: string
+    value: number
+    icon: string
+}
+
 /** The admin user page's header card: avatar, name, contact details and status chips. */
-export default function UserProfileCard({ user }: { user: User }) {
+export default function UserProfileCard({ user, stats = [] }: { user: User; stats?: HeroStat[] }) {
     return (
         <div className="ava-card profile-hero mb-4">
             <div className="card-accent card-accent-primary" />
@@ -23,6 +29,19 @@ export default function UserProfileCard({ user }: { user: User }) {
                     <ContactLine user={user} />
                     <StatusChips user={user} />
                 </div>
+                {stats.length > 0 && (
+                    <dl className="hero-stats">
+                        {stats.map((stat) => (
+                            <div key={stat.label} className="hero-stat">
+                                <dt>
+                                    <i className={`bi ${stat.icon}`} aria-hidden="true" />
+                                    {stat.label}
+                                </dt>
+                                <dd>{stat.value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
             </div>
         </div>
     )
