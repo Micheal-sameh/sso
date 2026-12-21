@@ -327,6 +327,9 @@
     "confirmRevoke": "Revoke this token?"
   },
   "users": {
+    "clearFilters": "Clear filters",
+    "showing": "Showing {{from}}–{{to}} of {{total}} users",
+    "empty": "No users match these filters.",
     "preview": { "title": "Preview", "noName": "New user" },
     "bulk": {
       "selectAll": "Select all on this page",

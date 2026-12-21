@@ -746,3 +746,83 @@ legend.form-label { float: none; width: auto; padding: 0; }
 .create-preview-name { margin: 0; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; }
 .create-preview-email { margin: 2px 0 0; font-size: 0.875rem; color: var(--ava-muted); overflow-wrap: anywhere; }
 .create-preview .avatar-initials { margin-inline: auto; }
+
+/* ---------- Users list ---------- */
+.list-summary { margin: -4px 0 12px; font-size: 0.8125rem; color: var(--ava-muted); }
+.row-inactive .user-cell, .row-inactive.record-card > :first-child { opacity: 0.6; }
+.row-inactive .user-cell .avatar-initials { filter: grayscale(1); }
+
+/* Compact stats: one slim strip of inline numbers. */
+.stat-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 16px; border: 1px solid var(--ava-border); border-radius: 16px; background: var(--ava-surface); overflow: hidden; }
+@media (min-width: 768px) { .stat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat-strip-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 18px; border-block-end: 1px solid var(--ava-border); }
+.stat-strip-item:nth-child(odd) { border-inline-end: 1px solid var(--ava-border); }
+.stat-strip-item:nth-last-child(-n+2) { border-block-end: 0; }
+@media (min-width: 768px) {
+    .stat-strip-item { border-block-end: 0; border-inline-end: 1px solid var(--ava-border); }
+    .stat-strip-item:last-child { border-inline-end: 0; }
+}
+.stat-strip dt { margin: 0; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ava-muted); }
+.stat-strip dd { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* Bulk actions stay in view while a long list scrolls. */
+.bulk-bar { position: sticky; top: 76px; z-index: 20; box-shadow: var(--ava-shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.12)); }
+/* A long single-row choice (role tabs) scrolls sideways on phones instead of wrapping to several rows. */
+@media (max-width: 575.98px) {
+    .role-tabs .segmented { display: flex; overflow-x: auto; scrollbar-width: none; }
+    .role-tabs .segmented::-webkit-scrollbar { display: none; }
+    .role-tabs .segmented-option { flex: 0 0 auto; white-space: nowrap; padding-inline: 14px; }
+}
+
+/* ---------- Table rows: calm hover, readable chips, clear selection ---------- */
+/* The old hover tint matched the chips' own fill, so on hover the membership code, role and status chips vanished into the row. */
+.table tbody tr:hover, .table tbody tr.cursor-pointer:hover { background-color: color-mix(in srgb, var(--ava-text) 3.5%, transparent); }
+.table tbody tr:has(.form-check-input:checked) { background-color: color-mix(in srgb, var(--ava-secondary) 9%, transparent); }
+.table .role-chip, .table .status-pill, .table .code-chip, .record-card .role-chip, .record-card .status-pill, .record-card .code-chip {
+    display: inline-flex; align-items: center; min-height: 26px; box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+/* Neutral fills are translucent, so they read on a white, tinted or hovered row alike. */
+.table .role-chip:not(.role-chip-super):not(.role-chip-admin):not(.role-chip-secretary), .table .code-chip, .table .status-pill-neutral,
+.record-card .role-chip:not(.role-chip-super):not(.role-chip-admin):not(.role-chip-secretary), .record-card .code-chip, .record-card .status-pill-neutral {
+    background: color-mix(in srgb, var(--ava-text) 6%, transparent);
+}
+.table .action-icon-btn { width: 36px; height: 36px; }
+.table .action-icon-btn:hover, .table .action-icon-btn:focus-visible { background: color-mix(in srgb, var(--ava-text) 8%, transparent); }
+
+/* ---------- Users table: one identity cell, a quiet status, no pill per column ---------- */
+.avatar-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+.status-dot { position: absolute; inset-inline-end: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ava-surface); background: var(--ava-success); }
+.status-dot.is-inactive { background: var(--ava-muted); }
+.user-cell-meta { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 0.8125rem; font-weight: 400; color: var(--ava-muted); }
+.user-cell-meta > span:not(.meta-code) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta-code { flex: 0 0 auto; font-family: var(--bs-font-monospace, ui-monospace, monospace); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ava-text); opacity: 0.75; }
+.admin-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; color: var(--ava-secondary-dark); }
+html[data-theme="dark"] .admin-badge { color: var(--ava-gold-text, #d8c496); }
+.status-text { display: inline-flex; align-items: center; gap: 7px; font-size: 0.875rem; font-weight: 600; }
+.status-text.is-active { color: var(--ava-success); }
+.status-text.is-active .status-pill-dot { background: var(--ava-success); }
+.status-text.is-inactive { color: var(--ava-muted); }
+.status-text.is-inactive .status-pill-dot { background: var(--ava-muted); }
+.table .user-cell .fw-semibold { max-width: 260px; }
+
+/* ---------- Fitted tables: no stretched, empty columns ---------- */
+.table-fit :is(th, td) { width: 1%; white-space: nowrap; padding-inline: 20px; }
+.table-fit :is(th, td):first-child { padding-inline-start: 20px; }
+.table-fit:not(.table-fit-lead) :is(th, td):first-child, .table-fit-lead :is(th, td):nth-child(2) { width: auto; white-space: normal; }
+.table-fit-lead :is(th, td):first-child { width: 44px; }
+.table-fit :is(th, td):last-child { padding-inline-end: 16px; }
+
+/* Role tabs hug their labels instead of stretching across the page. */
+@media (min-width: 576px) {
+    .role-tabs .segmented { display: inline-flex; }
+    .role-tabs .segmented-option { padding-inline: 20px; }
+}
+
+/* ---------- Row actions: a labelled primary button plus a "more" menu ---------- */
+.action-split { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.action-primary { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding-inline: 12px; font-weight: 600; white-space: nowrap; }
+.action-menu { min-width: 220px; padding: 6px; border-radius: 14px; border: 1px solid var(--ava-border); z-index: 1060; }
+.action-menu .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; font-weight: 500; }
+.action-menu .dropdown-item i { width: 18px; text-align: center; color: var(--ava-muted); }
+.action-menu .dropdown-item:disabled { opacity: 0.45; }

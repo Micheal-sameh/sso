@@ -52,6 +52,7 @@
     "switchLanguage": "Switch language"
   },
   "actions": {
+    "more": "More actions",
     "save": "Save",
     "cancel": "Cancel",
     "close": "Close",

@@ -56,6 +56,7 @@
     "switchLanguage": "تغيير اللغة"
   },
   "actions": {
+    "more": "المزيد من الإجراءات",
     "save": "حفظ",
     "cancel": "إلغاء",
     "close": "إغلاق",
