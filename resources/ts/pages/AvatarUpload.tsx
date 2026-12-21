@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { AvatarPreview, AvatarUploadMessage, useAvatarUpload } from '@/features/avatar-upload'
 import AuthLayout from '@/shared/layouts/AuthLayout'
 import AvaLogo from '@/shared/ui/AvaLogo'
-import FormField from '@/shared/ui/FormField'
 
 interface AvatarUploadProps {
     status: 'form' | 'success' | 'invalid'
@@ -18,7 +17,7 @@ export default function AvatarUpload({ status, userName, avatar, token, action }
 
     if (status === 'invalid') {
         return (
-            <AvatarUploadMessage icon="bi-exclamation-circle text-danger">
+            <AvatarUploadMessage icon="bi-exclamation-circle" tone="danger">
                 {t('avatarUpload.linkExpired')}
             </AvatarUploadMessage>
         )
@@ -26,7 +25,7 @@ export default function AvatarUpload({ status, userName, avatar, token, action }
 
     if (status === 'success') {
         return (
-            <AvatarUploadMessage icon="bi-check-circle text-success">
+            <AvatarUploadMessage icon="bi-check-circle" tone="success">
                 {t(action === 'removed' ? 'avatarUpload.removeSuccessMessage' : 'avatarUpload.successMessage', { userName })}
             </AvatarUploadMessage>
         )
@@ -35,22 +34,24 @@ export default function AvatarUpload({ status, userName, avatar, token, action }
     return (
         <AuthLayout>
             <div className="text-center mb-4">
-                <AvaLogo size={56} />
-                <p className="text-ava-muted small mt-2 mb-0">{t('avatarUpload.updateProfilePicture', { userName })}</p>
+                <div className="d-lg-none mb-3">
+                    <AvaLogo size={44} />
+                </div>
+                <h3 className="h5 mb-0">{t('avatarUpload.updateProfilePicture', { userName })}</h3>
             </div>
 
             <AvatarPreview preview={preview} userName={userName} />
 
             <form onSubmit={submit}>
-                <FormField label={t('avatarUpload.choosePhoto')} htmlFor="avatar" error={form.errors.avatar} className="mb-4">
-                    <input
-                        id="avatar"
-                        type="file"
-                        accept="image/*"
-                        className="form-control"
-                        onChange={onAvatarChange}
-                    />
-                </FormField>
+                <div className="mb-4">
+                    <label htmlFor="avatar" className="dropzone">
+                        <i className="bi bi-image" aria-hidden="true" />
+                        <span className="dropzone-title">{form.data.avatar?.name ?? t('avatarUpload.choosePhoto')}</span>
+                        <span className="dropzone-hint">{t('avatarUpload.hint')}</span>
+                        <input id="avatar" type="file" accept="image/*" className="visually-hidden" onChange={onAvatarChange} />
+                    </label>
+                    {form.errors.avatar && <div className="text-danger small mt-1">{form.errors.avatar}</div>}
+                </div>
 
                 <button type="submit" className="btn btn-primary w-100" disabled={form.processing || !form.data.avatar}>
                     {t('avatarUpload.uploadPhoto')}

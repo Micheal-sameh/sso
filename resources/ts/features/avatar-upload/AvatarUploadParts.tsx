@@ -4,14 +4,18 @@ import AuthLayout from '@/shared/layouts/AuthLayout'
 import AvatarInitials from '@/shared/ui/AvatarInitials'
 
 /** A logo and a single status line: the expired-link and done screens. */
-export function AvatarUploadMessage({ icon, children }: { icon: string; children: ReactNode }) {
+export function AvatarUploadMessage({ icon, tone, children }: { icon: string; tone: 'success' | 'danger'; children: ReactNode }) {
     return (
         <AuthLayout>
             <AuthLogo />
-            <p className="text-center text-ava-muted mb-0">
-                <i className={`bi ${icon} me-1`} />
-                {children}
-            </p>
+            <div className="text-center">
+                <div className={`icon-tile notice-icon notice-icon-${tone} mx-auto mb-4`}>
+                    <i className={`bi ${icon}`} aria-hidden="true" />
+                </div>
+                <p className="mb-0" role="status">
+                    {children}
+                </p>
+            </div>
         </AuthLayout>
     )
 }
@@ -20,6 +24,7 @@ export function AvatarUploadMessage({ icon, children }: { icon: string; children
 export function AvatarPreview({ preview, userName }: { preview: string | null; userName?: string }) {
     return (
         <div className="text-center mb-4">
+            <div className="avatar-ring">
             {preview ? (
                 <img
                     src={preview}
@@ -33,6 +38,7 @@ export function AvatarPreview({ preview, userName }: { preview: string | null; u
                     <AvatarInitials name={userName ?? '?'} size={96} />
                 </div>
             )}
+            </div>
         </div>
     )
 }
