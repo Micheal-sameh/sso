@@ -38,6 +38,8 @@
     "securedBy": "محمي بواسطة هوية الأنبا رويس",
     "welcomeBack": "مرحبًا بعودتك، {{name}}",
     "connectedServices": "الخدمات المتصلة",
+    "welcomeBack": "أهلاً بعودتك يا {{name}}",
+    "pickApp": "اختر تطبيقاً للمتابعة — تبقى مسجّل الدخول في جميعها.",
     "searchApps": "ابحث في تطبيقاتك",
     "noAppsMatch": "لا توجد تطبيقات مطابقة لبحثك.",
     "appsAvailable_zero": "لا يوجد",

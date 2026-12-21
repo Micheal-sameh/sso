@@ -38,6 +38,8 @@
     "securedBy": "Secured by Ava Rewase Identity",
     "welcomeBack": "Welcome back, {{name}}",
     "connectedServices": "Connected services",
+    "welcomeBack": "Welcome back, {{name}}",
+    "pickApp": "Pick an app to continue — you stay signed in across all of them.",
     "searchApps": "Search your apps",
     "noAppsMatch": "No apps match your search.",
     "appsAvailable_one": "{{count}} available",

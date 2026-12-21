@@ -926,3 +926,29 @@ html[data-theme="dark"] .info-icon { color: var(--ava-text); }
 [dir="rtl"] .app-card-go { transform: scaleX(-1); }
 [dir="rtl"] .app-card:hover .app-card-go { transform: scaleX(-1) translate(2px, -2px); }
 .count-pill { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; background: var(--ava-surface-2); border: 1px solid var(--ava-border); color: var(--ava-muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+
+/* ---------- My Apps launcher ---------- */
+.launcher-hero {
+    position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px;
+    padding: 32px; margin-bottom: 24px; border-radius: 22px; color: #fff;
+    background:
+        repeating-radial-gradient(circle at 96% 130%, transparent 0 34px, rgba(255, 255, 255, 0.06) 34px 35px),
+        radial-gradient(60% 130% at 6% 0%, rgba(201, 169, 110, 0.4), transparent 65%),
+        linear-gradient(150deg, var(--ava-brand-deep), var(--ava-brand-deeper));
+    box-shadow: var(--ava-shadow-lg);
+}
+[dir="rtl"] .launcher-hero { background-position: left; }
+.launcher-hero .eyebrow { color: #e7d6ab; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.launcher-title { margin: 6px 0 6px; color: #fff; font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -0.035em; }
+.launcher-sub { margin: 0; max-width: 58ch; color: rgba(255, 255, 255, 0.78); }
+.launcher-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.launcher-tools .search-field { width: min(320px, 100%); }
+.launcher-tools .search-field .form-control { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); color: #fff; }
+.launcher-tools .search-field .form-control::placeholder { color: rgba(255, 255, 255, 0.7); }
+.launcher-tools .search-field > i { color: rgba(255, 255, 255, 0.8); }
+.launcher-count { padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+
+.launcher-family { display: grid; gap: 16px; margin-top: 40px; align-items: center; }
+@media (min-width: 992px) { .launcher-family { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.launcher-family .hero-image { width: 100%; height: auto; margin: 0 !important; }
+.launcher-family-hero { max-height: 300px; object-fit: cover; }
