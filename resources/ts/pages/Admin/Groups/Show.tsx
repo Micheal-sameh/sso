@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { useGroupMembers } from '@/features/groups'
-import SummaryCard from '@/shared/ui/SummaryCard'
 import AdminLayout from '@/shared/layouts/AdminLayout'
 import AvatarInitials from '@/shared/ui/AvatarInitials'
 import SectionHeader from '@/shared/ui/SectionHeader'
@@ -17,29 +16,37 @@ export default function Show({ group, users }: ShowProps) {
 
     return (
         <AdminLayout
-            title={group.name}
             back={{ href: '/admin/groups', label: t('groupShow.backToGroups') }}
         >
-            <SummaryCard bodyClassName="group-hero">
-                <span className="icon-tile group-hero-icon" aria-hidden="true">
+            <section className="family-hero" aria-labelledby="group-title">
+                <span className="family-hero-icon" aria-hidden="true">
                     <i className="bi bi-collection" />
                 </span>
-                <div className="min-w-0">
-                    {group.description && <p className="text-ava-muted mb-2">{group.description}</p>}
-                    <span className="role-chip">{t('groupShow.memberCount', { count: memberCount })}</span>
+                <div className="min-w-0 flex-grow-1">
+                    <h2 id="group-title" className="family-hero-title">
+                        {group.name}
+                    </h2>
+                    {group.description && <p className="family-hero-desc">{group.description}</p>}
+                    <span className="family-hero-chip">
+                        <i className="bi bi-people" aria-hidden="true" />
+                        {t('groupShow.memberCount', { count: memberCount })}
+                    </span>
                 </div>
-            </SummaryCard>
+            </section>
 
             <SectionHeader title={t('table.users')} />
 
-            <input
-                type="text"
-                className="form-control mb-3"
-                aria-label={t('groupShow.searchPlaceholder')}
-                placeholder={t('groupShow.searchPlaceholder')}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-            />
+            <div className="search-field mb-3">
+                <i className="bi bi-search" aria-hidden="true" />
+                <input
+                    type="search"
+                    className="form-control"
+                    aria-label={t('groupShow.searchPlaceholder')}
+                    placeholder={t('groupShow.searchPlaceholder')}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+            </div>
 
             <div className="ava-card">
                 <ul className="list-group list-group-flush">

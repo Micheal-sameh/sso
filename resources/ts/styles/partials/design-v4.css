@@ -1304,3 +1304,16 @@ html[data-theme="dark"] .auth-card a.text-body { color: var(--ava-text) !importa
     /* Leave room so the last row is not hidden behind it. */
     .main-content-area:has(.add-fab) { padding-bottom: 96px; }
 }
+
+/* ---------- Groups and services: card grid, detail banner ---------- */
+.collection-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.collection-tile { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border: 1px solid var(--ava-border); border-radius: 18px; background: var(--ava-surface); transition: border-color .18s, transform .18s var(--ease-out), box-shadow .18s; }
+.collection-tile:hover { border-color: color-mix(in srgb, var(--ava-secondary) 55%, var(--ava-border)); transform: translateY(-2px); box-shadow: var(--ava-shadow-sm); }
+.collection-tile-head { display: flex; align-items: center; gap: 12px; }
+.collection-tile-name { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.1rem; letter-spacing: -0.02em; }
+.collection-tile-desc { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--ava-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.collection-tile-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.collection-tile-foot { display: flex; align-items: center; justify-content: stretch; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ava-border); }
+.collection-tile-foot .btn { flex: 1 1 auto; }
+[dir="rtl"] .collection-tile-foot .bi-arrow-right { transform: scaleX(-1); }
+.family-hero-desc { margin: 0 0 12px; max-width: 60ch; color: rgba(255, 255, 255, 0.8); }

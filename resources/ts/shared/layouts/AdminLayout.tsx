@@ -42,9 +42,9 @@ export default function AdminLayout({ children, title, action, back }: AdminLayo
 
     const accountLink: SidebarLink = { href: '/account', label: t('nav.backToAccount'), icon: 'bi-arrow-left' }
 
-    const header = (title || action) && (
+    const header = (title || action || back) && (
         <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-            {title && (
+            {(title || back) && (
                 <div>
                     {back && (
                         <Link href={back.href} className="back-link">
@@ -52,8 +52,12 @@ export default function AdminLayout({ children, title, action, back }: AdminLayo
                             {back.label}
                         </Link>
                     )}
-                    <span className="eyebrow admin-eyebrow">{t('nav.adminConsole')}</span>
-                    <h3 className="mb-0">{title}</h3>
+                    {title && (
+                        <>
+                            <span className="eyebrow admin-eyebrow">{t('nav.adminConsole')}</span>
+                            <h3 className="mb-0">{title}</h3>
+                        </>
+                    )}
                 </div>
             )}
             {action && <div className="d-flex flex-wrap gap-2">{action}</div>}

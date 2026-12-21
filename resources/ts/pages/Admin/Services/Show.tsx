@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { ServiceMemberFilters, useServiceMembers } from '@/features/services'
-import SummaryCard from '@/shared/ui/SummaryCard'
 import AdminLayout from '@/shared/layouts/AdminLayout'
 import AvatarInitials from '@/shared/ui/AvatarInitials'
 import SectionHeader from '@/shared/ui/SectionHeader'
@@ -26,21 +25,29 @@ export default function Show({ service, users, stages, groups, servants_count, s
 
     return (
         <AdminLayout
-            title={service.name}
             back={{ href: '/admin/services', label: t('serviceShow.backToServices') }}
         >
-            <SummaryCard bodyClassName="group-hero">
-                <span className="icon-tile group-hero-icon" aria-hidden="true">
+            <section className="family-hero" aria-labelledby="service-title">
+                <span className="family-hero-icon" aria-hidden="true">
                     <i className="bi bi-journal-bookmark" />
                 </span>
-                <div className="min-w-0">
-                    {service.description && <p className="text-ava-muted mb-2">{service.description}</p>}
+                <div className="min-w-0 flex-grow-1">
+                    <h2 id="service-title" className="family-hero-title">
+                        {service.name}
+                    </h2>
+                    {service.description && <p className="family-hero-desc">{service.description}</p>}
                     <div className="d-flex flex-wrap gap-2">
-                        <span className="role-chip">{t('serviceShow.servantCount', { count: servants_count })}</span>
-                        <span className="role-chip">{t('serviceShow.studentCount', { count: students_count })}</span>
+                        <span className="family-hero-chip">
+                            <i className="bi bi-person-workspace" aria-hidden="true" />
+                            {t('serviceShow.servantCount', { count: servants_count })}
+                        </span>
+                        <span className="family-hero-chip">
+                            <i className="bi bi-mortarboard" aria-hidden="true" />
+                            {t('serviceShow.studentCount', { count: students_count })}
+                        </span>
                     </div>
                 </div>
-            </SummaryCard>
+            </section>
 
             <SectionHeader title={t('table.users')} />
             <p className="text-ava-muted text-tiny mb-2">{t('serviceShow.showing', { shown: filteredUsers.length, total: users.length })}</p>

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { ServiceFormModal, ServiceCards, ServiceTable, type ServiceForm } from '@/features/services'
+import { ServiceFormModal, ServiceTiles, type ServiceForm } from '@/features/services'
 import AdminLayout from '@/shared/layouts/AdminLayout'
 import AddButton from '@/shared/ui/AddButton'
+import StatTiles from '@/shared/ui/StatTiles'
 import { useCrudModal } from '@/lib/useCrudModal'
 import type { Service } from '@/types'
 
@@ -25,10 +26,18 @@ export default function Index({ services }: IndexProps) {
             title={t('services.title')}
             action={<AddButton label={t('services.addService')} onClick={crud.openCreateModal} />}
         >
-            <p className="text-ava-muted mb-4">{t('services.description')}</p>
+            <p className="text-ava-muted mb-3">{t('services.description')}</p>
 
-            <ServiceTable services={services} onEdit={crud.openEditModal} onDelete={crud.remove} />
-            <ServiceCards services={services} onEdit={crud.openEditModal} onDelete={crud.remove} />
+            <StatTiles
+                compact
+                tiles={[
+                    { label: t('services.title'), value: services.length },
+                    { label: t('table.servants'), value: services.reduce((sum, service) => sum + (service.servants_count ?? 0), 0) },
+                    { label: t('table.students'), value: services.reduce((sum, service) => sum + (service.students_count ?? 0), 0) },
+                ]}
+            />
+
+            <ServiceTiles services={services} onEdit={crud.openEditModal} onDelete={crud.remove} />
 
             {crud.showModal && (
                 <ServiceFormModal crud={crud} />
