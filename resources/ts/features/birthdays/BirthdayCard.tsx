@@ -43,7 +43,7 @@ export function BirthdayCard({ user, view, copied, onWish, onCopy }: BirthdayCar
             <div className="record-card-actions">
                 <button
                     type="button"
-                    className="btn btn-outline-primary"
+                    className="btn btn-wish"
                     onClick={onWish}
                     title={user.phone ? undefined : t('birthdays.noPhone')}
                 >

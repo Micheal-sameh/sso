@@ -39,14 +39,16 @@ export function BirthdayRow({ user, view, copied, onWish, onCopy }: BirthdayRowP
                 </Link>
                 {isToday && <span className="ms-1">🎉</span>}
             </td>
-            <td>{user.stage.name}</td>
+            <td>
+                <span className="role-chip">{user.stage.name}</span>
+            </td>
             {isRange && <td>{formatDateDMY(nextBirthday)}</td>}
             <td className="text-ava-muted">{formatDateDMY(user.date_of_birth)}</td>
             <td className="text-ava-muted">{calculateAge(user.date_of_birth, nextBirthday ?? date)}</td>
             <td className="text-nowrap" {...rowIgnore}>
                 <button
                     type="button"
-                    className="btn btn-sm btn-outline-primary me-1"
+                    className="btn btn-sm btn-wish me-1"
                     onClick={onWish}
                     title={user.phone ? undefined : t('birthdays.noPhone')}
                 >

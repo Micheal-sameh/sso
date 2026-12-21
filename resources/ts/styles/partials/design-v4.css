@@ -629,3 +629,14 @@ html[dir="rtl"][data-sidebar="collapsed"] .sidebar-collapse-btn i { transform: n
 .group-hero h3 { letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .list-row .btn { flex: 0 0 auto; }
 .record-card .code-copy { margin: 0; }
+
+/* ---------- Admins and birthdays ---------- */
+.search-field { position: relative; }
+.search-field > i { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); color: var(--ava-muted); pointer-events: none; }
+.search-field > .form-control { padding-inline-start: 40px; }
+.range-switch { display: flex; align-items: center; gap: 10px; min-height: 38px; margin: 0; padding: 0 14px; border: 1px solid var(--ava-border); border-radius: 12px; background: var(--ava-surface); }
+.range-switch .form-check-input { float: none; margin: 0; flex: 0 0 auto; }
+.btn-wish { color: #15803d; border: 1px solid currentColor; background: transparent; }
+.btn-wish:hover, .btn-wish:focus-visible { color: #fff; background: #15803d; border-color: #15803d; }
+html[data-theme="dark"] .btn-wish { color: #4ade80; }
+html[data-theme="dark"] .btn-wish:hover, html[data-theme="dark"] .btn-wish:focus-visible { color: #052e16; background: #4ade80; border-color: #4ade80; }

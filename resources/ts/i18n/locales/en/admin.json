@@ -161,6 +161,8 @@
     "confirmRequireDataUpdate": "Require every member of this family to update their data before they can sign in to any other app?"
   },
   "birthdays": {
+    "count_one": "{{count}} birthday",
+    "count_other": "{{count}} birthdays",
     "title": "Birthdays",
     "date": "Date",
     "today": "Today",

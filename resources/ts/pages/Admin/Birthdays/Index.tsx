@@ -49,7 +49,10 @@ export default function Index({ users, date, to, today }: IndexProps) {
                 visit={birthdays.visit}
             />
 
-            <p className="text-ava-muted mb-3">{description}</p>
+            <p className="text-ava-muted mb-3 d-flex flex-wrap align-items-center gap-2">
+                {description}
+                {users.length > 0 && <span className="role-chip">{t('birthdays.count', { count: users.length })}</span>}
+            </p>
 
             {/* Table view (md and up) */}
             <DataTable

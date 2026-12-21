@@ -62,7 +62,7 @@ export function BirthdayFilters({ dates, rangeMode, setRangeMode, visit }: Birth
                     </div>
                 )}
                 <div className="col-12 col-sm-auto">
-                    <div className="form-check form-switch mb-2">
+                    <div className="form-check form-switch range-switch">
                         <input
                             id="birthday-range-toggle"
                             type="checkbox"
@@ -70,7 +70,7 @@ export function BirthdayFilters({ dates, rangeMode, setRangeMode, visit }: Birth
                             checked={rangeMode}
                             onChange={(e) => toggleRange(e.target.checked)}
                         />
-                        <label className="form-check-label" htmlFor="birthday-range-toggle">
+                        <label className="form-check-label mb-0" htmlFor="birthday-range-toggle">
                             {t('birthdays.range')}
                         </label>
                     </div>

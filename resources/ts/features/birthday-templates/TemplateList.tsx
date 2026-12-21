@@ -36,7 +36,8 @@ function TemplateStatusBadge({ template }: { template: BirthdayTemplate }) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <span className={`badge ${template.is_active ? 'text-bg-success' : 'text-bg-secondary'}`}>
+        <span className={`status-pill ${template.is_active ? 'status-pill-active' : 'status-pill-disabled status-pill-neutral'}`}>
+            <span className="status-pill-dot" />
             {template.is_active ? t('birthdayTemplates.active') : t('birthdayTemplates.inactive')}
         </span>
     )

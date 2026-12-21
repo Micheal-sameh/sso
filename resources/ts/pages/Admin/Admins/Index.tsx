@@ -32,8 +32,10 @@ export default function Index({ admins, filters }: IndexProps) {
                 ]}
             />
 
-            <div className="mb-3">
+            <div className="search-field mb-3">
+                <i className="bi bi-search" aria-hidden="true" />
                 <input
+                    type="search"
                     className="form-control"
                     placeholder={t('search.byNameEmailMembership')}
                     value={values.search}
