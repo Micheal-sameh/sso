@@ -10,7 +10,7 @@ import {
 } from './ClientFormFields'
 import { useClientFormModal } from './useClientFormModal'
 import FormModal from '@/shared/ui/FormModal'
-import type { ClientMeta, Group, LiteUser, Stage } from '@/types'
+import type { ClientMeta, Group, LiteUser, Service, Stage } from '@/types'
 
 export interface ClientForm {
     name: string
@@ -22,10 +22,16 @@ export interface ClientForm {
     allow_user_sync: boolean
     is_public_client: boolean
     grant_type: 'authorization_code' | 'implicit'
-    access_mode: 'all' | 'stage' | 'specific' | 'group' | 'all_except_users'
+    /** 'selected' combines the stage, user, group and service lists: matching any one lets a user in. */
+    access_mode: 'all' | 'selected' | 'all_except_users'
+    share_groups: boolean
+    share_services: boolean
     stage_ids: number[]
     user_ids: number[]
     group_ids: number[]
+    service_ids: number[]
+    /** Limits 'service' access to one role; empty means either. */
+    service_role: '' | 'servant' | 'student'
     excluded_user_ids: number[]
 }
 
@@ -40,9 +46,13 @@ export const emptyClientForm: ClientForm = {
     is_public_client: false,
     grant_type: 'authorization_code',
     access_mode: 'all',
+    share_groups: true,
+    share_services: false,
     stage_ids: [],
     user_ids: [],
     group_ids: [],
+    service_ids: [],
+    service_role: '',
     excluded_user_ids: [],
 }
 
@@ -58,10 +68,17 @@ export function clientFormFrom(client: ClientMeta, syncClientIds: string[]): Cli
         allow_user_sync: syncClientIds.includes(client.oauth_client_id),
         is_public_client: false,
         grant_type: client.oauth_client.grant_types?.includes('implicit') ? 'implicit' : 'authorization_code',
-        access_mode: client.access_mode,
+        // The older single-target modes are the same thing with one list filled in.
+        access_mode: ['stage', 'specific', 'group', 'service'].includes(client.access_mode)
+            ? 'selected'
+            : (client.access_mode as ClientForm['access_mode']),
+        share_groups: client.share_groups ?? true,
+        share_services: client.share_services ?? false,
         stage_ids: (client.stages ?? []).map((s) => s.id),
         user_ids: (client.allowed_users ?? []).map((u) => u.id),
         group_ids: (client.groups ?? []).map((g) => g.id),
+        service_ids: (client.services ?? []).map((s) => s.id),
+        service_role: client.service_role ?? '',
         excluded_user_ids: (client.excluded_users ?? []).map((u) => u.id),
     }
 }
@@ -71,6 +88,7 @@ export interface ClientFormOptions {
     stages: Stage[]
     users: LiteUser[]
     groups: Group[]
+    services: Service[]
     canManageUserSync: boolean
 }
 
@@ -119,7 +137,7 @@ export default function ClientFormModal({ form, editingClient, options, onClose 
 
             <h6 className="modal-section-title">{t('clients.modal.sectionAccess')}</h6>
             <AccessModeSelect form={form} />
-            <AccessTargetPicker form={form} stages={options.stages} users={options.users} groups={options.groups} />
+            <AccessTargetPicker form={form} stages={options.stages} users={options.users} groups={options.groups} services={options.services} />
         </FormModal>
     )
 }

@@ -138,11 +138,17 @@ export interface ClientMeta {
     logout_uri: string | null
     is_internal: boolean
     is_verified: boolean
-    access_mode: 'all' | 'stage' | 'specific' | 'group' | 'all_except_users'
+    access_mode: 'all' | 'stage' | 'specific' | 'group' | 'all_except_users' | 'service' | 'selected'
+    /** With access_mode 'service' or 'selected': limit to one role; null means servants and students both. */
+    service_role?: ServiceRole | null
+    /** Which affiliations this app is sent about a user. */
+    share_groups?: boolean
+    share_services?: boolean
     oauth_client: OAuthClient
     stages?: Stage[]
     allowed_users?: { id: number }[]
     groups?: Group[]
+    services?: Service[]
     excluded_users?: { id: number }[]
 }
 

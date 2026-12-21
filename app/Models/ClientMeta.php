@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ClientAccessMode;
+use App\Enums\ServiceRole;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -25,6 +26,9 @@ class ClientMeta extends Model implements HasMedia
         'is_internal',
         'is_verified',
         'access_mode',
+        'service_role',
+        'share_groups',
+        'share_services',
     ];
 
     protected $hidden = [
@@ -41,6 +45,9 @@ class ClientMeta extends Model implements HasMedia
             'is_internal' => 'boolean',
             'is_verified' => 'boolean',
             'access_mode' => ClientAccessMode::class,
+            'service_role' => ServiceRole::class,
+            'share_groups' => 'boolean',
+            'share_services' => 'boolean',
             'logout_secret' => 'encrypted',
         ];
     }
@@ -109,6 +116,21 @@ class ClientMeta extends Model implements HasMedia
             'client_group_access',
             'oauth_client_id',
             'group_id',
+            'oauth_client_id',
+        );
+    }
+
+    /**
+     * Services whose members may authenticate with this client, when access_mode is 'service'.
+     * `service_role` then limits it to servants or students (null = either).
+     */
+    public function services(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Service::class,
+            'client_service_access',
+            'oauth_client_id',
+            'service_id',
             'oauth_client_id',
         );
     }

@@ -21,6 +21,8 @@ function useAccessModeLabels(): Record<ClientMeta['access_mode'], string> {
         stage: t('targeting.stage'),
         specific: t('targeting.specific'),
         group: t('targeting.group'),
+        service: t('targeting.service'),
+        selected: t('targeting.selected'),
         all_except_users: t('targeting.allExceptUsers'),
     }
 }

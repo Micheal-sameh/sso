@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ServiceRole;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class OAuthClientRequest extends FormRequest
 {
@@ -46,12 +48,27 @@ class OAuthClientRequest extends FormRequest
             }],
             'app_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_internal' => ['boolean'],
+            'share_groups' => ['boolean'],
+            'share_services' => ['boolean'],
             'is_public_client' => ['boolean'],
             'grant_type' => ['nullable', 'in:'.(config('passport.implicit_grant') ? 'authorization_code,implicit' : 'authorization_code')],
-            'access_mode' => ['required', 'in:all,stage,specific,group,all_except_users'],
+            'access_mode' => ['required', 'in:all,stage,specific,group,all_except_users,service,selected', function ($attribute, $value, $fail) {
+                $chosen = array_merge(
+                    $this->array('stage_ids'),
+                    $this->array('user_ids'),
+                    $this->array('group_ids'),
+                    $this->array('service_ids'),
+                );
+
+                if ($value === 'selected' && $chosen === []) {
+                    $fail('Choose at least one stage, user, group or service.');
+                }
+            }],
             ...$this->idListRules('stage_ids', 'stage', 'stages'),
             ...$this->idListRules('user_ids', 'specific', 'users'),
             ...$this->idListRules('group_ids', 'group', 'groups'),
+            ...$this->idListRules('service_ids', 'service', 'services'),
+            'service_role' => ['nullable', Rule::enum(ServiceRole::class)],
             ...$this->idListRules('excluded_user_ids', 'all_except_users', 'users'),
         ];
     }

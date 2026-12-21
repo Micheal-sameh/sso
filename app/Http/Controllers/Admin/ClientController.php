@@ -10,6 +10,7 @@ use App\Models\ExternalSyncClient;
 use App\Repositories\Eloquent\UserRepository;
 use App\Services\GroupService;
 use App\Services\OAuthClientService;
+use App\Services\ServiceService;
 use App\Services\StageService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
@@ -23,6 +24,7 @@ class ClientController extends BaseController
         protected StageService $stageService,
         protected UserRepository $userRepository,
         protected GroupService $groupService,
+        protected ServiceService $serviceService,
     ) {}
 
     public function index(): Response
@@ -32,6 +34,7 @@ class ClientController extends BaseController
             'stages' => $this->stageService->listAll(),
             'users' => $this->userRepository->allLite(),
             'groups' => $this->groupService->listAll(),
+            'services' => $this->serviceService->listAll(),
             'syncClientIds' => ExternalSyncClient::query()->pluck('oauth_client_id'),
             'canManageUserSync' => $this->canManageUserSync(),
             'newClientSecret' => session()->pull('newClientSecret'),

@@ -4,10 +4,10 @@ import type { InertiaFormProps } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import FormField from '@/shared/ui/FormField'
 import type { ClientForm } from './ClientFormModal'
-import type { Group, LiteUser, Stage } from '@/types'
+import type { Group, LiteUser, Service, Stage } from '@/types'
 
-type IdListField = 'stage_ids' | 'user_ids' | 'group_ids' | 'excluded_user_ids'
-type SwitchFieldName = 'is_internal' | 'allow_user_sync' | 'is_public_client'
+type IdListField = 'stage_ids' | 'user_ids' | 'group_ids' | 'service_ids' | 'excluded_user_ids'
+type SwitchFieldName = 'is_internal' | 'allow_user_sync' | 'is_public_client' | 'share_groups' | 'share_services'
 export type ClientFormState = InertiaFormProps<ClientForm>
 
 interface TextFieldProps {
@@ -83,6 +83,15 @@ export function ClientSwitches({ form, canManageUserSync }: { form: ClientFormSt
         <>
             <div className="form-check form-switch mb-3">
                 <SwitchField form={form} field="is_internal" label={t('clients.modal.internalApp')} />
+            </div>
+            <div className="mb-3">
+                <div className="form-check form-switch">
+                    <SwitchField form={form} field="share_groups" label={t('clients.modal.shareGroups')} />
+                </div>
+                <div className="form-check form-switch">
+                    <SwitchField form={form} field="share_services" label={t('clients.modal.shareServices')} />
+                </div>
+                <div className="form-text">{t('clients.modal.shareHelp')}</div>
             </div>
             {canManageUserSync && (
                 <div className="mb-3">
@@ -165,13 +174,12 @@ export function AccessModeSelect({ form }: { form: ClientFormState }) {
             label={t('clients.modal.whoCanAuthenticate')}
             options={[
                 { value: 'all', label: t('targeting.all') },
-                { value: 'stage', label: t('targeting.stage') },
-                { value: 'specific', label: t('targeting.specific') },
-                { value: 'group', label: t('targeting.group') },
+                { value: 'selected', label: t('targeting.selected') },
                 { value: 'all_except_users', label: t('targeting.allExceptUsers') },
             ]}
         >
             <FieldError error={form.errors.access_mode} />
+            {form.data.access_mode === 'selected' && <div className="form-text">{t('clients.modal.selectedHelp')}</div>}
         </SelectField>
     )
 }
@@ -181,10 +189,11 @@ interface AccessTargetPickerProps {
     stages: Stage[]
     users: LiteUser[]
     groups: Group[]
+    services: Service[]
 }
 
-/** The stages, users or groups to pick for the chosen access mode; nothing for "all". */
-export function AccessTargetPicker({ form, stages, users, groups }: AccessTargetPickerProps) {
+/** The stages, users, groups or services to pick for the chosen access mode; nothing for "all". */
+export function AccessTargetPicker({ form, stages, users, groups, services }: AccessTargetPickerProps) {
     const { t } = useTranslation(['admin', 'common'])
     const [userSearch, setUserSearch] = useState('')
 
@@ -202,41 +211,69 @@ export function AccessTargetPicker({ form, stages, users, groups }: AccessTarget
         }))
     const userSearchBox = { value: userSearch, onChange: setUserSearch, placeholder: t('search.users') }
 
-    const pickers: Partial<Record<ClientForm['access_mode'], CheckboxPickerConfig>> = {
-        stage: {
-            field: 'stage_ids',
-            label: t('clients.modal.allowedStages'),
-            idPrefix: 'stage',
-            items: stages.map((stage) => ({ id: stage.id, label: stage.name })),
-        },
-        specific: {
-            field: 'user_ids',
-            label: t('clients.modal.allowedUsers'),
-            idPrefix: 'user',
-            items: userItems,
-            search: userSearchBox,
-            emptyMessage: t('search.noUsersMatch'),
-        },
-        group: {
-            field: 'group_ids',
-            label: t('clients.modal.allowedGroups'),
-            idPrefix: 'group',
-            items: groups.map((group) => ({ id: group.id, label: group.name })),
-            emptyMessage: t('search.noGroupsCreateFirst'),
-        },
-        all_except_users: {
-            field: 'excluded_user_ids',
-            label: t('clients.modal.excludedUsers'),
-            idPrefix: 'excluded-user',
-            items: userItems,
-            search: userSearchBox,
-            emptyMessage: t('search.noUsersMatch'),
-        },
+    const stagePicker: CheckboxPickerConfig = {
+        field: 'stage_ids',
+        label: t('clients.modal.allowedStages'),
+        idPrefix: 'stage',
+        items: stages.map((stage) => ({ id: stage.id, label: stage.name })),
+    }
+    const userPicker: CheckboxPickerConfig = {
+        field: 'user_ids',
+        label: t('clients.modal.allowedUsers'),
+        idPrefix: 'user',
+        items: userItems,
+        search: userSearchBox,
+        emptyMessage: t('search.noUsersMatch'),
+    }
+    const groupPicker: CheckboxPickerConfig = {
+        field: 'group_ids',
+        label: t('clients.modal.allowedGroups'),
+        idPrefix: 'group',
+        items: groups.map((group) => ({ id: group.id, label: group.name })),
+        emptyMessage: t('search.noGroupsCreateFirst'),
+    }
+    const servicePicker: CheckboxPickerConfig = {
+        field: 'service_ids',
+        label: t('clients.modal.allowedServices'),
+        idPrefix: 'service',
+        items: services.map((service) => ({ id: service.id, label: service.name })),
+        emptyMessage: t('search.noServicesCreateFirst'),
     }
 
-    const picker = pickers[form.data.access_mode]
+    if (form.data.access_mode === 'all_except_users') {
+        return (
+            <CheckboxPicker
+                form={form}
+                config={{ ...userPicker, field: 'excluded_user_ids', label: t('clients.modal.excludedUsers'), idPrefix: 'excluded-user' }}
+            />
+        )
+    }
 
-    return picker ? <CheckboxPicker form={form} config={picker} /> : null
+    if (form.data.access_mode !== 'selected') return null
+
+    return (
+        <>
+            <CheckboxPicker form={form} config={stagePicker} />
+            <CheckboxPicker form={form} config={groupPicker} />
+            <CheckboxPicker form={form} config={servicePicker} />
+            <div className="mb-3">
+                <label className="form-label" htmlFor="service_role">{t('clients.modal.serviceRole')}</label>
+                <select
+                    id="service_role"
+                    className="form-select"
+                    value={form.data.service_role}
+                    onChange={(e) => form.setData('service_role', e.target.value as ClientForm['service_role'])}
+                >
+                    <option value="">{t('clients.modal.serviceRoleAny')}</option>
+                    <option value="servant">{t('clients.modal.serviceRoleServant')}</option>
+                    <option value="student">{t('clients.modal.serviceRoleStudent')}</option>
+                </select>
+                <div className="form-text">{t('clients.modal.serviceRoleHelp')}</div>
+                <FieldError error={form.errors.service_role} />
+            </div>
+            <CheckboxPicker form={form} config={userPicker} />
+        </>
+    )
 }
 
 interface CheckboxPickerConfig {

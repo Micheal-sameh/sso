@@ -7,6 +7,7 @@ use App\Enums\OAuthScope;
 use App\Http\Controllers\BaseController;
 use App\Http\Traits\HandlesApiResponses;
 use App\Models\ClientMeta;
+use App\Services\ClientClaimsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Laravel\Passport\AccessToken;
@@ -15,18 +16,23 @@ class UserinfoController extends BaseController
 {
     use HandlesApiResponses;
 
+    public function __construct(protected ClientClaimsService $clientClaimsService) {}
+
     /**
      * Release only what the user consented to: a third-party client gets the
      * claims its token's scopes cover (see UserDTO::OIDC_SCOPE_CLAIMS).
      * Internal clients skip the consent screen and are trusted with the full
-     * profile (phone, birthdate, stage, groups, role, ...).
+     * profile (phone, birthdate, stage, role, ...), plus the groups and services
+     * its own switches allow.
      */
     public function me(Request $request): JsonResponse
     {
         $user = $request->user();
-        $claims = UserDTO::fromModel($user)->toOidcArray();
+        $meta = $this->clientMeta($user->currentAccessToken());
+        // What this app is sent: its own switches for groups and services applied.
+        $claims = $this->clientClaimsService->forClient($meta, $user);
 
-        if ($this->isInternalClient($user->currentAccessToken())) {
+        if ($meta?->is_internal) {
             return $this->ok($claims);
         }
 
@@ -38,13 +44,12 @@ class UserinfoController extends BaseController
         return $this->ok(UserDTO::claimsForScopes($claims, $granted));
     }
 
-    private function isInternalClient(mixed $token): bool
+    private function clientMeta(mixed $token): ?ClientMeta
     {
         $clientId = $token instanceof AccessToken
             ? $token->oauth_client_id
             : ($token->client_id ?? null);
 
-        return $clientId !== null
-            && (bool) ClientMeta::where('oauth_client_id', $clientId)->value('is_internal');
+        return $clientId === null ? null : ClientMeta::where('oauth_client_id', $clientId)->first();
     }
 }

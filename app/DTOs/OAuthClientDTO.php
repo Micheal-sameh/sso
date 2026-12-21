@@ -12,6 +12,8 @@ readonly class OAuthClientDTO
         public ClientSiteDTO $site,
         public bool $isInternal,
         public ClientAccessDTO $access,
+        public bool $shareGroups = true,
+        public bool $shareServices = false,
     ) {}
 
     public static function fromRequest(Request $request): self
@@ -22,6 +24,8 @@ readonly class OAuthClientDTO
             site: ClientSiteDTO::fromRequest($request),
             isInternal: $request->boolean('is_internal'),
             access: ClientAccessDTO::fromRequest($request),
+            shareGroups: $request->boolean('share_groups', true),
+            shareServices: $request->boolean('share_services'),
         );
     }
 }

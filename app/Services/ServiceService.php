@@ -11,7 +11,10 @@ use Illuminate\Support\Collection;
 
 class ServiceService
 {
-    public function __construct(protected ServiceRepository $serviceRepository) {}
+    public function __construct(
+        protected ServiceRepository $serviceRepository,
+        protected OAuthClientService $oauthClientService,
+    ) {}
 
     public function listAll(): Collection
     {
@@ -36,7 +39,12 @@ class ServiceService
 
     public function delete(Service $service): void
     {
+        $members = $service->users()->get();
+
         $this->serviceRepository->delete($service);
+
+        // Members may have reached service-restricted apps only through this service.
+        $members->each(fn (User $user) => $this->oauthClientService->revokeLostAccess($user));
     }
 
     /**
@@ -46,10 +54,15 @@ class ServiceService
     public function assign(Service $service, User $user, ServiceRole $role): void
     {
         $this->serviceRepository->assign($service, $user, $role);
+
+        // Switching role can lose access to an app limited to servants or students.
+        $this->oauthClientService->revokeLostAccess($user);
     }
 
     public function unassign(Service $service, User $user): void
     {
         $this->serviceRepository->unassign($service, $user);
+
+        $this->oauthClientService->revokeLostAccess($user);
     }
 }

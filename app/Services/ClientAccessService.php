@@ -25,6 +25,7 @@ class ClientAccessService
             ->with([
                 'stages',
                 'groups',
+                'services',
                 'media',
                 'allowedUsers' => fn ($query) => $query->whereKey($user->id),
                 'excludedUsers' => fn ($query) => $query->whereKey($user->id),
@@ -61,13 +62,45 @@ class ClientAccessService
     {
         return match ($meta->access_mode) {
             ClientAccessMode::All => true,
-            ClientAccessMode::Stage => $meta->stages->contains('id', $user->stage_id),
-            ClientAccessMode::Specific => $meta->allowedUsers->contains('id', $user->id),
-            ClientAccessMode::Group => $user->loadMissing('groups')->groups
-                ->pluck('id')
-                ->intersect($meta->groups->pluck('id'))
-                ->isNotEmpty(),
+            ClientAccessMode::Stage => $this->inChosenStage($user, $meta),
+            ClientAccessMode::Specific => $this->isChosenUser($user, $meta),
+            ClientAccessMode::Group => $this->inChosenGroup($user, $meta),
+            ClientAccessMode::Service => $this->inChosenService($user, $meta),
             ClientAccessMode::AllExceptUsers => ! $meta->excludedUsers->contains('id', $user->id),
+            // Stages, users, groups and services chosen together: matching any one is enough.
+            ClientAccessMode::Selected => $this->inChosenStage($user, $meta)
+                || $this->isChosenUser($user, $meta)
+                || $this->inChosenGroup($user, $meta)
+                || $this->inChosenService($user, $meta),
         };
+    }
+
+    private function inChosenStage(User $user, ClientMeta $meta): bool
+    {
+        return $meta->stages->contains('id', $user->stage_id);
+    }
+
+    private function isChosenUser(User $user, ClientMeta $meta): bool
+    {
+        return $meta->allowedUsers->contains('id', $user->id);
+    }
+
+    private function inChosenGroup(User $user, ClientMeta $meta): bool
+    {
+        return $user->loadMissing('groups')->groups
+            ->pluck('id')
+            ->intersect($meta->groups->pluck('id'))
+            ->isNotEmpty();
+    }
+
+    /** In a chosen service, and in the role the app is limited to, if it is limited to one. */
+    private function inChosenService(User $user, ClientMeta $meta): bool
+    {
+        return $user->loadMissing('services')->services
+            ->whereIn('id', $meta->services->pluck('id'))
+            ->when($meta->service_role !== null, fn (Collection $services) => $services->filter(
+                fn ($service) => $service->pivot->role === $meta->service_role->value,
+            ))
+            ->isNotEmpty();
     }
 }

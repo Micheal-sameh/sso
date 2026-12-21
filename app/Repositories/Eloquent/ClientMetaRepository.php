@@ -16,7 +16,7 @@ class ClientMetaRepository
      */
     public function findByClientId(string $clientId): ?ClientMeta
     {
-        return ClientMeta::with(['oauthClient', 'stages', 'allowedUsers', 'groups', 'excludedUsers'])
+        return ClientMeta::with(['oauthClient', 'stages', 'allowedUsers', 'groups', 'services', 'excludedUsers'])
             ->where('oauth_client_id', $clientId)
             ->first();
     }
@@ -34,6 +34,9 @@ class ClientMetaRepository
             'logout_secret' => $logoutSecret,
             'is_internal' => $dto->isInternal,
             'access_mode' => $dto->access->mode,
+            'service_role' => $dto->access->activeServiceRole(),
+            'share_groups' => $dto->shareGroups,
+            'share_services' => $dto->shareServices,
         ]);
     }
 
@@ -44,7 +47,7 @@ class ClientMetaRepository
     {
         $meta->update($data);
 
-        return $meta->fresh(['oauthClient', 'stages', 'allowedUsers', 'groups', 'excludedUsers']);
+        return $meta->fresh(['oauthClient', 'stages', 'allowedUsers', 'groups', 'services', 'excludedUsers']);
     }
 
     /**
@@ -52,7 +55,7 @@ class ClientMetaRepository
      */
     public function listAll(int $perPage = 20): LengthAwarePaginator
     {
-        return ClientMeta::with(['oauthClient', 'stages', 'allowedUsers', 'groups', 'excludedUsers', 'media'])->latest()->paginate($perPage)->withQueryString();
+        return ClientMeta::with(['oauthClient', 'stages', 'allowedUsers', 'groups', 'services', 'excludedUsers', 'media'])->latest()->paginate($perPage)->withQueryString();
     }
 
     /**
@@ -77,6 +80,14 @@ class ClientMetaRepository
     public function syncGroupAccess(string $oauthClientId, array $groupIds): void
     {
         ClientMeta::where('oauth_client_id', $oauthClientId)->firstOrFail()->groups()->sync($groupIds);
+    }
+
+    /**
+     * Replace the set of services whose members may authenticate with this client.
+     */
+    public function syncServiceAccess(string $oauthClientId, array $serviceIds): void
+    {
+        ClientMeta::where('oauth_client_id', $oauthClientId)->firstOrFail()->services()->sync($serviceIds);
     }
 
     /**

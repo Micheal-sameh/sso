@@ -27,12 +27,13 @@ class OAuthClientService
         protected ClientMetaRepository $clientMetaRepository,
         protected TokenRepository $tokenRepository,
         protected ClientAccessService $clientAccessService,
+        protected ClientClaimsService $clientClaimsService,
     ) {}
 
     /**
      * Sign a user out of every app they may no longer use.
      *
-     * Access rules (stage, group, specific/excluded users) are only checked at
+     * Access rules (stage, group, service, specific/excluded users) are only checked at
      * /oauth/authorize; a refresh token is not re-checked. So whenever a change
      * could take access away, revoke the user's tokens for each client whose
      * rules now exclude them and send that client its back-channel logout —
@@ -51,6 +52,7 @@ class OAuthClientService
 
         // Group membership may have just changed; don't trust a cached relation.
         $user->unsetRelation('groups');
+        $user->unsetRelation('services');
 
         $revoked = 0;
 
@@ -142,6 +144,9 @@ class OAuthClientService
             'logout_secret' => $logoutSecret,
             'is_internal' => $dto->isInternal,
             'access_mode' => $dto->access->mode,
+            'service_role' => $dto->access->activeServiceRole(),
+            'share_groups' => $dto->shareGroups,
+            'share_services' => $dto->shareServices,
         ]);
 
         if ($dto->site->appLogo !== null) {
@@ -261,8 +266,6 @@ class OAuthClientService
             return;
         }
 
-        $userInfo = UserDTO::fromModel($user)->toOidcArray();
-
         foreach ($tokensByClient as $clientId => $tokens) {
             $meta = $this->clientMetaRepository->findByClientId((string) $clientId);
 
@@ -270,8 +273,10 @@ class OAuthClientService
                 continue;
             }
 
-            // Same consent rule as /api/userinfo: a third-party client only
-            // gets the claims covered by the scopes the user granted it.
+            // Same rules as /api/userinfo: the app's own data switches (groups,
+            // services), and a third-party client only gets the claims covered
+            // by the scopes the user granted it.
+            $userInfo = $this->clientClaimsService->forClient($meta, $user);
             $payload = $meta->is_internal
                 ? $userInfo
                 : UserDTO::claimsForScopes($userInfo, $tokens->flatMap(fn ($token) => $token->scopes ?? [])->unique()->values()->all());
@@ -291,6 +296,7 @@ class OAuthClientService
         $this->clientMetaRepository->syncStageAccess($clientId, $ids['stage']);
         $this->clientMetaRepository->syncUserAccess($clientId, $ids['specific']);
         $this->clientMetaRepository->syncGroupAccess($clientId, $ids['group']);
+        $this->clientMetaRepository->syncServiceAccess($clientId, $ids['service']);
         $this->clientMetaRepository->syncExcludedUserAccess($clientId, $ids['all_except_users']);
     }
 }
