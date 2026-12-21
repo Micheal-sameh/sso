@@ -20,45 +20,55 @@ export default function About() {
 
     return (
         <PublicLayout>
-            <section className="container about-page py-4 py-md-5">
-                <h1 className="visually-hidden">{t('about.title')}</h1>
-                <HeroImage alt={t('about.title')} sizes="(min-width: 600px) 560px, 100vw" className="about-hero-image" />
+            <section className="container home-hero pt-4 pt-lg-5 pb-4">
+                <div className="home-hero-copy">
+                    <span className="eyebrow">{t('about.eyebrow')}</span>
+                    <h1 className="home-hero-title">{t('about.title')}</h1>
+                    <p className="home-hero-text">{t('about.intro')}</p>
+                    <Link href={user ? '/' : '/login'} className="btn btn-primary btn-lg">
+                        {user ? t('about.goHome') : t('welcome.signInToYourAccount')}
+                    </Link>
+                </div>
+                <HeroImage alt={t('about.title')} sizes="(min-width: 992px) 560px, 100vw" className="home-hero-image" />
+            </section>
 
+            <section className="container about-page pb-5">
                 <div className="row g-3 mb-5">
-                    {POINTS.map(({ key, icon }) => (
+                    {POINTS.map(({ key, icon }, index) => (
                         <div key={key} className="col-md-4">
                             <FeatureCard
-                                className="h-100"
+                                className="h-100 about-point"
                                 icon={icon}
                                 title={t(`about.points.${key}.title`)}
                                 description={t(`about.points.${key}.description`)}
                             />
+                            <span className="about-point-index" aria-hidden="true">0{index + 1}</span>
                         </div>
                     ))}
                 </div>
 
-                <h2 className="h4 mb-2">{t('about.servicesTitle')}</h2>
-                <p className="text-ava-muted mb-3">{t('about.servicesDescription')}</p>
-                <PartnersBanner sizes="(min-width: 920px) 880px, 100vw" className="mb-3" />
-                <ul className="about-services mb-5">
-                    {SERVICES.map((key) => (
-                        <li key={key}>{t(`about.services.${key}`)}</li>
-                    ))}
-                </ul>
+                <div className="about-services-card">
+                    <div className="mb-3">
+                        <h2 className="h4 mb-1">{t('about.servicesTitle')}</h2>
+                        <p className="text-ava-muted mb-0">{t('about.servicesDescription')}</p>
+                    </div>
+                    <PartnersBanner sizes="(min-width: 920px) 880px, 100vw" className="mb-3" />
+                    <ul className="about-services">
+                        {SERVICES.map((key) => (
+                            <li key={key}>{t(`about.services.${key}`)}</li>
+                        ))}
+                    </ul>
+                </div>
 
-                <h2 className="h4 mb-2">{t('about.builtByTitle')}</h2>
-                <p className="text-ava-muted mb-5">{t('about.builtBy')}</p>
-
-                <div className="about-cta">
-                    {user ? (
-                        <Link href="/" className="btn btn-primary">
-                            {t('about.goHome')}
-                        </Link>
-                    ) : (
-                        <Link href="/login" className="btn btn-primary">
-                            {t('welcome.signInToYourAccount')}
-                        </Link>
-                    )}
+                <div className="about-closing">
+                    <div className="min-w-0">
+                        <h2 className="h4 mb-1">{t('about.builtByTitle')}</h2>
+                        <p className="mb-0">{t('about.builtBy')}</p>
+                    </div>
+                    <Link href={user ? '/' : '/login'} className="btn btn-light text-nowrap">
+                        {user ? t('about.goHome') : t('welcome.signInToYourAccount')}
+                        <i className="bi bi-arrow-right ms-2" aria-hidden="true" />
+                    </Link>
                 </div>
             </section>
         </PublicLayout>

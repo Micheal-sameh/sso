@@ -1,7 +1,4 @@
 /* About page */
-.about-page {
-    max-width: 880px;
-}
 .about-services {
     display: flex;
     flex-wrap: wrap;
