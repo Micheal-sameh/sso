@@ -327,6 +327,7 @@
     "confirmRevoke": "هل تريد إلغاء هذا الرمز؟"
   },
   "users": {
+    "preview": { "title": "معاينة", "noName": "مستخدم جديد" },
     "bulk": {
       "selectAll": "تحديد كل من في هذه الصفحة",
       "selectUser": "تحديد {{name}}",

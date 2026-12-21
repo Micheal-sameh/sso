@@ -327,6 +327,7 @@
     "confirmRevoke": "Revoke this token?"
   },
   "users": {
+    "preview": { "title": "Preview", "noName": "New user" },
     "bulk": {
       "selectAll": "Select all on this page",
       "selectUser": "Select {{name}}",

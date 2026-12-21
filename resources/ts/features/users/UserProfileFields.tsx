@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import FormField from '@/shared/ui/FormField'
+import SegmentedField from '@/shared/ui/SegmentedField'
 
 export interface UserProfileData {
     name: string
@@ -29,7 +30,8 @@ export default function UserProfileFields({ data, errors, setData }: UserProfile
                 <input
                     id="email"
                     type="email"
-                    className="form-control"
+                    dir="ltr"
+                    className="form-control text-start"
                     value={data.email}
                     onChange={(e) => setData('email', e.target.value)}
                 />
@@ -39,7 +41,8 @@ export default function UserProfileFields({ data, errors, setData }: UserProfile
                 <input
                     id="phone"
                     type="tel"
-                    className="form-control"
+                    dir="ltr"
+                    className="form-control text-start"
                     value={data.phone}
                     onChange={(e) => setData('phone', e.target.value)}
                 />
@@ -55,13 +58,18 @@ export default function UserProfileFields({ data, errors, setData }: UserProfile
                 />
             </FormField>
 
-            <FormField label={t('users.fields.gender')} htmlFor="gender" error={errors.gender}>
-                <select id="gender" className="form-select" value={data.gender} onChange={(e) => setData('gender', e.target.value)}>
-                    <option value="">{t('users.gender.unspecified')}</option>
-                    <option value="male">{t('users.gender.male')}</option>
-                    <option value="female">{t('users.gender.female')}</option>
-                </select>
-            </FormField>
+            <SegmentedField
+                className="form-span mb-3"
+                legend={t('users.fields.gender')}
+                options={[
+                    { value: '', label: t('users.gender.unspecified') },
+                    { value: 'male', label: t('users.gender.male'), icon: 'bi-gender-male' },
+                    { value: 'female', label: t('users.gender.female'), icon: 'bi-gender-female' },
+                ]}
+                value={data.gender}
+                error={errors.gender}
+                onChange={(value) => setData('gender', value)}
+            />
         </>
     )
 }

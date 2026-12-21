@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import SegmentedField from '@/shared/ui/SegmentedField'
 
 interface UserRoleFieldProps {
     value: string
@@ -24,23 +25,23 @@ export default function UserRoleField({ value, currentRole, canManageAdminAccess
           ? t('users.roleHelpCannotManageCreate')
           : t('users.roleHelpCanManage')
 
+    const options = [
+        { value: 'user', label: t('roles.user'), icon: 'bi-person' },
+        ...(offers('secretary') ? [{ value: 'secretary', label: t('roles.secretary'), icon: 'bi-journal-text' }] : []),
+        ...(offers('admin') ? [{ value: 'admin', label: t('roles.admin'), icon: 'bi-shield' }] : []),
+        ...(offers('superadmin') ? [{ value: 'superadmin', label: t('roles.superadmin'), icon: 'bi-shield-check' }] : []),
+    ]
+
     return (
-        <div className="mb-4">
-            <label className="form-label" htmlFor="role">{t('users.fields.role')}</label>
-            <select
-                id="role"
-                className="form-select"
-                value={value}
-                disabled={roleLocked}
-                onChange={(e) => onChange(e.target.value)}
-            >
-                <option value="user">{t('roles.user')}</option>
-                {offers('secretary') && <option value="secretary">{t('roles.secretary')}</option>}
-                {offers('admin') && <option value="admin">{t('roles.admin')}</option>}
-                {offers('superadmin') && <option value="superadmin">{t('roles.superadmin')}</option>}
-            </select>
-            <p className="text-ava-muted text-tiny mt-1 mb-0">{help}</p>
-            {error && <div className="text-danger small mt-1">{error}</div>}
-        </div>
+        <SegmentedField
+            className="form-span mb-4"
+            legend={t('users.fields.role')}
+            options={options}
+            value={value}
+            disabled={roleLocked}
+            help={help}
+            error={error}
+            onChange={onChange}
+        />
     )
 }
