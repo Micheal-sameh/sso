@@ -6,26 +6,30 @@ import type { FamilyMemberSummary } from '@/types'
 
 interface FamilyRoleCardProps {
     title: string
-    /** The heading's change/add button, which opens or closes the picker. */
-    pickerToggle: { label: string; onClick: () => void }
+    /** The heading's change/add button, which opens or closes the picker. Omitted while an empty slot has its own button. */
+    pickerToggle?: { label: string; onClick: () => void }
+    /** Shown next to the title, e.g. how many children. */
+    count?: number
     className?: string
     picker: ReactNode
     children: ReactNode
 }
 
 /** Card frame for one family role: heading with a change/add button, the members, then the picker when open. */
-export function FamilyRoleCard({ title, pickerToggle, className = '', picker, children }: FamilyRoleCardProps) {
+export function FamilyRoleCard({ title, pickerToggle, count, className = '', picker, children }: FamilyRoleCardProps) {
     return (
-        <section className={className}>
+        <section className={`d-flex flex-column ${className}`.trim()}>
             <SectionHeader
-                title={title}
+                title={count === undefined ? title : `${title} · ${count}`}
                 action={
-                    <button type="button" className="btn btn-sm btn-outline-primary" onClick={pickerToggle.onClick}>
-                        {pickerToggle.label}
-                    </button>
+                    pickerToggle && (
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={pickerToggle.onClick}>
+                            {pickerToggle.label}
+                        </button>
+                    )
                 }
             />
-            <div className="ava-card">
+            <div className="ava-card flex-grow-1">
                 {children}
                 {picker && <div className="p-3 border-top">{picker}</div>}
             </div>
@@ -33,56 +37,79 @@ export function FamilyRoleCard({ title, pickerToggle, className = '', picker, ch
     )
 }
 
-interface ParentMemberProps {
-    member: FamilyMemberSummary | null
-    onRemove: (userId: number) => void
-}
-
-export function ParentMember({ member, onRemove }: ParentMemberProps) {
-    const { t } = useTranslation(['admin', 'common'])
-
-    if (!member) {
-        return <p className="empty-compact mb-0">{t('familyShow.notAssigned')}</p>
-    }
-
+/** A dashed placeholder for a role nobody holds yet, with the button that starts assigning it. */
+function EmptySlot({ icon, message, action }: { icon: string; message: string; action: { label: string; onClick: () => void } }) {
     return (
-        <div className="list-row position-relative">
-            <AvatarInitials name={member.name} size={38} />
-            <a href={`/admin/users/${member.id}`} className="fw-semibold stretched-link text-decoration-none text-truncate flex-grow-1">
-                {member.name}
-            </a>
-            <button type="button" className="btn btn-sm btn-link text-danger position-relative" style={{ zIndex: 2 }} onClick={() => onRemove(member.id)}>
-                {t('actions.remove')}
+        <div className="family-slot-empty">
+            <i className={`bi ${icon}`} aria-hidden="true" />
+            <span>{message}</span>
+            <button type="button" className="btn btn-sm btn-outline-primary" onClick={action.onClick}>
+                <i className="bi bi-plus-lg me-1" aria-hidden="true" />
+                {action.label}
             </button>
         </div>
     )
 }
 
+/** One member tile: big avatar, name linking to the user, and a remove button. */
+function MemberTile({ member, onRemove }: { member: FamilyMemberSummary; onRemove: (userId: number) => void }) {
+    const { t } = useTranslation(['admin', 'common'])
+
+    return (
+        <div className="family-member position-relative">
+            <AvatarInitials name={member.name} size={52} />
+            <a href={`/admin/users/${member.id}`} className="family-member-name stretched-link text-decoration-none text-truncate">
+                {member.name}
+            </a>
+            <button
+                type="button"
+                className="action-icon-btn is-danger position-relative"
+                style={{ zIndex: 2 }}
+                title={t('actions.remove')}
+                aria-label={`${t('actions.remove')} ${member.name}`}
+                onClick={() => onRemove(member.id)}
+            >
+                <i className="bi bi-x-lg" aria-hidden="true" />
+            </button>
+        </div>
+    )
+}
+
+interface ParentMemberProps {
+    member: FamilyMemberSummary | null
+    onRemove: (userId: number) => void
+    icon: string
+    onAssign: () => void
+}
+
+export function ParentMember({ member, onRemove, icon, onAssign }: ParentMemberProps) {
+    const { t } = useTranslation(['admin', 'common'])
+
+    if (!member) {
+        return <EmptySlot icon={icon} message={t('familyShow.notAssigned')} action={{ label: t('familyShow.assign'), onClick: onAssign }} />
+    }
+
+    return <MemberTile member={member} onRemove={onRemove} />
+}
+
 interface ChildMembersProps {
     members: FamilyMemberSummary[]
     onRemove: (userId: number) => void
+    onAdd: () => void
 }
 
-export function ChildMembers({ members, onRemove }: ChildMembersProps) {
+export function ChildMembers({ members, onRemove, onAdd }: ChildMembersProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     if (members.length === 0) {
-        return <p className="empty-compact mb-0">{t('familyShow.noChildren')}</p>
+        return <EmptySlot icon="bi-emoji-smile" message={t('familyShow.noChildren')} action={{ label: t('actions.add'), onClick: onAdd }} />
     }
 
     return (
-        <ul className="list-group list-group-flush">
+        <div className="family-children">
             {members.map((child) => (
-                <li key={child.id} className="list-group-item list-row position-relative">
-                    <AvatarInitials name={child.name} size={38} />
-                    <a href={`/admin/users/${child.id}`} className="stretched-link text-decoration-none text-truncate flex-grow-1">
-                        {child.name}
-                    </a>
-                    <button type="button" className="btn btn-sm btn-link text-danger position-relative" style={{ zIndex: 2 }} onClick={() => onRemove(child.id)}>
-                        {t('actions.remove')}
-                    </button>
-                </li>
+                <MemberTile key={child.id} member={child} onRemove={onRemove} />
             ))}
-        </ul>
+        </div>
     )
 }

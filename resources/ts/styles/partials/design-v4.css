@@ -972,3 +972,28 @@ html[data-theme="dark"] .info-icon { color: var(--ava-text); }
 .about-closing h2 { color: #fff; letter-spacing: -0.02em; }
 .about-closing p { color: rgba(255, 255, 255, 0.78); max-width: 60ch; }
 [dir="rtl"] .about-closing .bi-arrow-right { transform: scaleX(-1); }
+
+/* ---------- Family detail ---------- */
+.family-hero {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 28px 32px; margin-bottom: 28px; border-radius: 22px; color: #fff;
+    background:
+        repeating-radial-gradient(circle at 96% 130%, transparent 0 34px, rgba(255, 255, 255, 0.06) 34px 35px),
+        radial-gradient(60% 130% at 6% 0%, rgba(201, 169, 110, 0.4), transparent 65%),
+        linear-gradient(150deg, var(--ava-brand-deep), var(--ava-brand-deeper));
+    box-shadow: var(--ava-shadow-lg);
+}
+.family-hero-icon { flex: 0 0 auto; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; font-size: 1.8rem; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); color: #f1e6c8; }
+.family-hero-title { margin: 0 0 8px; color: #fff; font-size: clamp(1.5rem, 2.8vw, 2.1rem); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.family-hero-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); font-size: 0.8125rem; font-weight: 600; }
+.family-slot-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 16px; padding: 24px 16px; border: 2px dashed var(--ava-border); border-radius: 14px; color: var(--ava-muted); text-align: center; }
+.family-slot-empty > i { font-size: 1.8rem; opacity: 0.7; }
+.family-member { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.family-member-name { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 1.0625rem; color: var(--ava-text); }
+.family-children { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--ava-border); }
+.family-children .family-member { background: var(--ava-surface); }
+.family-member:hover { background: color-mix(in srgb, var(--ava-text) 3.5%, transparent); }
+section.d-flex > .ava-card.flex-grow-1 { display: flex; flex-direction: column; }
+section.d-flex > .ava-card.flex-grow-1 > .family-member, section.d-flex > .ava-card.flex-grow-1 > .family-slot-empty { flex: 1 1 auto; }
+.family-children { gap: 0; background: transparent; overflow: hidden; border-radius: inherit; }
+.family-children .family-member { box-shadow: inset -1px -1px 0 var(--ava-border); }
+[dir="rtl"] .family-children .family-member { box-shadow: inset 1px -1px 0 var(--ava-border); }

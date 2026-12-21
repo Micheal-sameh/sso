@@ -219,6 +219,7 @@
     "child": "Child",
     "children": "Children",
     "notAssigned": "Not assigned",
+    "assign": "Assign",
     "change": "Change",
     "searchPlaceholder": "Search users by name, email, or membership code...",
     "noChildren": "No children added yet.",
