@@ -21,12 +21,16 @@ export default function UserListFilters({ values, stages, onChange }: UserListFi
 
     return (
         <div className="d-flex flex-column flex-sm-row gap-2 mb-3">
-            <input
-                className="form-control"
-                placeholder={t('search.byNameEmailMembership')}
-                value={values.search}
-                onChange={(e) => onChange('search', e.target.value)}
-            />
+            <div className="search-field flex-grow-1">
+                <i className="bi bi-search" aria-hidden="true" />
+                <input
+                    type="search"
+                    className="form-control"
+                    placeholder={t('search.byNameEmailMembership')}
+                    value={values.search}
+                    onChange={(e) => onChange('search', e.target.value)}
+                />
+            </div>
             <select className="form-select max-w-200-sm" value={values.role} onChange={(e) => onChange('role', e.target.value)}>
                 <option value="">{t('users.allRoles')}</option>
                 {ROLES.map((r) => (

@@ -273,6 +273,8 @@
     "indexTitle": "المستخدمون",
     "showTitle": "تفاصيل المستخدم",
     "createUser": "إنشاء مستخدم",
+    "backToUser": "الرجوع إلى {{name}}",
+    "form": { "photo": "الصورة", "details": "البيانات الشخصية", "access": "الحساب والصلاحيات", "password": "كلمة المرور" },
     "backToUsers": "الرجوع إلى المستخدمين",
     "happyBirthday": "🎉 عيد ميلاد سعيد، {{name}}!",
     "removePhoto": "حذف الصورة",

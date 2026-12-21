@@ -269,6 +269,8 @@
     "indexTitle": "Users",
     "showTitle": "User Detail",
     "createUser": "Create User",
+    "backToUser": "Back to {{name}}",
+    "form": { "photo": "Photo", "details": "Personal details", "access": "Account and access", "password": "Password" },
     "backToUsers": "Back to Users",
     "happyBirthday": "🎉 Happy Birthday, {{name}}!",
     "removePhoto": "Remove photo",

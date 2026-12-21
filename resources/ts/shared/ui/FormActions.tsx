@@ -11,7 +11,7 @@ export default function FormActions({ submitLabel, processing, onCancel }: FormA
     const { t } = useTranslation('common')
 
     return (
-        <div className="d-flex gap-2">
+        <div className="form-footer">
             <button type="submit" className="btn btn-primary" disabled={processing}>
                 {submitLabel}
             </button>
