@@ -36,9 +36,18 @@ export function GroupTable({ groups, onEdit, onDelete }: GroupListProps) {
         >
             {groups.map((group) => (
                 <tr key={group.id} className="cursor-pointer" {...rowLinkHost}>
-                    <td className="fw-semibold">{group.name}</td>
+                    <td>
+                        <div className="d-flex align-items-center gap-3">
+                            <span className="icon-tile icon-tile-sm" aria-hidden="true">
+                                <i className="bi bi-collection" />
+                            </span>
+                            <span className="fw-semibold">{group.name}</span>
+                        </div>
+                    </td>
                     <td className="text-ava-muted">{group.description ?? '—'}</td>
-                    <td className="text-ava-muted">{group.users_count ?? 0}</td>
+                    <td>
+                        <span className="role-chip">{group.users_count ?? 0}</span>
+                    </td>
                     <td className="text-nowrap" {...rowIgnore}>
                         <div className="d-flex align-items-center justify-content-end gap-2">
                             <ManageUsersButton group={group} />
@@ -63,7 +72,12 @@ export function GroupCards({ groups, onEdit, onDelete }: GroupListProps) {
         <div className="d-md-none">
             {groups.map((group) => (
                 <div key={group.id} className="record-card cursor-pointer" {...rowLinkHost}>
-                    <div className="fw-semibold mb-1">{group.name}</div>
+                    <div className="d-flex align-items-center gap-3 mb-2">
+                        <span className="icon-tile icon-tile-sm" aria-hidden="true">
+                            <i className="bi bi-collection" />
+                        </span>
+                        <div className="fw-semibold">{group.name}</div>
+                    </div>
                     <div className="text-ava-muted text-tiny mb-2">{group.description ?? '—'}</div>
 
                     <RecordCardRow label={t('table.users')}>

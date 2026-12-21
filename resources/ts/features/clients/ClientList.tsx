@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 import ActionMenu from '@/shared/ui/ActionMenu'
 import ClientLogo from '@/shared/ui/ClientLogo'
 import DataTable from '@/shared/ui/DataTable'
@@ -33,8 +34,29 @@ const CLIENT_COLUMNS = [
     'clients.table.redirectUri',
 ] as const
 
-const copyId = (id: string) => {
-    navigator.clipboard.writeText(id)
+/** The client id, shortened, with a button that copies the full id and confirms it. */
+function CopyId({ id }: { id: string }) {
+    const { t } = useTranslation('admin')
+    const clipboard = useCopyToClipboard()
+    const copied = clipboard.isCopied()
+
+    return (
+        <span className="code-chip code-copy">
+            {String(id).slice(0, 8)}…
+            <button
+                type="button"
+                className={`code-copy-btn${copied ? ' is-copied' : ''}`}
+                title={t('clients.copyId')}
+                aria-label={t('clients.copyId')}
+                onClick={() => clipboard.copy(id).catch(() => undefined)}
+            >
+                <i className={`bi ${copied ? 'bi-check2' : 'bi-copy'}`} aria-hidden="true" />
+            </button>
+            <span className="visually-hidden" role="status">
+                {copied ? t('actions.copied') : ''}
+            </span>
+        </span>
+    )
 }
 
 /** The registered clients: a table from md up, cards below. */
@@ -59,16 +81,13 @@ function ClientTable({ clients, onEdit, onRevoke }: ClientListProps) {
                         <div className="d-flex align-items-center gap-2">
                             <ClientLogo client={client} size={32} />
                             <div>
-                                <div>{client.app_name}</div>
+                                <div className="fw-semibold">{client.app_name}</div>
                                 {client.homepage_url && <div className="text-ava-muted text-tiny">{client.homepage_url}</div>}
                             </div>
                         </div>
                     </td>
                     <td>
-                        <code>{String(client.oauth_client.id).slice(0, 8)}...</code>
-                        <button type="button" className="btn btn-sm btn-link" onClick={() => copyId(client.oauth_client.id)}>
-                            <i className="bi bi-clipboard" />
-                        </button>
+                        <CopyId id={client.oauth_client.id} />
                     </td>
                     <td>
                         <StatusBadge status={client.is_internal ? 'internal' : 'external'} />
@@ -111,12 +130,7 @@ function ClientCards({ clients, onEdit, onRevoke }: ClientListProps) {
                     </div>
 
                     <RecordCardRow label={t('clients.table.clientId')}>
-                        <span className="d-flex align-items-center gap-1">
-                            <code>{String(client.oauth_client.id).slice(0, 8)}...</code>
-                            <button type="button" className="btn btn-sm btn-link p-0" onClick={() => copyId(client.oauth_client.id)}>
-                                <i className="bi bi-clipboard" />
-                            </button>
-                        </span>
+                        <CopyId id={client.oauth_client.id} />
                     </RecordCardRow>
                     <RecordCardRow label={t('clients.table.type')}>
                         <StatusBadge status={client.is_internal ? 'internal' : 'external'} />

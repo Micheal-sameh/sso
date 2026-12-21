@@ -63,6 +63,7 @@
     "confirmRevoke": "Revoke SSO admin access for {{name}}?"
   },
   "clients": {
+    "copyId": "Copy client ID",
     "title": "OAuth Clients",
     "registerNew": "Register New Client",
     "stats": {

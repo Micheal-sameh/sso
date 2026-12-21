@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { useGroupMembers } from '@/features/groups'
 import SummaryCard from '@/shared/ui/SummaryCard'
 import AdminLayout from '@/shared/layouts/AdminLayout'
-import BackButton from '@/shared/ui/BackButton'
+import AvatarInitials from '@/shared/ui/AvatarInitials'
+import SectionHeader from '@/shared/ui/SectionHeader'
 import type { Group, GroupMemberOption } from '@/types'
 
 interface ShowProps {
@@ -17,21 +18,24 @@ export default function Show({ group, users }: ShowProps) {
     return (
         <AdminLayout
             title={group.name}
-            action={<BackButton href="/admin/groups" label={t('groupShow.backToGroups')} />}
+            back={{ href: '/admin/groups', label: t('groupShow.backToGroups') }}
         >
-            <SummaryCard>
-                <h3 className="mb-1">{group.name}</h3>
-                {group.description && <p className="text-ava-muted mb-2">{group.description}</p>}
-                <span className="role-chip">{t('groupShow.memberCount', { count: memberCount })}</span>
+            <SummaryCard bodyClassName="group-hero">
+                <span className="icon-tile group-hero-icon" aria-hidden="true">
+                    <i className="bi bi-collection" />
+                </span>
+                <div className="min-w-0">
+                    {group.description && <p className="text-ava-muted mb-2">{group.description}</p>}
+                    <span className="role-chip">{t('groupShow.memberCount', { count: memberCount })}</span>
+                </div>
             </SummaryCard>
 
-            <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 className="mb-0">{t('table.users')}</h5>
-            </div>
+            <SectionHeader title={t('table.users')} />
 
             <input
                 type="text"
                 className="form-control mb-3"
+                aria-label={t('groupShow.searchPlaceholder')}
                 placeholder={t('groupShow.searchPlaceholder')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -42,12 +46,14 @@ export default function Show({ group, users }: ShowProps) {
                     {filteredUsers.map((user) => (
                         <li
                             key={user.id}
-                            className="list-group-item d-flex justify-content-between align-items-center p-3 gap-3"
+                            className="list-group-item list-row"
                         >
-                            <div className="min-w-0">
-                                <div className="fw-semibold">{user.name}</div>
-                                <div className="text-ava-muted text-tiny">
-                                    {user.email} &middot; <span className="text-uppercase">{user.membership_code}</span>
+                            <AvatarInitials name={user.name} size={38} />
+                            <div className="min-w-0 flex-grow-1">
+                                <div className="fw-semibold text-truncate">{user.name}</div>
+                                <div className="text-ava-muted text-tiny text-truncate">
+                                    {user.email && <>{user.email} &middot; </>}
+                                    <span className="text-uppercase">{user.membership_code}</span>
                                 </div>
                             </div>
                             <button

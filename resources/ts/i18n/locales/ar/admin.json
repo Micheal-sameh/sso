@@ -63,6 +63,7 @@
     "confirmRevoke": "هل تريد إلغاء صلاحية مشرف النظام الموحد عن {{name}}؟"
   },
   "clients": {
+    "copyId": "نسخ معرّف التطبيق",
     "title": "تطبيقات OAuth",
     "registerNew": "تسجيل تطبيق جديد",
     "stats": {

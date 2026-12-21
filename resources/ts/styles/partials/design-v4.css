@@ -622,3 +622,10 @@ html[dir="rtl"][data-sidebar="collapsed"] .sidebar-collapse-btn i { transform: n
     html[data-sidebar="collapsed"] .sidebar-main .sidebar-group-items { max-height: none !important; }
     html[data-sidebar="collapsed"] .sidebar-main .sidebar-logo-row { padding-left: 8px !important; padding-right: 8px !important; justify-content: center; }
 }
+
+/* ---------- Groups and OAuth clients ---------- */
+.group-hero { display: flex; align-items: center; gap: 18px; }
+.group-hero-icon { width: 56px; height: 56px; border-radius: 16px; font-size: 1.5rem; flex: 0 0 auto; }
+.group-hero h3 { letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.list-row .btn { flex: 0 0 auto; }
+.record-card .code-copy { margin: 0; }
