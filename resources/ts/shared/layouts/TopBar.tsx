@@ -25,7 +25,7 @@ export default function TopBar({ onToggleSidebar }: TopBarProps) {
                     <i className="bi bi-list" />
                 </button>
             )}
-            <div className="ms-auto d-flex align-items-center gap-2">
+            <div className="topbar-actions ms-auto d-flex align-items-center gap-2">
                 <LanguageSwitcher />
                 <ThemeToggle />
                 <UserMenu />
