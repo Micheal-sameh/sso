@@ -10,23 +10,28 @@ export default function AppCard({ app }: AppCardProps) {
     // Only http(s): a stored javascript:/data: URL must never become a link.
     const safeUrl = app.url && /^https?:\/\//i.test(app.url) ? app.url : null
 
+    const host = safeUrl ? new URL(safeUrl).host : null
+
     return (
-        <article className="app-card">
+        <article className={`app-card${safeUrl ? ' is-link' : ''}`}>
             {app.logo ? (
-                <img src={app.logo} alt="" width={48} height={48} className="app-card-logo" />
+                <img src={app.logo} alt="" width={56} height={56} className="app-card-logo" />
             ) : (
-                <div className="app-card-logo app-card-logo-fallback">{app.name.slice(0, 2).toUpperCase()}</div>
+                <div className="app-card-logo app-card-logo-fallback" aria-hidden="true">{app.name.slice(0, 2).toUpperCase()}</div>
             )}
             <div className="min-w-0">
-                <h3 className="app-card-title text-truncate">{app.name}</h3>
-                <p className="app-card-subtitle mb-0">{t('brand.appSubtitle')}</p>
+                <h3 className="app-card-title text-truncate">
+                    {safeUrl ? (
+                        <a href={safeUrl} className="stretched-link app-card-link" aria-label={`${t('welcome.openApp')} ${app.name}`}>
+                            {app.name}
+                        </a>
+                    ) : (
+                        app.name
+                    )}
+                </h3>
+                <p className="app-card-subtitle text-truncate mb-0" dir="ltr">{host ?? t('brand.appSubtitle')}</p>
             </div>
-            {safeUrl && (
-                <a href={safeUrl} className="btn btn-outline-primary app-card-open">
-                    {t('welcome.openApp')}
-                    <i className="bi bi-arrow-right" />
-                </a>
-            )}
+            {safeUrl && <i className="bi bi-arrow-up-right app-card-go" aria-hidden="true" />}
         </article>
     )
 }
