@@ -269,6 +269,7 @@
     "empty": "No birthday templates yet.",
     "confirmDelete": "Delete the template \"{{name}}\"?",
     "placeholders": "Placeholders: {name} full name, {first_name} first name, {age} age turned.",
+    "stats": { "total": "Total templates", "active": "Active" },
     "table": {
       "name": "Name",
       "targets": "Applies to",

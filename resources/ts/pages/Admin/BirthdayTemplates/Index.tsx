@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { TemplateFormModal, TemplateCards, TemplateTable, emptyTemplateForm, templateToForm, type BirthdayTemplate, type Option, type TemplateForm } from '@/features/birthday-templates'
+import { TemplateFormModal, TemplateGrid, emptyTemplateForm, templateToForm, type BirthdayTemplate, type Option, type TemplateForm } from '@/features/birthday-templates'
 import AdminLayout from '@/shared/layouts/AdminLayout'
 import AddButton from '@/shared/ui/AddButton'
+import StatTiles from '@/shared/ui/StatTiles'
 import { useCrudModal } from '@/lib/useCrudModal'
 
 interface IndexProps {
@@ -26,8 +27,15 @@ export default function Index({ templates, stages, groups }: IndexProps) {
         >
             <p className="text-ava-muted mb-4">{t('birthdayTemplates.description')}</p>
 
-            <TemplateTable templates={templates} onEdit={crud.openEditModal} onDelete={crud.remove} />
-            <TemplateCards templates={templates} onEdit={crud.openEditModal} onDelete={crud.remove} />
+            <StatTiles
+                compact
+                tiles={[
+                    { label: t('birthdayTemplates.stats.total'), value: templates.length },
+                    { label: t('birthdayTemplates.stats.active'), value: templates.filter((template) => template.is_active).length },
+                ]}
+            />
+
+            <TemplateGrid templates={templates} onEdit={crud.openEditModal} onDelete={crud.remove} />
 
             {crud.showModal && (
                 <TemplateFormModal

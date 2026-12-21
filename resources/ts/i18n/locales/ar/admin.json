@@ -269,6 +269,7 @@
     "empty": "لا توجد قوالب تهنئة بعد.",
     "confirmDelete": "حذف القالب \"{{name}}\"؟",
     "placeholders": "المتغيرات: {name} الاسم الكامل، {first_name} الاسم الأول، {age} العمر الجديد.",
+    "stats": { "total": "إجمالي القوالب", "active": "النشطة" },
     "table": {
       "name": "الاسم",
       "targets": "ينطبق على",

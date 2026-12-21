@@ -1025,3 +1025,17 @@ section.d-flex > .ava-card.flex-grow-1 > .family-member, section.d-flex > .ava-c
 .birthday-tile-name { font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; }
 .birthday-day { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 12px; background: var(--ava-surface-2); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
 .birthday-tile-foot { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ava-border); }
+
+/* ---------- Birthday templates ---------- */
+.template-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.template-tile { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border: 1px solid var(--ava-border); border-radius: 18px; background: var(--ava-surface); }
+.template-tile.is-inactive { background: color-mix(in srgb, var(--ava-text) 3%, var(--ava-surface)); }
+.template-tile.is-inactive .template-bubble { opacity: 0.7; }
+.template-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.template-tile-name { margin: 0; min-width: 0; font-size: 1.1rem; letter-spacing: -0.02em; }
+.template-bubble { position: relative; padding: 14px 16px; border-radius: 16px 16px 16px 4px; background: color-mix(in srgb, var(--ava-success) 10%, var(--ava-surface-2)); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+[dir="rtl"] .template-bubble { border-radius: 16px 16px 4px 16px; }
+.template-token { display: inline-block; padding: 0 7px; border-radius: 6px; background: var(--ava-surface); border: 1px solid var(--ava-border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; color: var(--ava-secondary-dark); }
+.template-tile-meta { display: flex; flex-direction: column; gap: 6px; }
+.template-meta-label { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ava-muted); }
+.template-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ava-border); }

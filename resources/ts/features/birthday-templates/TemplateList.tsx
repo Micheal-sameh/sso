@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import ActionMenu from '@/shared/ui/ActionMenu'
-import DataTable from '@/shared/ui/DataTable'
 import EmptyState from '@/shared/ui/EmptyState'
-import RecordCardRow from '@/shared/ui/RecordCardRow'
 import type { BirthdayTemplate } from './types'
 
 interface TemplateListProps {
@@ -43,79 +41,63 @@ function TemplateStatusBadge({ template }: { template: BirthdayTemplate }) {
     )
 }
 
-export function TemplateTable({ templates, onEdit, onDelete }: TemplateListProps) {
-    const { t } = useTranslation(['admin', 'common'])
+/** The message with its {placeholders} shown as little chips, so it is clear what gets filled in. */
+function MessagePreview({ message }: { message: string }) {
+    const parts = message.split(/(\{[a-z_]+\})/g)
 
     return (
-        <DataTable
-            columns={[
-                t('birthdayTemplates.table.name'),
-                t('birthdayTemplates.table.targets'),
-                t('birthdayTemplates.table.priority'),
-                t('birthdayTemplates.table.status'),
-            ]}
-            footer={templates.length === 0 && <EmptyState icon="bi-chat-heart" message={t('birthdayTemplates.empty')} />}
-        >
+        <div className="template-bubble" dir="auto">
+            {parts.map((part, index) =>
+                /^\{[a-z_]+\}$/.test(part) ? (
+                    <span key={index} className="template-token" dir="ltr">
+                        {part}
+                    </span>
+                ) : (
+                    <span key={index}>{part}</span>
+                ),
+            )}
+        </div>
+    )
+}
+
+/** The templates as cards: name and status, the message as a chat bubble, who it applies to, and edit / delete. */
+export function TemplateGrid({ templates, onEdit, onDelete }: TemplateListProps) {
+    const { t } = useTranslation(['admin', 'common'])
+
+    if (templates.length === 0) {
+        return <EmptyState icon="bi-chat-heart" message={t('birthdayTemplates.empty')} />
+    }
+
+    return (
+        <div className="template-grid">
             {templates.map((template) => (
-                <tr key={template.id}>
-                    <td>
-                        <div className="fw-semibold">{template.name}</div>
-                        <div className="text-ava-muted small text-truncate" style={{ maxWidth: 360 }}>
-                            {template.message}
-                        </div>
-                    </td>
-                    <td>
-                        <TargetChips template={template} />
-                    </td>
-                    <td className="text-ava-muted">{template.priority}</td>
-                    <td>
+                <article key={template.id} className={`template-tile${template.is_active ? '' : ' is-inactive'}`}>
+                    <header className="template-tile-head">
+                        <h3 className="template-tile-name text-truncate">{template.name}</h3>
                         <TemplateStatusBadge template={template} />
-                    </td>
-                    <td className="text-end">
+                    </header>
+
+                    <MessagePreview message={template.message} />
+
+                    <div className="template-tile-meta">
+                        <span className="template-meta-label">{t('birthdayTemplates.table.targets')}</span>
+                        <TargetChips template={template} />
+                    </div>
+
+                    <footer className="template-tile-foot">
+                        <span className="role-chip">
+                            <i className="bi bi-sort-numeric-down me-1" aria-hidden="true" />
+                            {t('birthdayTemplates.table.priority')}: {template.priority}
+                        </span>
                         <ActionMenu
                             items={[
                                 { label: t('common:actions.edit'), icon: 'bi-pencil', onClick: () => onEdit(template) },
                                 { label: t('common:actions.delete'), icon: 'bi-trash', danger: true, onClick: () => onDelete(template) },
                             ]}
                         />
-                    </td>
-                </tr>
+                    </footer>
+                </article>
             ))}
-        </DataTable>
-    )
-}
-
-export function TemplateCards({ templates, onEdit, onDelete }: TemplateListProps) {
-    const { t } = useTranslation(['admin', 'common'])
-
-    return (
-        <div className="d-md-none">
-            {templates.map((template) => (
-                <div key={template.id} className="record-card">
-                    <div className="d-flex align-items-center justify-content-between mb-2">
-                        <div className="fw-semibold">{template.name}</div>
-                        <TemplateStatusBadge template={template} />
-                    </div>
-                    <div className="text-ava-muted small mb-2">{template.message}</div>
-                    <RecordCardRow label={t('birthdayTemplates.table.targets')}>
-                        <TargetChips template={template} />
-                    </RecordCardRow>
-                    <RecordCardRow label={t('birthdayTemplates.table.priority')}>
-                        <span className="text-ava-muted">{template.priority}</span>
-                    </RecordCardRow>
-                    <div className="record-card-actions">
-                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onEdit(template)}>
-                            {t('common:actions.edit')}
-                        </button>
-                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onDelete(template)}>
-                            {t('common:actions.delete')}
-                        </button>
-                    </div>
-                </div>
-            ))}
-            {templates.length === 0 && (
-                <div className="ava-card text-center text-ava-muted py-4">{t('birthdayTemplates.empty')}</div>
-            )}
         </div>
     )
 }
