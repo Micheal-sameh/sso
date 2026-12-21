@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import PublicLayout from '@/shared/layouts/PublicLayout'
 import FeatureCard from '@/shared/ui/FeatureCard'
+import HeroImage from '@/shared/ui/HeroImage'
 import PartnersBanner from '@/shared/ui/PartnersBanner'
 import type { SharedProps } from '@/types'
 
@@ -20,11 +21,8 @@ export default function About() {
     return (
         <PublicLayout>
             <section className="container about-page py-4 py-md-5">
-                <header className="about-hero">
-                    <span className="eyebrow">{t('about.eyebrow')}</span>
-                    <h1 className="about-hero-title">{t('about.title')}</h1>
-                    <p className="about-hero-text">{t('about.intro')}</p>
-                </header>
+                <h1 className="visually-hidden">{t('about.title')}</h1>
+                <HeroImage alt={t('about.title')} sizes="(min-width: 600px) 560px, 100vw" className="about-hero-image" />
 
                 <div className="row g-3 mb-5">
                     {POINTS.map(({ key, icon }) => (
