@@ -90,6 +90,16 @@
       "saved": "I've saved it"
     },
     "modal": {
+      "appType": "App type",
+      "chooseLogo": "Choose a logo",
+      "typeLocked": "The app type cannot be changed after the client is created.",
+      "selectedCount": "{{count}} selected",
+      "claimsSummary": "{{count}} of {{total}} fields sent",
+      "type": {
+        "web": { "title": "Server-side app", "description": "A website or backend that can keep a client secret safe." },
+        "native": { "title": "Mobile or native app", "description": "Cannot keep a secret, so it signs in with PKCE and gets no client secret." },
+        "legacy": { "title": "Legacy (implicit)", "description": "Only for older tools that require it, such as Odoo's built-in login. No client secret." }
+      },
       "sectionApp": "Application",
       "sectionBehaviour": "Behaviour",
       "sectionAccess": "Who can sign in",

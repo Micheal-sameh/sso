@@ -90,6 +90,16 @@
       "saved": "لقد حفظته"
     },
     "modal": {
+      "appType": "نوع التطبيق",
+      "chooseLogo": "اختر شعاراً",
+      "typeLocked": "لا يمكن تغيير نوع التطبيق بعد إنشاء العميل.",
+      "selectedCount": "تم اختيار {{count}}",
+      "claimsSummary": "{{count}} من {{total}} حقل يُرسل",
+      "type": {
+        "web": { "title": "تطبيق خادم", "description": "موقع أو خادم يستطيع حفظ المفتاح السري بأمان." },
+        "native": { "title": "تطبيق موبايل أو أصلي", "description": "لا يستطيع حفظ سر، لذا يسجّل الدخول باستخدام PKCE بدون مفتاح سري." },
+        "legacy": { "title": "قديم (Implicit)", "description": "للأدوات القديمة التي تتطلبه فقط، مثل تسجيل الدخول المدمج في Odoo. بدون مفتاح سري." }
+      },
       "sectionApp": "التطبيق",
       "sectionBehaviour": "السلوك",
       "sectionAccess": "من يمكنه تسجيل الدخول",

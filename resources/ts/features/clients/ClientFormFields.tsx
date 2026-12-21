@@ -31,23 +31,20 @@ interface LogoFieldProps {
     onChange: (e: ChangeEvent<HTMLInputElement>) => void
 }
 
-/** The logo file input with a preview of the current or chosen logo. */
+/** The logo picker: a row showing the current or chosen logo and what to press. */
 export function LogoField({ preview, error, onChange }: LogoFieldProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
         <div className="mb-3">
-            <label className="form-label" htmlFor="app_logo">{t('clients.modal.logo')}</label>
-            <div className="d-flex align-items-center gap-3">
-                {preview ? (
-                    <img src={preview} alt="Logo preview" width={48} height={48} className="rounded object-fit-cover" />
-                ) : (
-                    <div className="icon-tile text-ava-muted">
-                        <i className="bi bi-image" />
-                    </div>
-                )}
-                <input id="app_logo" type="file" accept="image/*" className="form-control" onChange={onChange} />
-            </div>
+            <span className="form-label d-block">{t('clients.modal.logo')}</span>
+            <label htmlFor="app_logo" className="dropzone dropzone-row">
+                <span className="logo-slot">
+                    {preview ? <img src={preview} alt="" width={48} height={48} /> : <i className="bi bi-image" aria-hidden="true" />}
+                </span>
+                <span className="dropzone-title">{t('clients.modal.chooseLogo')}</span>
+                <input id="app_logo" type="file" accept="image/*" className="visually-hidden" onChange={onChange} />
+            </label>
             <FieldError error={error} />
         </div>
     )
@@ -59,19 +56,24 @@ interface SwitchFieldProps {
     label: string
 }
 
-/** A checkbox switch bound to one of the form's boolean fields. */
-export function SwitchField({ form, field, label }: SwitchFieldProps) {
+/** A row with a title and help on one side and a switch bound to one of the form's boolean fields on the other. */
+export function SwitchField({ form, field, label, help }: SwitchFieldProps & { help?: string }) {
     return (
-        <>
-            <input
-                id={field}
-                type="checkbox"
-                className="form-check-input"
-                checked={form.data[field]}
-                onChange={(e) => form.setData(field, e.target.checked)}
-            />
-            <label className="form-check-label" htmlFor={field}>{label}</label>
-        </>
+        <div className="switch-row">
+            <div className="min-w-0">
+                <label className="switch-row-title" htmlFor={field}>{label}</label>
+                {help && <div className="switch-row-help">{help}</div>}
+            </div>
+            <div className="form-check form-switch m-0">
+                <input
+                    id={field}
+                    type="checkbox"
+                    className="form-check-input"
+                    checked={form.data[field]}
+                    onChange={(e) => form.setData(field, e.target.checked)}
+                />
+            </div>
+        </div>
     )
 }
 
@@ -80,19 +82,12 @@ export function ClientSwitches({ form, canManageUserSync }: { form: ClientFormSt
     const { t } = useTranslation(['admin', 'common'])
 
     return (
-        <>
-            <div className="form-check form-switch mb-3">
-                <SwitchField form={form} field="is_internal" label={t('clients.modal.internalApp')} />
-            </div>
+        <div className="switch-list mb-3">
+            <SwitchField form={form} field="is_internal" label={t('clients.modal.internalApp')} />
             {canManageUserSync && (
-                <div className="mb-3">
-                    <div className="form-check form-switch">
-                        <SwitchField form={form} field="allow_user_sync" label={t('clients.modal.allowUserSync')} />
-                    </div>
-                    <div className="form-text">{t('clients.modal.allowUserSyncHelp')}</div>
-                </div>
+                <SwitchField form={form} field="allow_user_sync" label={t('clients.modal.allowUserSync')} help={t('clients.modal.allowUserSyncHelp')} />
             )}
-        </>
+        </div>
     )
 }
 
@@ -119,7 +114,11 @@ export function ClaimsPicker({ form, options }: ClaimsPickerProps) {
     const resetToDefaults = () => form.setData((data) => ({ ...data, shared_claims: [], shared_claims_customized: false }))
 
     return (
-        <div className="mb-3">
+        <details className="disclosure mb-3">
+            <summary>
+                <span>{t('clients.modal.claimsSummary', { count: selected.length, total: options.length })}</span>
+                <i className="bi bi-chevron-down" aria-hidden="true" />
+            </summary>
             <p className="text-ava-muted text-tiny mb-2">{t('clients.modal.sectionDataHelp')}</p>
             <div className="d-flex flex-wrap gap-2 mb-2">
                 <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => choose(options.map((o) => o.value))}>
@@ -132,7 +131,7 @@ export function ClaimsPicker({ form, options }: ClaimsPickerProps) {
                     {t('clients.modal.claimsDefaults')}
                 </button>
             </div>
-            <div className="permission-list">
+            <div className="permission-list pick-grid">
                 {options.map((option) => {
                     const locked = isRequired(option)
 
@@ -155,86 +154,87 @@ export function ClaimsPicker({ form, options }: ClaimsPickerProps) {
                 })}
             </div>
             <FieldError error={form.errors.shared_claims} />
-        </div>
+        </details>
     )
 }
 
-type SelectFieldName = 'grant_type' | 'access_mode'
+type AppType = 'web' | 'native' | 'legacy'
 
-interface SelectFieldProps<F extends SelectFieldName> {
-    form: ClientFormState
-    field: F
-    label: string
-    options: { value: ClientForm[F]; label: string }[]
-    children?: ReactNode
+const APP_TYPES: { value: AppType; icon: string }[] = [
+    { value: 'web', icon: 'bi-hdd-network' },
+    { value: 'native', icon: 'bi-phone' },
+    { value: 'legacy', icon: 'bi-clock-history' },
+]
+
+/** What kind of app this is, which decides its grant type and whether it gets a client secret. */
+function appTypeOf(form: ClientFormState): AppType {
+    if (form.data.grant_type === 'implicit') return 'legacy'
+
+    return form.data.is_public_client ? 'native' : 'web'
 }
 
-/** A labelled select bound to one of the form's choice fields; children render below it. */
-function SelectField<F extends SelectFieldName>({ form, field, label, options, children }: SelectFieldProps<F>) {
-    return (
-        <div className="mb-3">
-            <label className="form-label" htmlFor={field}>{label}</label>
-            <select
-                id={field}
-                className="form-select"
-                value={form.data[field]}
-                onChange={(e) => form.setData((data) => ({ ...data, [field]: e.target.value as ClientForm[F] }))}
-            >
-                {options.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-            </select>
-            {children}
-        </div>
-    )
-}
-
-/** Grant type and public-client choices; only offered when registering a new client. */
+/** App type as three cards; only offered when registering a new client. */
 export function GrantTypeFields({ form }: { form: ClientFormState }) {
     const { t } = useTranslation(['admin', 'common'])
+    const current = appTypeOf(form)
+
+    const choose = (type: AppType) =>
+        form.setData((data) => ({
+            ...data,
+            grant_type: type === 'legacy' ? 'implicit' : 'authorization_code',
+            is_public_client: type === 'native',
+        }))
 
     return (
-        <>
-            <SelectField
-                form={form}
-                field="grant_type"
-                label={t('clients.modal.grantType')}
-                options={[
-                    { value: 'authorization_code', label: t('clients.modal.grantTypeAuthCode') },
-                    { value: 'implicit', label: t('clients.modal.grantTypeImplicit') },
-                ]}
-            >
-                <p className="text-ava-muted text-tiny mt-1 mb-0">{t('clients.modal.grantTypeHelp')}</p>
-            </SelectField>
-
-            {form.data.grant_type === 'authorization_code' && (
-                <div className="form-check form-switch mb-3">
-                    <SwitchField form={form} field="is_public_client" label={t('clients.modal.publicClient')} />
-                    <p className="text-ava-muted text-tiny mt-1 mb-0">{t('clients.modal.publicClientHelp')}</p>
-                </div>
-            )}
-        </>
+        <fieldset className="mb-3">
+            <legend className="form-label">{t('clients.modal.appType')}</legend>
+            <div className="choice-grid">
+                {APP_TYPES.map(({ value, icon }) => (
+                    <label key={value} className="choice-card">
+                        <input type="radio" name="app_type" className="visually-hidden" checked={current === value} onChange={() => choose(value)} />
+                        <span className="icon-tile icon-tile-sm" aria-hidden="true">
+                            <i className={`bi ${icon}`} />
+                        </span>
+                        <span className="choice-card-title">{t(`clients.modal.type.${value}.title`)}</span>
+                        <span className="choice-card-desc">{t(`clients.modal.type.${value}.description`)}</span>
+                    </label>
+                ))}
+            </div>
+            <div className="form-text">{t('clients.modal.typeLocked')}</div>
+        </fieldset>
     )
 }
 
-/** The "who can authenticate" select. */
+/** The "who can authenticate" choice, as a segmented control. */
 export function AccessModeSelect({ form }: { form: ClientFormState }) {
     const { t } = useTranslation(['admin', 'common'])
+    const modes: { value: ClientForm['access_mode']; label: string; icon: string }[] = [
+        { value: 'all', label: t('targeting.all'), icon: 'bi-people' },
+        { value: 'selected', label: t('targeting.selected'), icon: 'bi-person-check' },
+        { value: 'all_except_users', label: t('targeting.allExceptUsers'), icon: 'bi-person-dash' },
+    ]
 
     return (
-        <SelectField
-            form={form}
-            field="access_mode"
-            label={t('clients.modal.whoCanAuthenticate')}
-            options={[
-                { value: 'all', label: t('targeting.all') },
-                { value: 'selected', label: t('targeting.selected') },
-                { value: 'all_except_users', label: t('targeting.allExceptUsers') },
-            ]}
-        >
+        <fieldset className="mb-3">
+            <legend className="form-label">{t('clients.modal.whoCanAuthenticate')}</legend>
+            <div className="segmented">
+                {modes.map((mode) => (
+                    <label key={mode.value} className="segmented-option">
+                        <input
+                            type="radio"
+                            name="access_mode"
+                            className="visually-hidden"
+                            checked={form.data.access_mode === mode.value}
+                            onChange={() => form.setData((data) => ({ ...data, access_mode: mode.value }))}
+                        />
+                        <i className={`bi ${mode.icon}`} aria-hidden="true" />
+                        <span>{mode.label}</span>
+                    </label>
+                ))}
+            </div>
             <FieldError error={form.errors.access_mode} />
             {form.data.access_mode === 'selected' && <div className="form-text">{t('clients.modal.selectedHelp')}</div>}
-        </SelectField>
+        </fieldset>
     )
 }
 
@@ -345,6 +345,7 @@ interface CheckboxPickerConfig {
 
 /** A labelled list of checkboxes picking ids into one of the form's id lists. */
 function CheckboxPicker({ form, config }: { form: ClientFormState; config: CheckboxPickerConfig }) {
+    const { t } = useTranslation(['admin', 'common'])
     const { field, label, idPrefix, items, search, emptyMessage } = config
     const selected = form.data[field]
 
@@ -355,7 +356,10 @@ function CheckboxPicker({ form, config }: { form: ClientFormState; config: Check
 
     return (
         <div className="mb-3">
-            <label className="form-label">{label}</label>
+            <div className="d-flex justify-content-between align-items-baseline">
+                <span className="form-label">{label}</span>
+                {selected.length > 0 && <span className="role-chip">{t('clients.modal.selectedCount', { count: selected.length })}</span>}
+            </div>
             {search && (
                 <input
                     type="text"
@@ -365,7 +369,7 @@ function CheckboxPicker({ form, config }: { form: ClientFormState; config: Check
                     onChange={(e) => search.onChange(e.target.value)}
                 />
             )}
-            <div className={search ? 'permission-list scroll-picker' : 'permission-list'}>
+            <div className={search ? 'permission-list scroll-picker' : 'permission-list pick-grid'}>
                 {items.map((item) => (
                     <div key={item.id} className="form-check">
                         <input

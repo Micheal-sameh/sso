@@ -142,8 +142,8 @@ export default function ClientFormModal({ form, editingClient, options, onClose 
             </div>
 
             <h6 className="modal-section-title">{t('clients.modal.sectionBehaviour')}</h6>
-            <ClientSwitches form={form} canManageUserSync={options.canManageUserSync} />
             {!editingClient && <GrantTypeFields form={form} />}
+            <ClientSwitches form={form} canManageUserSync={options.canManageUserSync} />
 
             <h6 className="modal-section-title">{t('clients.modal.sectionData')}</h6>
             <ClaimsPicker form={form} options={options.claimOptions} />
