@@ -9,20 +9,28 @@ export default function UserMenuProfile({ user }: { user: SharedUser }) {
 
     return (
         <>
-            <li className="px-3 py-2">
-                <div className="d-flex align-items-center gap-2">
-                    <UserAvatar name={user.name} src={user.avatar} size={44} />
-                    <div className="min-w-0">
-                        <div className="fw-semibold text-truncate">{user.name}</div>
-                        {user.email && <div className="small text-ava-muted text-truncate">{user.email}</div>}
-                        <div className="small text-ava-muted">{user.membership_code.toUpperCase()}</div>
-                    </div>
+            <li className="user-menu-profile">
+                <UserAvatar name={user.name} src={user.avatar} size={52} className="rounded-circle user-menu-avatar" />
+                <div className="min-w-0">
+                    <div className="user-menu-name text-truncate">{user.name}</div>
+                    {user.email && <div className="user-menu-email text-truncate">{user.email}</div>}
+                    <span className="user-menu-code">{user.membership_code.toUpperCase()}</span>
                 </div>
+            </li>
+            <li>
+                <Link href="/account" className="dropdown-item">
+                    <span className="user-menu-icon">
+                        <i className="bi bi-person-circle" aria-hidden="true" />
+                    </span>
+                    {t('nav.account')}
+                </Link>
             </li>
             {user.is_admin && (
                 <li>
                     <Link href="/admin/users" className="dropdown-item">
-                        <i className="bi bi-gear me-2" />
+                        <span className="user-menu-icon">
+                            <i className="bi bi-gear" aria-hidden="true" />
+                        </span>
                         {t('nav.adminConsole')}
                     </Link>
                 </li>

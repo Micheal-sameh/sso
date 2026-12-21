@@ -1064,3 +1064,27 @@ section.d-flex > .ava-card.flex-grow-1 > .family-member, section.d-flex > .ava-c
 .client-tile-facts dt { margin-bottom: 4px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ava-muted); }
 .client-tile-facts dd { margin: 0; font-size: 0.9rem; }
 .client-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ava-border); }
+
+/* ---------- Account menu ---------- */
+.user-menu { padding: 8px; border-radius: 18px; }
+.user-menu .dropdown-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; font-weight: 500; }
+.user-menu .dropdown-item:hover, .user-menu .dropdown-item:focus-visible { background: var(--ava-surface-2); }
+.user-menu-icon { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--ava-surface-2); color: var(--ava-brand-deep); font-size: 1rem; }
+html[data-theme="dark"] .user-menu-icon { color: var(--ava-gold-text); }
+.user-menu-profile {
+    display: flex; align-items: center; gap: 14px; padding: 16px; margin-bottom: 6px; border-radius: 14px; color: #fff;
+    background:
+        radial-gradient(70% 140% at 0% 0%, rgba(201, 169, 110, 0.38), transparent 65%),
+        linear-gradient(150deg, var(--ava-brand-deep), var(--ava-brand-deeper));
+}
+.user-menu-avatar, .user-menu-profile .avatar-initials { border: 2px solid rgba(255, 255, 255, 0.55); flex: 0 0 auto; }
+.user-menu-name { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+.user-menu-email { font-size: 0.8125rem; color: rgba(255, 255, 255, 0.75); }
+.user-menu-code { display: inline-block; margin-top: 6px; padding: 2px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; letter-spacing: 0.08em; }
+.user-menu .dropdown-header { padding: 10px 10px 4px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ava-muted); }
+.user-menu-current { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--ava-success) 9%, transparent); font-weight: 600; }
+.user-menu-current > i { font-size: 1.15rem; color: var(--ava-success); }
+.user-menu-pill { margin-inline-start: auto; padding: 2px 10px; border-radius: 999px; background: var(--ava-surface); border: 1px solid var(--ava-border); font-size: 0.72rem; font-weight: 600; color: var(--ava-muted); }
+.user-menu .dropdown-divider { margin: 8px 4px; border-color: var(--ava-border); opacity: 1; }
+.user-menu-signout { color: var(--ava-danger); }
+.user-menu-signout .user-menu-icon { background: color-mix(in srgb, var(--ava-danger) 11%, transparent); color: var(--ava-danger); }

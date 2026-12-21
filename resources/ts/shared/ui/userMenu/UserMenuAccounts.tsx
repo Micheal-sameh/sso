@@ -16,10 +16,10 @@ export default function UserMenuAccounts({ currentName, otherAccounts }: UserMen
         <>
             <li><h6 className="dropdown-header">{t('userMenu.accounts')}</h6></li>
             <li>
-                <span className="dropdown-item-text d-flex align-items-center gap-2">
-                    <i className="bi bi-check-circle-fill text-ava-secondary" />
+                <span className="dropdown-item-text user-menu-current">
+                    <i className="bi bi-check-circle-fill" aria-hidden="true" />
                     <span className="text-truncate">{currentName}</span>
-                    <span className="small text-ava-muted ms-auto">{t('userMenu.current')}</span>
+                    <span className="user-menu-pill">{t('userMenu.current')}</span>
                 </span>
             </li>
             {otherAccounts.map((account) => (
@@ -38,7 +38,9 @@ export default function UserMenuAccounts({ currentName, otherAccounts }: UserMen
             <li>
                 <PostForm action="/accounts/add">
                     <button type="submit" className="dropdown-item">
-                        <i className="bi bi-person-plus me-2" />
+                        <span className="user-menu-icon">
+                            <i className="bi bi-person-plus" aria-hidden="true" />
+                        </span>
                         {t('userMenu.addAccount')}
                     </button>
                 </PostForm>

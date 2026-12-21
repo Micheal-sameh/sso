@@ -48,9 +48,9 @@ export default function UserMenu() {
                 closes the menu. */}
             <ul
                 ref={menuRef}
-                className={`dropdown-menu dropdown-menu-end shadow${open ? ' show' : ''}`}
+                className={`dropdown-menu dropdown-menu-end user-menu shadow${open ? ' show' : ''}`}
                 data-bs-popper="static"
-                style={{ minWidth: 280 }}
+                style={{ minWidth: 300 }}
             >
                 <UserMenuProfile user={user} />
 
@@ -61,14 +61,18 @@ export default function UserMenu() {
                 {installPrompt.available && (
                     <li>
                         <button type="button" className="dropdown-item" onClick={() => setInstallOpen(true)}>
-                            <i className="bi bi-download me-2" />
+                            <span className="user-menu-icon">
+                                <i className="bi bi-download" aria-hidden="true" />
+                            </span>
                             {t('install.menu')}
                         </button>
                     </li>
                 )}
                 <li>
-                    <button type="button" className="dropdown-item" onClick={() => router.post('/logout')}>
-                        <i className="bi bi-box-arrow-right me-2" />
+                    <button type="button" className="dropdown-item user-menu-signout" onClick={() => router.post('/logout')}>
+                        <span className="user-menu-icon">
+                            <i className="bi bi-box-arrow-right" aria-hidden="true" />
+                        </span>
                         {t('userMenu.signOutAll')}
                     </button>
                 </li>
