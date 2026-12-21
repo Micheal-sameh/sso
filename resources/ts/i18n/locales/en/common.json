@@ -16,6 +16,7 @@
     "ssoAdmins": "SSO Admins",
     "stages": "Stages",
     "groups": "Groups",
+    "services": "Services",
     "families": "Families",
     "oauthClients": "OAuth Clients",
     "tokens": "Tokens",

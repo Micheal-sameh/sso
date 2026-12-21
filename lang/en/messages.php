@@ -97,6 +97,13 @@ return [
     'group_updated' => 'Group updated successfully.',
     'group_deleted' => 'Group deleted.',
 
+    // Services
+    'service_created' => 'Service created successfully.',
+    'service_updated' => 'Service updated successfully.',
+    'service_deleted' => 'Service deleted.',
+    'service_role_set' => 'Role saved.',
+    'removed_from_service' => 'Removed from the service.',
+
     // Families
     'family_created' => 'Family created. Add members below.',
     'family_deleted' => 'Family deleted.',

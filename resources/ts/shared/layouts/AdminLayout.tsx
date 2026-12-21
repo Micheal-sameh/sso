@@ -25,6 +25,7 @@ export default function AdminLayout({ children, title, action, back }: AdminLayo
                 { href: '/admin/birthday-templates', label: t('nav.birthdayTemplates'), icon: 'bi-chat-heart' },
                 { href: '/admin/admins', label: t('nav.ssoAdmins'), icon: 'bi-shield-check' },
                 { href: '/admin/groups', label: t('nav.groups'), icon: 'bi-collection' },
+                { href: '/admin/services', label: t('nav.services'), icon: 'bi-journal-bookmark' },
                 { href: '/admin/families', label: t('nav.families'), icon: 'bi-house-heart' },
             ],
         },

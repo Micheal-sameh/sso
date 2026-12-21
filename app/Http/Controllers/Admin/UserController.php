@@ -12,10 +12,12 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Models\ClientMeta;
 use App\Models\Group;
+use App\Models\Service;
 use App\Models\User;
 use App\Repositories\Eloquent\TokenRepository;
 use App\Services\GroupService;
 use App\Services\OAuthClientService;
+use App\Services\ServiceService;
 use App\Services\StageService;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
@@ -33,6 +35,7 @@ class UserController extends BaseController
         protected StageService $stageService,
         protected OAuthClientService $oauthClientService,
         protected GroupService $groupService,
+        protected ServiceService $serviceService,
     ) {}
 
     public function index(Request $request): Response
@@ -88,11 +91,21 @@ class UserController extends BaseController
             ])
             ->values();
 
+        $user->loadMissing('services');
+        $services = $this->serviceService->listAll()
+            ->map(fn (Service $service) => [
+                'id' => $service->id,
+                'name' => $service->name,
+                'role' => $user->services->firstWhere('id', $service->id)?->pivot->role,
+            ])
+            ->values();
+
         return $this->inertia('Admin/Users/Show', [
             'viewedUser' => UserDTO::fromModel($user)->toArray(),
             'tokens' => $this->tokenRepository->listForUser($user->id)->map(fn ($token) => $token->toDisplayArray()),
             'specificClients' => $specificClients,
             'groups' => $groups,
+            'services' => $services,
             'passkeys' => $user->passkeys()->latest()->get(['id', 'name', 'last_used_at', 'created_at'])
                 ->map(fn ($passkey) => [
                     'id' => $passkey->id,

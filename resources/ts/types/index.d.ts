@@ -200,3 +200,31 @@ export interface SharedProps {
     /** Signed in without a passkey: offer to set one up. */
     passkey_prompt: boolean
 }
+
+export type ServiceRole = 'servant' | 'student'
+
+export interface Service {
+    id: number
+    name: string
+    description: string | null
+    servants_count?: number
+    students_count?: number
+}
+
+/** A service on a user's page; `role` is null while the user is not in it. */
+export interface UserServiceOption {
+    id: number
+    name: string
+    role: ServiceRole | null
+}
+
+/** A user on a service's page; `role` is null while they are not in the service. */
+export interface ServiceMemberOption {
+    id: number
+    name: string
+    email: string | null
+    membership_code: string
+    stage_id: number | null
+    group_ids: number[]
+    role: ServiceRole | null
+}

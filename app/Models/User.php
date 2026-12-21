@@ -100,6 +100,14 @@ class User extends Authenticatable implements HasMedia, PasskeyUser
         return $this->belongsToMany(Group::class, 'user_group');
     }
 
+    /** Services the user is in, with their role (servant or student) on the pivot. */
+    public function services(): BelongsToMany
+    {
+        return $this->belongsToMany(Service::class, 'service_user')
+            ->withPivot('role')
+            ->withTimestamps();
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

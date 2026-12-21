@@ -97,6 +97,13 @@ return [
     'group_updated' => 'تم تحديث المجموعة بنجاح.',
     'group_deleted' => 'تم حذف المجموعة.',
 
+    // Services
+    'service_created' => 'تم إنشاء الخدمة بنجاح.',
+    'service_updated' => 'تم تحديث الخدمة بنجاح.',
+    'service_deleted' => 'تم حذف الخدمة.',
+    'service_role_set' => 'تم حفظ الدور.',
+    'removed_from_service' => 'تمت الإزالة من الخدمة.',
+
     // Families
     'family_created' => 'تم إنشاء العائلة. أضف الأعضاء أدناه.',
     'family_deleted' => 'تم حذف العائلة.',

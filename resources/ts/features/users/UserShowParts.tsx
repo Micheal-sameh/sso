@@ -1,7 +1,8 @@
 import { router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { MembershipPanel, TokensPanel, toggleMembership } from './UserAppAccess'
-import type { SpecificClientAccess, Token, User, UserGroupOption } from '@/types'
+import { UserServicesPanel } from './UserServicesPanel'
+import type { SpecificClientAccess, Token, User, UserGroupOption, UserServiceOption } from '@/types'
 
 interface UserShowHeaderActionsProps {
     user: User
@@ -44,10 +45,11 @@ interface UserAccessPanelsProps {
     tokens: Token[]
     specificClients: SpecificClientAccess[]
     groups: UserGroupOption[]
+    services: UserServiceOption[]
 }
 
 /** The user's tokens, specific-app access and group memberships. */
-export function UserAccessPanels({ user, tokens, specificClients, groups }: UserAccessPanelsProps) {
+export function UserAccessPanels({ user, tokens, specificClients, groups, services }: UserAccessPanelsProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     return (
@@ -69,6 +71,8 @@ export function UserAccessPanels({ user, tokens, specificClients, groups }: User
                 labels={{ add: t('actions.add'), remove: t('actions.remove') }}
                 onToggle={(row) => toggleMembership(`/admin/users/${user.id}/groups/${row.id}`, row.active)}
             />
+
+            <UserServicesPanel user={user} services={services} />
         </>
     )
 }

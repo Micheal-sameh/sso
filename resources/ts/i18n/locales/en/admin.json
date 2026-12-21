@@ -26,7 +26,9 @@
     "status": "Status",
     "description": "Description",
     "users": "Users",
-    "code": "Code"
+    "code": "Code",
+    "servants": "Servants",
+    "students": "Students"
   },
   "roles": {
     "user": "User",
@@ -46,7 +48,8 @@
     "users": "Search users...",
     "noUsersMatch": "No users match your search.",
     "noGroupsYet": "No groups exist yet.",
-    "noGroupsCreateFirst": "No groups exist yet. Create one on the Groups page first."
+    "noGroupsCreateFirst": "No groups exist yet. Create one on the Groups page first.",
+    "noServicesCreateFirst": "No services yet. Create one first."
   },
   "admins": {
     "title": "SSO Admins",
@@ -127,6 +130,21 @@
       "description": "Description"
     },
     "confirmDelete": "Delete the \"{{name}}\" group?"
+  },
+  "services": {
+    "title": "Services",
+    "addService": "Add Service",
+    "description": "Each user can be a servant or a student in a service, and a different one in each: for example a servant in one service and a student in another.",
+    "manageUsers": "Manage Users",
+    "empty": "No services yet.",
+    "modal": {
+      "editTitle": "Edit {{name}}",
+      "createTitle": "Add Service",
+      "name": "Name",
+      "namePlaceholder": "e.g. Sunday School",
+      "description": "Description"
+    },
+    "confirmDelete": "Delete the \"{{name}}\" service?"
   },
   "families": {
     "title": "Families",
@@ -226,6 +244,24 @@
     "memberCount_other": "{{count}} members",
     "searchPlaceholder": "Search users by name, email, or membership code..."
   },
+  "serviceShow": {
+    "backToServices": "Back to Services",
+    "servantCount_one": "{{count}} servant",
+    "servantCount_other": "{{count}} servants",
+    "studentCount_one": "{{count}} student",
+    "studentCount_other": "{{count}} students",
+    "searchPlaceholder": "Search users by name, email, or membership code...",
+    "roleFor": "Role of {{name}}",
+    "roles": {
+      "servant": "Servant",
+      "student": "Student"
+    },
+    "allGroups": "All groups",
+    "allRoles": "All roles",
+    "notInService": "Not in this service",
+    "clearFilters": "Clear filters",
+    "showing": "Showing {{shown}} of {{total}} users"
+  },
   "stages": {
     "title": "Stages",
     "addStage": "Add Stage",
@@ -273,7 +309,12 @@
     "showTitle": "User Detail",
     "createUser": "Create User",
     "backToUser": "Back to {{name}}",
-    "form": { "photo": "Photo", "details": "Personal details", "access": "Account and access", "password": "Password" },
+    "form": {
+      "photo": "Photo",
+      "details": "Personal details",
+      "access": "Account and access",
+      "password": "Password"
+    },
     "backToUsers": "Back to Users",
     "happyBirthday": "🎉 Happy Birthday, {{name}}!",
     "removePhoto": "Remove photo",
@@ -325,7 +366,8 @@
       "father": "Father",
       "mother": "Mother",
       "noFamily": "Not linked to a family yet",
-      "noOtherFamilyMembers": "No other family members yet."
+      "noOtherFamilyMembers": "No other family members yet.",
+      "services": "Services"
     },
     "verified": "Verified",
     "notVerified": "Not verified",
@@ -384,6 +426,9 @@
       "neverUsed": "Not used yet",
       "remove": "Remove",
       "removeConfirm": "Remove the passkey \"{{name}}\"? Any session signed in with it ends, and this user can no longer sign in with it."
-    }
+    },
+    "manageServices": "Manage services",
+    "servicesDone": "Done",
+    "noServices": "Not in any service yet. Use \"Manage services\" to add one."
   }
 }

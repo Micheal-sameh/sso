@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\BirthdayTemplateController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\GroupController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\StageController;
 use App\Http\Controllers\Admin\TokenController;
 use App\Http\Controllers\Admin\UserController;
@@ -164,6 +165,14 @@ Route::middleware('auth')->group(function () {
             Route::post('/groups', [GroupController::class, 'store'])->name('groups.store');
             Route::put('/groups/{group}', [GroupController::class, 'update'])->name('groups.update');
             Route::delete('/groups/{group}', [GroupController::class, 'destroy'])->name('groups.destroy');
+
+            Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+            Route::get('/services/{service}', [ServiceController::class, 'show'])->name('services.show');
+            Route::post('/services', [ServiceController::class, 'store'])->name('services.store');
+            Route::put('/services/{service}', [ServiceController::class, 'update'])->name('services.update');
+            Route::delete('/services/{service}', [ServiceController::class, 'destroy'])->name('services.destroy');
+            Route::put('/users/{user}/services/{service}', [ServiceController::class, 'assign'])->name('users.services.assign');
+            Route::delete('/users/{user}/services/{service}', [ServiceController::class, 'unassign'])->name('users.services.unassign');
 
             Route::get('/families', [FamilyController::class, 'index'])->name('families.index');
             Route::get('/families/{family}', [FamilyController::class, 'show'])->name('families.show');

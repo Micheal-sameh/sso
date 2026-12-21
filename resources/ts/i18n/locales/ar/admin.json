@@ -26,7 +26,9 @@
     "status": "الحالة",
     "description": "الوصف",
     "users": "المستخدمون",
-    "code": "الرمز"
+    "code": "الرمز",
+    "servants": "الخدام",
+    "students": "المخدومون"
   },
   "roles": {
     "user": "مستخدم",
@@ -46,7 +48,8 @@
     "users": "البحث عن مستخدمين...",
     "noUsersMatch": "لا يوجد مستخدمون مطابقون لبحثك.",
     "noGroupsYet": "لا توجد مجموعات بعد.",
-    "noGroupsCreateFirst": "لا توجد مجموعات بعد. أنشئ واحدة من صفحة المجموعات أولاً."
+    "noGroupsCreateFirst": "لا توجد مجموعات بعد. أنشئ واحدة من صفحة المجموعات أولاً.",
+    "noServicesCreateFirst": "لا توجد خدمات بعد. أنشئ خدمة أولًا."
   },
   "admins": {
     "title": "مشرفو النظام الموحد",
@@ -127,6 +130,21 @@
       "description": "الوصف"
     },
     "confirmDelete": "هل تريد حذف مجموعة \"{{name}}\"؟"
+  },
+  "services": {
+    "title": "الخدمات",
+    "addService": "إضافة خدمة",
+    "description": "يمكن لكل مستخدم أن يكون خادمًا أو مخدومًا في أي خدمة، وبدور مختلف في كل خدمة: مثلًا خادم في خدمة ومخدوم في أخرى.",
+    "manageUsers": "إدارة المستخدمين",
+    "empty": "لا توجد خدمات بعد.",
+    "modal": {
+      "editTitle": "تعديل {{name}}",
+      "createTitle": "إضافة خدمة",
+      "name": "الاسم",
+      "namePlaceholder": "مثال: مدارس الأحد",
+      "description": "الوصف"
+    },
+    "confirmDelete": "هل تريد حذف خدمة \"{{name}}\"؟"
   },
   "families": {
     "title": "العائلات",
@@ -226,6 +244,24 @@
     "memberCount_other": "{{count}} أعضاء",
     "searchPlaceholder": "البحث عن مستخدمين بالاسم أو البريد الإلكتروني أو رمز العضوية..."
   },
+  "serviceShow": {
+    "backToServices": "الرجوع إلى الخدمات",
+    "servantCount_one": "{{count}} خادم",
+    "servantCount_other": "{{count}} خدام",
+    "studentCount_one": "{{count}} مخدوم",
+    "studentCount_other": "{{count}} مخدومين",
+    "searchPlaceholder": "البحث عن مستخدمين بالاسم أو البريد الإلكتروني أو رمز العضوية...",
+    "roleFor": "دور {{name}}",
+    "roles": {
+      "servant": "خادم",
+      "student": "مخدوم"
+    },
+    "allGroups": "كل المجموعات",
+    "allRoles": "كل الأدوار",
+    "notInService": "ليس في هذه الخدمة",
+    "clearFilters": "مسح التصفية",
+    "showing": "عرض {{shown}} من {{total}} مستخدم"
+  },
   "stages": {
     "title": "المراحل",
     "addStage": "إضافة مرحلة",
@@ -277,7 +313,12 @@
     "showTitle": "تفاصيل المستخدم",
     "createUser": "إنشاء مستخدم",
     "backToUser": "الرجوع إلى {{name}}",
-    "form": { "photo": "الصورة", "details": "البيانات الشخصية", "access": "الحساب والصلاحيات", "password": "كلمة المرور" },
+    "form": {
+      "photo": "الصورة",
+      "details": "البيانات الشخصية",
+      "access": "الحساب والصلاحيات",
+      "password": "كلمة المرور"
+    },
     "backToUsers": "الرجوع إلى المستخدمين",
     "happyBirthday": "🎉 عيد ميلاد سعيد، {{name}}!",
     "removePhoto": "حذف الصورة",
@@ -329,7 +370,8 @@
       "father": "الأب",
       "mother": "الأم",
       "noFamily": "غير مرتبط بعائلة بعد",
-      "noOtherFamilyMembers": "لا يوجد أفراد آخرون في العائلة بعد."
+      "noOtherFamilyMembers": "لا يوجد أفراد آخرون في العائلة بعد.",
+      "services": "الخدمات"
     },
     "verified": "تم التأكيد",
     "notVerified": "لم يتم التأكيد",
@@ -388,6 +430,9 @@
       "neverUsed": "لم يُستخدم بعد",
       "remove": "إزالة",
       "removeConfirm": "إزالة مفتاح المرور \"{{name}}\"؟ ستنتهي أي جلسة سُجّل الدخول إليها به، ولن يتمكن هذا المستخدم من تسجيل الدخول به بعد ذلك."
-    }
+    },
+    "manageServices": "إدارة الخدمات",
+    "servicesDone": "تم",
+    "noServices": "ليس في أي خدمة بعد. استخدم \"إدارة الخدمات\" للإضافة."
   }
 }
