@@ -198,7 +198,10 @@
     "manageMembers": "Manage Members",
     "empty": "No families yet.",
     "stats": {
-      "total": "Total Families"
+      "total": "Total Families",
+      "complete": "Both parents set",
+      "incomplete": "Missing a parent",
+      "children": "Children"
     },
     "table": {
       "father": "Father",
@@ -206,6 +209,8 @@
       "children": "Children"
     },
     "notSet": "Not set",
+    "searchPlaceholder": "Search by family or parent name",
+    "noMatch": "No families match your search.",
     "confirmDelete": "Delete this family? Members will not be deleted, only unlinked.",
     "requireDataUpdateAll": "Require Data Update (All Families)",
     "confirmRequireDataUpdateAll": "Require every user in every family to update their data before they can sign in to any other app?"
