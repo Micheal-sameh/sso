@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ServiceRole;
+use App\Enums\UserClaim;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -48,8 +49,9 @@ class OAuthClientRequest extends FormRequest
             }],
             'app_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_internal' => ['boolean'],
-            'share_groups' => ['boolean'],
-            'share_services' => ['boolean'],
+            'shared_claims_customized' => ['boolean'],
+            'shared_claims' => ['nullable', 'array'],
+            'shared_claims.*' => [Rule::enum(UserClaim::class)],
             'is_public_client' => ['boolean'],
             'grant_type' => ['nullable', 'in:'.(config('passport.implicit_grant') ? 'authorization_code,implicit' : 'authorization_code')],
             'access_mode' => ['required', 'in:all,stage,specific,group,all_except_users,service,selected', function ($attribute, $value, $fail) {

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ClientAccessMode;
 use App\Enums\ServiceRole;
+use App\Enums\UserClaim;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -27,8 +28,7 @@ class ClientMeta extends Model implements HasMedia
         'is_verified',
         'access_mode',
         'service_role',
-        'share_groups',
-        'share_services',
+        'shared_claims',
     ];
 
     protected $hidden = [
@@ -46,8 +46,7 @@ class ClientMeta extends Model implements HasMedia
             'is_verified' => 'boolean',
             'access_mode' => ClientAccessMode::class,
             'service_role' => ServiceRole::class,
-            'share_groups' => 'boolean',
-            'share_services' => 'boolean',
+            'shared_claims' => 'array',
             'logout_secret' => 'encrypted',
         ];
     }
@@ -133,6 +132,21 @@ class ClientMeta extends Model implements HasMedia
             'service_id',
             'oauth_client_id',
         );
+    }
+
+    /**
+     * The user fields this app is sent (besides `sub`): the admin's choice, or
+     * the defaults while it has never been customised. The fields it must always
+     * get (UserClaim::required()) are always included, and fields no longer on
+     * offer are ignored.
+     *
+     * @return list<string>
+     */
+    public function sharedClaims(): array
+    {
+        $chosen = array_intersect($this->shared_claims ?? [], UserClaim::values());
+
+        return UserClaim::withRequired(array_values($chosen), (bool) $this->is_internal);
     }
 
     public function getAppLogoUrlAttribute(): ?string

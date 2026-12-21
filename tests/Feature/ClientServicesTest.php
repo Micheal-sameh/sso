@@ -6,7 +6,6 @@ use App\Enums\ClientAccessMode;
 use App\Enums\ServiceRole;
 use App\Enums\UserRole;
 use App\Jobs\NotifyClientLogoutJob;
-use App\Jobs\NotifyClientUserUpdatedJob;
 use App\Models\ClientMeta;
 use App\Models\Group;
 use App\Models\Service;
@@ -14,15 +13,12 @@ use App\Models\Stage;
 use App\Models\Token;
 use App\Models\User;
 use App\Services\ClientAccessService;
-use App\Services\ClientClaimsService;
-use App\Services\OAuthClientService;
 use App\Services\ServiceService;
 use App\Services\UserService;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
-use Laravel\Passport\Passport;
 use Laravel\Passport\RefreshToken;
 use Tests\MysqlFeatureTestCase;
 
@@ -212,122 +208,7 @@ class ClientServicesTest extends MysqlFeatureTestCase
         $this->assertTrue((bool) $token->fresh()->revoked);
     }
 
-    public function test_an_app_sends_groups_by_default_and_no_services(): void
-    {
-        $user = $this->makeUser();
-        $user->groups()->attach(Group::factory()->create());
-        $user->services()->attach(Service::factory()->create(), ['role' => 'servant']);
-        $meta = $this->meta($this->app());
-
-        $claims = app(ClientClaimsService::class)->forClient($meta, $user->fresh());
-
-        $this->assertCount(1, $claims['groups']);
-        $this->assertArrayNotHasKey('services', $claims);
-    }
-
-    public function test_one_app_can_get_services_without_groups_and_another_both(): void
-    {
-        $user = $this->makeUser();
-        $user->groups()->attach(Group::factory()->create());
-        $choir = Service::factory()->create(['name' => 'Choir']);
-        $school = Service::factory()->create(['name' => 'Sunday School']);
-        $user->services()->attach($choir, ['role' => 'servant']);
-        $user->services()->attach($school, ['role' => 'student']);
-
-        $servicesOnly = $this->meta($this->app(meta: ['share_groups' => false, 'share_services' => true]));
-        $both = $this->meta($this->app(meta: ['share_groups' => true, 'share_services' => true]));
-        $neither = $this->meta($this->app(meta: ['share_groups' => false, 'share_services' => false]));
-        $claims = app(ClientClaimsService::class);
-
-        $onlyServices = $claims->forClient($servicesOnly, $user->fresh());
-        $this->assertArrayNotHasKey('groups', $onlyServices);
-        $this->assertSame(
-            [['id' => $choir->id, 'name' => 'Choir', 'role' => 'servant'], ['id' => $school->id, 'name' => 'Sunday School', 'role' => 'student']],
-            $onlyServices['services'],
-        );
-
-        $bothClaims = $claims->forClient($both, $user->fresh());
-        $this->assertCount(1, $bothClaims['groups']);
-        $this->assertCount(2, $bothClaims['services']);
-
-        $none = $claims->forClient($neither, $user->fresh());
-        $this->assertArrayNotHasKey('groups', $none);
-        $this->assertArrayNotHasKey('services', $none);
-    }
-
-    private function userWithAffiliations(): User
-    {
-        $user = $this->makeUser();
-        $user->groups()->attach(Group::factory()->create());
-        $user->services()->attach(Service::factory()->create(['name' => 'Choir']), ['role' => 'servant']);
-
-        return $user;
-    }
-
-    public function test_userinfo_gives_an_internal_app_services_without_groups_when_its_switches_say_so(): void
-    {
-        $user = $this->userWithAffiliations();
-        $client = $this->app(meta: ['is_internal' => true, 'share_groups' => false, 'share_services' => true]);
-        Passport::actingAs($user, ['openid'], 'api', $client);
-
-        $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
-
-        $this->assertArrayNotHasKey('groups', $data);
-        $this->assertSame([['id' => $data['services'][0]['id'], 'name' => 'Choir', 'role' => 'servant']], $data['services']);
-        $this->assertArrayHasKey('stage', $data);
-    }
-
-    public function test_userinfo_gives_another_internal_app_both(): void
-    {
-        $user = $this->userWithAffiliations();
-        $client = $this->app(meta: ['is_internal' => true, 'share_groups' => true, 'share_services' => true]);
-        Passport::actingAs($user, ['openid'], 'api', $client);
-
-        $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
-
-        $this->assertCount(1, $data['groups']);
-        $this->assertCount(1, $data['services']);
-    }
-
-    public function test_a_third_party_app_never_gets_groups_or_services_whatever_its_switches(): void
-    {
-        $user = $this->userWithAffiliations();
-        $client = $this->app(meta: ['is_internal' => false, 'share_groups' => true, 'share_services' => true]);
-        Passport::actingAs($user, ['openid', 'profile', 'email', 'membership'], 'api', $client);
-
-        $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
-
-        $this->assertArrayNotHasKey('groups', $data);
-        $this->assertArrayNotHasKey('services', $data);
-    }
-
-    public function test_user_updated_notifications_follow_each_apps_switches(): void
-    {
-        $user = $this->userWithAffiliations();
-        $servicesOnly = $this->app(meta: ['is_internal' => true, 'share_groups' => false, 'share_services' => true]);
-        $both = $this->app(meta: ['is_internal' => true, 'share_groups' => true, 'share_services' => true]);
-
-        foreach ([$servicesOnly, $both] as $client) {
-            $this->tokenFor($user, $client);
-        }
-
-        app(OAuthClientService::class)->notifyClientsUserUpdated($user);
-
-        $payloads = [];
-        Queue::assertPushed(NotifyClientUserUpdatedJob::class, function (NotifyClientUserUpdatedJob $job) use (&$payloads) {
-            $read = fn (string $p) => (new \ReflectionProperty($job, $p))->getValue($job);
-            $payloads[$read('clientId')] = $read('userInfo');
-
-            return true;
-        });
-
-        $this->assertArrayNotHasKey('groups', $payloads[(string) $servicesOnly->getKey()]);
-        $this->assertCount(1, $payloads[(string) $servicesOnly->getKey()]['services']);
-        $this->assertCount(1, $payloads[(string) $both->getKey()]['groups']);
-        $this->assertCount(1, $payloads[(string) $both->getKey()]['services']);
-    }
-
-    public function test_super_admin_can_register_a_service_restricted_client_with_data_switches(): void
+    public function test_super_admin_can_register_a_service_restricted_client(): void
     {
         $service = Service::factory()->create();
         $this->actingAsRole(UserRole::SuperAdmin);
@@ -338,16 +219,12 @@ class ClientServicesTest extends MysqlFeatureTestCase
             'access_mode' => 'service',
             'service_ids' => [$service->id],
             'service_role' => 'student',
-            'share_groups' => false,
-            'share_services' => true,
         ])->assertRedirect(route('admin.clients.index'));
 
         $meta = ClientMeta::with('services')->where('app_name', 'School App')->sole();
         $this->assertSame(ClientAccessMode::Service, $meta->access_mode);
         $this->assertSame(ServiceRole::Student, $meta->service_role);
         $this->assertSame([$service->id], $meta->services->pluck('id')->all());
-        $this->assertFalse($meta->share_groups);
-        $this->assertTrue($meta->share_services);
     }
 
     private function selectedApp(): ClientMeta

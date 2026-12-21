@@ -120,13 +120,27 @@
       "serviceRoleAny": "Servants and students",
       "serviceRoleServant": "Servants only",
       "serviceRoleStudent": "Students only",
-      "shareGroups": "Send the user's groups to this app",
-      "shareServices": "Send the user's services (and their role in each) to this app",
-      "shareHelp": "Applies to the profile this app receives: /api/userinfo and the user-updated notifications. Third-party apps only get what the user consented to, never groups or services.",
       "selectedHelp": "Anyone who matches any choice below can sign in: a chosen stage, group or service, or a chosen user. Leave a list empty to not use it.",
-      "serviceRoleHelp": "Applies to the chosen services only."
+      "serviceRoleHelp": "Applies to the chosen services only.",
+      "sectionData": "Data sent to this app",
+      "sectionDataHelp": "Choose which user fields this app receives from /api/userinfo and the user-updated notifications. The user ID and the name are always sent, and an internal app also always gets the phone number and membership code. Third-party apps only ever get what the user consented to, so this can only send them less.",
+      "claimsAll": "Select all",
+      "claimsNone": "Select none",
+      "claimsDefaults": "Reset to defaults",
+      "claimRequired": "(always sent)"
     },
-    "confirmRevoke": "Revoke client {{name}}?"
+    "confirmRevoke": "Revoke client {{name}}?",
+    "claims": {
+      "name": "Name",
+      "picture": "Profile picture",
+      "email": "Email",
+      "phone_number": "Phone number",
+      "birthdate": "Date of birth",
+      "membership_code": "Membership code",
+      "stage": "Stage",
+      "groups": "Groups",
+      "services": "Services (and role in each)"
+    }
   },
   "groups": {
     "title": "Groups",

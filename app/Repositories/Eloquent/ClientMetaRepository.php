@@ -35,8 +35,7 @@ class ClientMetaRepository
             'is_internal' => $dto->isInternal,
             'access_mode' => $dto->access->mode,
             'service_role' => $dto->access->activeServiceRole(),
-            'share_groups' => $dto->shareGroups,
-            'share_services' => $dto->shareServices,
+            'shared_claims' => $dto->sharedClaims,
         ]);
     }
 

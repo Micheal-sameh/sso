@@ -3,11 +3,11 @@ import type { ChangeEvent, ReactNode } from 'react'
 import type { InertiaFormProps } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import FormField from '@/shared/ui/FormField'
-import type { ClientForm } from './ClientFormModal'
+import type { ClaimOption, ClientForm } from './ClientFormModal'
 import type { Group, LiteUser, Service, Stage } from '@/types'
 
 type IdListField = 'stage_ids' | 'user_ids' | 'group_ids' | 'service_ids' | 'excluded_user_ids'
-type SwitchFieldName = 'is_internal' | 'allow_user_sync' | 'is_public_client' | 'share_groups' | 'share_services'
+type SwitchFieldName = 'is_internal' | 'allow_user_sync' | 'is_public_client'
 export type ClientFormState = InertiaFormProps<ClientForm>
 
 interface TextFieldProps {
@@ -84,15 +84,6 @@ export function ClientSwitches({ form, canManageUserSync }: { form: ClientFormSt
             <div className="form-check form-switch mb-3">
                 <SwitchField form={form} field="is_internal" label={t('clients.modal.internalApp')} />
             </div>
-            <div className="mb-3">
-                <div className="form-check form-switch">
-                    <SwitchField form={form} field="share_groups" label={t('clients.modal.shareGroups')} />
-                </div>
-                <div className="form-check form-switch">
-                    <SwitchField form={form} field="share_services" label={t('clients.modal.shareServices')} />
-                </div>
-                <div className="form-text">{t('clients.modal.shareHelp')}</div>
-            </div>
             {canManageUserSync && (
                 <div className="mb-3">
                     <div className="form-check form-switch">
@@ -102,6 +93,69 @@ export function ClientSwitches({ form, canManageUserSync }: { form: ClientFormSt
                 </div>
             )}
         </>
+    )
+}
+
+interface ClaimsPickerProps {
+    form: ClientFormState
+    options: ClaimOption[]
+}
+
+/**
+ * The user fields this app is sent. The ones it must always get (the name, and
+ * for an internal app the phone number and membership code) are locked on.
+ */
+export function ClaimsPicker({ form, options }: ClaimsPickerProps) {
+    const { t } = useTranslation(['admin', 'common'])
+    const isRequired = (o: ClaimOption) => (form.data.is_internal ? o.required_internal : o.required_external)
+    const required = options.filter(isRequired).map((o) => o.value)
+    // Until an admin changes anything the app gets just the required fields.
+    const chosen = form.data.shared_claims_customized ? form.data.shared_claims : []
+    const selected = [...new Set([...required, ...chosen])]
+
+    const choose = (claims: string[]) =>
+        form.setData((data) => ({ ...data, shared_claims: [...new Set([...required, ...claims])], shared_claims_customized: true }))
+    const toggle = (value: string) => choose(selected.includes(value) ? selected.filter((c) => c !== value) : [...selected, value])
+    const resetToDefaults = () => form.setData((data) => ({ ...data, shared_claims: [], shared_claims_customized: false }))
+
+    return (
+        <div className="mb-3">
+            <p className="text-ava-muted text-tiny mb-2">{t('clients.modal.sectionDataHelp')}</p>
+            <div className="d-flex flex-wrap gap-2 mb-2">
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => choose(options.map((o) => o.value))}>
+                    {t('clients.modal.claimsAll')}
+                </button>
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => choose([])}>
+                    {t('clients.modal.claimsNone')}
+                </button>
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={resetToDefaults}>
+                    {t('clients.modal.claimsDefaults')}
+                </button>
+            </div>
+            <div className="permission-list">
+                {options.map((option) => {
+                    const locked = isRequired(option)
+
+                    return (
+                        <div key={option.value} className="form-check">
+                            <input
+                                id={`claim-${option.value}`}
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={selected.includes(option.value)}
+                                disabled={locked}
+                                onChange={() => toggle(option.value)}
+                            />
+                            <label className="form-check-label" htmlFor={`claim-${option.value}`}>
+                                {t(`clients.claims.${option.value}`)}
+                                {locked && <span className="text-ava-muted text-tiny ms-2">{t('clients.modal.claimRequired')}</span>}
+                            </label>
+                        </div>
+                    )
+                })}
+            </div>
+            <FieldError error={form.errors.shared_claims} />
+        </div>
     )
 }
 

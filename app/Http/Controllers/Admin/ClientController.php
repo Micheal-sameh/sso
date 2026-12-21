@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\DTOs\OAuthClientDTO;
+use App\Enums\UserClaim;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\OAuthClientRequest;
 use App\Http\Traits\HandlesInertiaResponses;
@@ -35,6 +36,7 @@ class ClientController extends BaseController
             'users' => $this->userRepository->allLite(),
             'groups' => $this->groupService->listAll(),
             'services' => $this->serviceService->listAll(),
+            'claimOptions' => UserClaim::options(),
             'syncClientIds' => ExternalSyncClient::query()->pluck('oauth_client_id'),
             'canManageUserSync' => $this->canManageUserSync(),
             'newClientSecret' => session()->pull('newClientSecret'),

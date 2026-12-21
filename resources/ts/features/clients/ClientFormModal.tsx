@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
     AccessModeSelect,
     AccessTargetPicker,
+    ClaimsPicker,
     ClientSwitches,
     GrantTypeFields,
     LogoField,
@@ -24,8 +25,9 @@ export interface ClientForm {
     grant_type: 'authorization_code' | 'implicit'
     /** 'selected' combines the stage, user, group and service lists: matching any one lets a user in. */
     access_mode: 'all' | 'selected' | 'all_except_users'
-    share_groups: boolean
-    share_services: boolean
+    /** The user fields the app is sent. Only used once `shared_claims_customized` is set; until then just the required ones are sent. */
+    shared_claims: string[]
+    shared_claims_customized: boolean
     stage_ids: number[]
     user_ids: number[]
     group_ids: number[]
@@ -46,8 +48,8 @@ export const emptyClientForm: ClientForm = {
     is_public_client: false,
     grant_type: 'authorization_code',
     access_mode: 'all',
-    share_groups: true,
-    share_services: false,
+    shared_claims: [],
+    shared_claims_customized: false,
     stage_ids: [],
     user_ids: [],
     group_ids: [],
@@ -72,8 +74,8 @@ export function clientFormFrom(client: ClientMeta, syncClientIds: string[]): Cli
         access_mode: ['stage', 'specific', 'group', 'service'].includes(client.access_mode)
             ? 'selected'
             : (client.access_mode as ClientForm['access_mode']),
-        share_groups: client.share_groups ?? true,
-        share_services: client.share_services ?? false,
+        shared_claims: client.shared_claims ?? [],
+        shared_claims_customized: client.shared_claims != null,
         stage_ids: (client.stages ?? []).map((s) => s.id),
         user_ids: (client.allowed_users ?? []).map((u) => u.id),
         group_ids: (client.groups ?? []).map((g) => g.id),
@@ -83,12 +85,20 @@ export function clientFormFrom(client: ClientMeta, syncClientIds: string[]): Cli
     }
 }
 
+export interface ClaimOption {
+    value: string
+    required_internal: boolean
+    required_external: boolean
+}
+
 /** What the form offers to pick from, and which optional fields it shows. */
 export interface ClientFormOptions {
     stages: Stage[]
     users: LiteUser[]
     groups: Group[]
     services: Service[]
+    /** Every user field an app can be sent, and whether an internal / an external app must always get it. */
+    claimOptions: ClaimOption[]
     canManageUserSync: boolean
 }
 
@@ -134,6 +144,9 @@ export default function ClientFormModal({ form, editingClient, options, onClose 
             <h6 className="modal-section-title">{t('clients.modal.sectionBehaviour')}</h6>
             <ClientSwitches form={form} canManageUserSync={options.canManageUserSync} />
             {!editingClient && <GrantTypeFields form={form} />}
+
+            <h6 className="modal-section-title">{t('clients.modal.sectionData')}</h6>
+            <ClaimsPicker form={form} options={options.claimOptions} />
 
             <h6 className="modal-section-title">{t('clients.modal.sectionAccess')}</h6>
             <AccessModeSelect form={form} />

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Enums\ClientAccessMode;
+use App\Enums\UserClaim;
+use App\Exceptions\Auth\InvalidMfaCodeException;
 use App\Jobs\NotifyClientUserUpdatedJob;
 use App\Models\ClientMeta;
 use App\Models\ExternalSyncClient;
@@ -66,7 +68,8 @@ class AuditFixesTest extends TestCase
         return User::factory()->create(['stage_id' => $stage->id, ...$attributes])->fresh();
     }
 
-    private function thirdPartyClient(bool $internal = false, ?string $logoutUri = null): Client
+    /** @param  list<string>|null  $sharedClaims  the fields the app is configured to receive; null = the defaults */
+    private function thirdPartyClient(bool $internal = false, ?string $logoutUri = null, ?array $sharedClaims = null): Client
     {
         $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient('App '.Str::random(4), ['https://app.example/callback']);
 
@@ -77,6 +80,7 @@ class AuditFixesTest extends TestCase
             'logout_uri' => $logoutUri,
             'logout_secret' => $logoutUri ? Str::random(40) : null,
             'is_internal' => $internal,
+            'shared_claims' => $sharedClaims,
         ]);
 
         return $client;
@@ -185,7 +189,7 @@ class AuditFixesTest extends TestCase
         // The code was already used (e.g. to log in) inside its window.
         $this->assertTrue(app(MfaService::class)->verify($user, $code));
 
-        $this->expectException(\App\Exceptions\Auth\InvalidMfaCodeException::class);
+        $this->expectException(InvalidMfaCodeException::class);
         app(MfaService::class)->disableMfa($user->fresh(), $code);
     }
 
@@ -259,11 +263,13 @@ class AuditFixesTest extends TestCase
     public function test_userinfo_releases_only_the_claims_of_granted_scopes(): void
     {
         $user = $this->fullProfileUser();
-        Passport::actingAs($user, ['openid', 'email'], 'api', $this->thirdPartyClient());
+        // The app is set to receive every field; only the consented scope decides what it gets.
+        $client = $this->thirdPartyClient(sharedClaims: UserClaim::values());
+        Passport::actingAs($user, ['openid', 'email'], 'api', $client);
 
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
-        $this->assertEqualsCanonicalizing(['sub', 'email', 'email_verified'], array_keys($data));
+        $this->assertEqualsCanonicalizing(['sub', 'email'], array_keys($data));
         foreach (['phone_number', 'birthdate', 'membership_code', 'groups', 'stage', 'is_admin', 'mfa_enabled', 'role'] as $claim) {
             $this->assertArrayNotHasKey($claim, $data);
         }
@@ -272,7 +278,7 @@ class AuditFixesTest extends TestCase
     public function test_membership_scope_releases_only_the_membership_code(): void
     {
         $user = $this->fullProfileUser();
-        Passport::actingAs($user, ['openid', 'membership'], 'api', $this->thirdPartyClient());
+        Passport::actingAs($user, ['openid', 'membership'], 'api', $this->thirdPartyClient(sharedClaims: UserClaim::values()));
 
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
@@ -280,15 +286,17 @@ class AuditFixesTest extends TestCase
         $this->assertSame($user->membership_code, $data['membership_code']);
     }
 
-    public function test_internal_clients_still_receive_the_full_profile(): void
+    public function test_internal_clients_skip_consent_and_get_their_default_fields(): void
     {
         $user = $this->fullProfileUser();
         Passport::actingAs($user, ['openid'], 'api', $this->thirdPartyClient(internal: true));
 
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
+        // No consent screen, so no scope is needed; an internal app that was never
+        // configured gets name, phone number and membership code (see UserClaim::defaults()).
+        $this->assertEqualsCanonicalizing(['sub', 'name', 'phone_number', 'membership_code'], array_keys($data));
         $this->assertSame('01001234567', $data['phone_number']);
-        $this->assertArrayHasKey('groups', $data);
     }
 
     public function test_user_updated_webhook_is_limited_to_the_granted_scopes(): void
@@ -320,7 +328,8 @@ class AuditFixesTest extends TestCase
             return true;
         });
 
-        $this->assertEqualsCanonicalizing(['sub', 'name', 'picture', 'updated_at'], array_keys($payloads[(string) $external->getKey()]));
+        // An external app that was never configured is sent just the name, whatever scopes it holds.
+        $this->assertEqualsCanonicalizing(['sub', 'name'], array_keys($payloads[(string) $external->getKey()]));
         $this->assertSame('01001234567', $payloads[(string) $internal->getKey()]['phone_number']);
     }
 }

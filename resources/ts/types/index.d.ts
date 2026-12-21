@@ -141,9 +141,8 @@ export interface ClientMeta {
     access_mode: 'all' | 'stage' | 'specific' | 'group' | 'all_except_users' | 'service' | 'selected'
     /** With access_mode 'service' or 'selected': limit to one role; null means servants and students both. */
     service_role?: ServiceRole | null
-    /** Which affiliations this app is sent about a user. */
-    share_groups?: boolean
-    share_services?: boolean
+    /** The user fields this app is sent; null while never customised (the defaults for internal / external apps). */
+    shared_claims?: string[] | null
     oauth_client: OAuthClient
     stages?: Stage[]
     allowed_users?: { id: number }[]
