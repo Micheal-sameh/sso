@@ -78,6 +78,8 @@ readonly class UserDTO
             'mfa_enabled_at' => $this->access->mfa->enabledAt,
             'mfa_recovery_codes_remaining' => $this->access->mfa->recoveryCodesRemaining,
             'mfa_recovery_codes_total' => $this->access->mfa->recoveryCodesTotal,
+            'mfa_method' => $this->access->mfa->method,
+            'mfa_method_active' => $this->access->mfa->activeMethod,
             'can_manage_admin_access' => $this->access->canManageAdminAccess,
             'stage' => $this->affiliations->stage->toArray(),
             'email_verified_at' => $this->record->emailVerifiedAt ? Carbon::parse($this->record->emailVerifiedAt)->format('d M Y, H:i') : null,

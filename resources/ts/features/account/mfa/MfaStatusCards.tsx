@@ -3,7 +3,7 @@ import StatusBadge from '@/shared/ui/StatusBadge'
 import type { RecoveryCodesState } from './useMfa'
 
 /** The top of the security page: is the account protected, and by which methods. */
-export function MfaStatusCard({ enabled, passkeyCount }: { enabled: boolean; passkeyCount: number }) {
+export function MfaStatusCard({ enabled, passkeyCount, byEmail = false }: { enabled: boolean; passkeyCount: number; byEmail?: boolean }) {
     const { t } = useTranslation('account')
 
     return (
@@ -20,7 +20,7 @@ export function MfaStatusCard({ enabled, passkeyCount }: { enabled: boolean; pas
             <ul className="security-methods">
                 <li className={enabled ? 'is-on' : undefined}>
                     <i className={`bi ${enabled ? 'bi-check-circle-fill' : 'bi-circle'}`} aria-hidden="true" />
-                    {t('mfa.authenticatorApp')}
+                    {byEmail ? t('mfa.emailCode') : t('mfa.authenticatorApp')}
                     <StatusBadge status={enabled ? 'enabled' : 'disabled'} />
                 </li>
                 <li className={passkeyCount > 0 ? 'is-on' : undefined}>

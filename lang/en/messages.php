@@ -41,6 +41,10 @@ return [
     'mfa_enabled' => '2FA enabled successfully.',
     'mfa_disabled' => '2FA has been disabled.',
     'mfa_verified' => 'Verified successfully.',
+    'mfa_email_code_sent' => 'A new code was sent to your email.',
+    'mfa_email_code_wait' => 'A code was just sent. Wait :seconds seconds before asking for another.',
+    'mfa_method_set' => 'Sign-in verification updated for :name.',
+    'mfa_email_needs_verified_email' => ':name needs a verified email address before email codes can be used.',
     'mfa_reset_for_user' => "2FA reset for :name. They'll need to set it up again.",
 
     // Password

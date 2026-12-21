@@ -49,6 +49,7 @@ class AuthController extends BaseController
                     new OA\Schema(ref: '#/components/schemas/TokenResponse'),
                     new OA\Schema(properties: [
                         new OA\Property(property: 'mfa_required', type: 'boolean', example: true),
+                        new OA\Property(property: 'mfa_method', type: 'string', enum: ['authenticator', 'email'], description: 'Where the code comes from; for email it has just been mailed.'),
                         new OA\Property(property: 'mfa_token', type: 'string'),
                     ]),
                 ]),
@@ -66,8 +67,14 @@ class AuthController extends BaseController
         );
 
         if ($this->authService->requiresMfa($user)) {
+            // An email-method account gets its code now; it has no app to read one from.
+            if ($user->usesEmailMfa()) {
+                $this->mfaService->sendEmailCode($user);
+            }
+
             return response()->json([
                 'mfa_required' => true,
+                'mfa_method' => $user->mfaMethod()->value,
                 'mfa_token' => $this->authService->issueMfaChallenge($user),
             ]);
         }
@@ -104,7 +111,7 @@ class AuthController extends BaseController
         $deviceToken = $request->header(TrustedDeviceService::HEADER);
         $this->authService->ensureMfaAllowed($user, $deviceToken);
 
-        if (! $this->mfaService->verify($user, $request->string('code')->toString())) {
+        if (! $this->mfaService->verifyLogin($user, $request->string('code')->toString())) {
             $this->authService->recordMfaFailure($user, $deviceToken);
 
             throw new InvalidMfaCodeException;

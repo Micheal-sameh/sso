@@ -8,9 +8,10 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Services\AccountSwitcher;
 use App\Services\AuthService;
+use App\Services\MfaService;
 use App\Services\TrustedDeviceService;
-use Illuminate\Support\Facades\Cookie;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cookie;
 use Inertia\Response;
 
 class LoginController extends BaseController
@@ -21,6 +22,7 @@ class LoginController extends BaseController
         protected AuthService $authService,
         protected TrustedDeviceService $trustedDeviceService,
         protected AccountSwitcher $accountSwitcher,
+        protected MfaService $mfaService,
     ) {}
 
     public function showLogin(): Response
@@ -35,6 +37,11 @@ class LoginController extends BaseController
 
         if ($this->authService->requiresMfa($user)) {
             session(['mfa_pending' => true, 'mfa_user_id' => $user->id, 'mfa_remember' => $dto->remember, 'mfa_started_at' => now()->timestamp, 'mfa_attempts' => 0]);
+
+            // An email-method account gets its code now; it has no app to read one from.
+            if ($user->usesEmailMfa()) {
+                $this->mfaService->sendEmailCode($user);
+            }
 
             return $this->redirectRoute('mfa.show');
         }

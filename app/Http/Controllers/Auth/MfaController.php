@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\MfaMethod;
 use App\Exceptions\Auth\InvalidMfaCodeException;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\MfaVerifyRequest;
@@ -11,9 +12,9 @@ use App\Services\AccountSwitcher;
 use App\Services\AuthService;
 use App\Services\MfaService;
 use App\Services\TrustedDeviceService;
-use Illuminate\Support\Facades\Cookie;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Inertia\Response;
 
 class MfaController extends BaseController
@@ -33,7 +34,33 @@ class MfaController extends BaseController
 
     public function showMfa(): Response
     {
-        return $this->inertia('Auth/Mfa');
+        $user = User::find(session('mfa_user_id'));
+
+        return $this->inertia('Auth/Mfa', [
+            'method' => ($user?->mfaMethod() ?? MfaMethod::Authenticator)->value,
+            'emailHint' => $user?->usesEmailMfa() ? $this->maskEmail((string) $user->email) : null,
+        ]);
+    }
+
+    /** Mail a new sign-in code to an email-method user part-way through signing in. */
+    public function resend(): RedirectResponse
+    {
+        $user = User::findOrFail(session('mfa_user_id'));
+
+        if (! $user->is_active || ! $user->usesEmailMfa()) {
+            return $this->redirectRoute('mfa.show');
+        }
+
+        return $this->mfaService->sendEmailCode($user)
+            ? $this->redirectRoute('mfa.show', __('messages.mfa_email_code_sent'), 'success')
+            : $this->redirectRoute('mfa.show', __('messages.mfa_email_code_wait', ['seconds' => MfaService::EMAIL_RESEND_SECONDS]), 'error');
+    }
+
+    private function maskEmail(string $email): string
+    {
+        [$name, $domain] = array_pad(explode('@', $email, 2), 2, '');
+
+        return mb_substr($name, 0, 2).'***@'.$domain;
     }
 
     public function verify(MfaVerifyRequest $request): RedirectResponse
@@ -65,7 +92,7 @@ class MfaController extends BaseController
         // Same progressive lockout as the password step.
         $this->authService->ensureMfaAllowed($user, $deviceToken);
 
-        if (! $this->mfaService->verify($user, $request->string('code')->toString())) {
+        if (! $this->mfaService->verifyLogin($user, $request->string('code')->toString())) {
             $session->increment('mfa_attempts');
             $this->authService->recordMfaFailure($user, $deviceToken);
 

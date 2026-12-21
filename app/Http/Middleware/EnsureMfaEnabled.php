@@ -20,7 +20,7 @@ class EnsureMfaEnabled
     {
         $user = $request->user();
 
-        if (! config('mfa.required') || ! $user || ($user->mfa?->is_enabled ?? false)) {
+        if (! config('mfa.required') || ! $user || $user->usesEmailMfa() || ($user->mfa?->is_enabled ?? false)) {
             return $next($request);
         }
 

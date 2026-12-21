@@ -12,11 +12,11 @@ class MfaPending
     {
         $pending = $request->session()->get('mfa_pending', false);
 
-        if ($pending && ! $request->routeIs('mfa.show', 'mfa.verify', 'logout')) {
+        if ($pending && ! $request->routeIs('mfa.show', 'mfa.verify', 'mfa.resend', 'logout')) {
             return redirect()->route('mfa.show');
         }
 
-        if (! $pending && $request->routeIs('mfa.show', 'mfa.verify')) {
+        if (! $pending && $request->routeIs('mfa.show', 'mfa.verify', 'mfa.resend')) {
             return redirect()->route('login');
         }
 

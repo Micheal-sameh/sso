@@ -92,6 +92,10 @@ export interface User {
     mfa_enabled_at: string | null
     mfa_recovery_codes_remaining: number | null
     mfa_recovery_codes_total: number
+    /** What an admin chose; null = default (authenticator app). */
+    mfa_method: 'authenticator' | 'email' | null
+    /** What is actually in force (email only while the address is verified). */
+    mfa_method_active: 'authenticator' | 'email'
     can_manage_admin_access: boolean
     stage: UserStageSummary
     email_verified_at: string | null

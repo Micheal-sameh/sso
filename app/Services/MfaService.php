@@ -5,14 +5,19 @@ namespace App\Services;
 use App\Exceptions\Auth\InvalidMfaCodeException;
 use App\Models\User;
 use App\Models\UserMfa;
+use App\Notifications\MfaCodeNotification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use PragmaRX\Google2FAQRCode\Google2FA;
 
 class MfaService
 {
     public const RECOVERY_CODE_COUNT = 8;
+
+    public const EMAIL_CODE_TTL_MINUTES = 10;
+
+    /** Seconds before another email code may be requested. */
+    public const EMAIL_RESEND_SECONDS = 30;
 
     protected Google2FA $google2fa;
 
@@ -105,6 +110,45 @@ class MfaService
             'secret' => null,
             'recovery_codes' => null,
         ]);
+    }
+
+    /**
+     * Mail the user a fresh sign-in code. Returns false when one was sent a
+     * moment ago, so the mailbox can't be flooded.
+     */
+    public function sendEmailCode(User $user): bool
+    {
+        if (! Cache::add('mfa:email:cooldown:'.$user->id, true, now()->addSeconds(self::EMAIL_RESEND_SECONDS))) {
+            return false;
+        }
+
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        Cache::put('mfa:email:code:'.$user->id, hash('sha256', $code), now()->addMinutes(self::EMAIL_CODE_TTL_MINUTES));
+        $user->notify(new MfaCodeNotification($code));
+
+        return true;
+    }
+
+    /** Check a mailed code; a correct one is used up. */
+    public function verifyEmailCode(User $user, string $code): bool
+    {
+        $key = 'mfa:email:code:'.$user->id;
+        $stored = Cache::get($key);
+
+        if ($stored === null || ! hash_equals($stored, hash('sha256', trim($code)))) {
+            return false;
+        }
+
+        // Cache::pull is atomic enough here: of two concurrent requests only one gets the hash.
+        return Cache::pull($key) !== null;
+    }
+
+    /** Verify the second factor at sign-in, whichever method the account uses. */
+    public function verifyLogin(User $user, string $code): bool
+    {
+        return $user->usesEmailMfa()
+            ? $this->verifyEmailCode($user, $code)
+            : $this->verify($user, $code);
     }
 
     /**

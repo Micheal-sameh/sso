@@ -21,6 +21,8 @@ class MfaSettingsController extends BaseController
     public function show(): Response
     {
         return $this->inertia('Account/Mfa', $this->mfaService->getSetupData(Auth::user()) + [
+            'method' => Auth::user()->mfaMethod()->value,
+            'emailHint' => Auth::user()->usesEmailMfa() ? Auth::user()->email : null,
             'passkeys' => $this->passkeys(),
         ]);
     }
@@ -42,6 +44,9 @@ class MfaSettingsController extends BaseController
 
     public function enable(): RedirectResponse
     {
+        // An email-method account is protected without an app; nothing to enrol.
+        abort_if(Auth::user()->usesEmailMfa(), 403);
+
         session(['mfa_setup_secret' => $this->mfaService->generateSecret()]);
 
         return $this->redirectRoute('account.mfa');

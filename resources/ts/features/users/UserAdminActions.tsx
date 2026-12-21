@@ -49,7 +49,8 @@ export default function UserAdminActions({ user, fetchLink }: UserAdminActionsPr
                     badge={<StatusBadge status={user.mfa_enabled ? 'enabled' : 'disabled'} />}
                     help={<MfaHelp user={user} />}
                 >
-                    <button type="button" className="btn btn-outline-danger btn-sm text-nowrap" disabled={!user.mfa_enabled} onClick={resetMfa}>
+                    <MfaMethodSelect user={user} />
+                    <button type="button" className="btn btn-outline-danger btn-sm text-nowrap" disabled={!user.mfa_enabled || user.mfa_method_active === 'email'} onClick={resetMfa}>
                         <i className="bi bi-shield-x me-1" />
                         {t('users.resetMfa')}
                     </button>
@@ -109,8 +110,40 @@ function DataUpdateAction({ user }: { user: User }) {
     )
 }
 
+/** The admin's choice of second factor for this user. Email needs a verified address. */
+function MfaMethodSelect({ user }: { user: User }) {
+    const { t } = useTranslation(['admin', 'common'])
+    const canUseEmail = Boolean(user.email) && Boolean(user.email_verified_at)
+
+    const change = (value: string) =>
+        router.put(`/admin/users/${user.id}/mfa/method`, { method: value || null }, { preserveScroll: true })
+
+    return (
+        <select
+            className="form-select form-select-sm w-auto"
+            aria-label={t('users.mfaMethod')}
+            value={user.mfa_method ?? ''}
+            onChange={(e) => change(e.target.value)}
+        >
+            <option value="">{t('users.mfaMethodDefault')}</option>
+            <option value="authenticator">{t('users.mfaMethodAuthenticator')}</option>
+            <option value="email" disabled={!canUseEmail}>
+                {canUseEmail ? t('users.mfaMethodEmail') : t('users.mfaMethodEmailUnverified')}
+            </option>
+        </select>
+    )
+}
+
 function MfaHelp({ user }: { user: User }) {
     const { t } = useTranslation(['admin', 'common'])
+
+    if (user.mfa_method_active === 'email') {
+        return t('users.mfaByEmailHelp')
+    }
+
+    if (user.mfa_method === 'email') {
+        return t('users.mfaEmailFallbackHelp')
+    }
 
     if (!user.mfa_enabled) {
         return t('users.mfaNotEnrolled')

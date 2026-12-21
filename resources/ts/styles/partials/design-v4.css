@@ -120,6 +120,8 @@
 /* ---------- Controls ---------- */
 .form-label { font-weight: 600; font-size: 0.85rem; letter-spacing: 0.01em; margin-bottom: 6px; }
 .form-control, .form-select { border-radius: var(--ava-radius-control); padding-block: 0.65rem; }
+/* Earlier padding rules reset the arrow's room; keep the text clear of it. */
+.form-select { padding-inline-end: 2.5rem; }
 .form-control:focus, .form-select:focus {
     border-color: var(--ava-secondary);
     box-shadow: 0 0 0 4px var(--ava-ring-soft);

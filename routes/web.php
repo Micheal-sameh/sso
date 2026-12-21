@@ -67,6 +67,7 @@ Route::post('/reset-password/link/{token}', [ResetPasswordController::class, 're
 Route::middleware('mfa.pending')->group(function () {
     Route::get('/mfa', [MfaController::class, 'showMfa'])->name('mfa.show');
     Route::post('/mfa', [MfaController::class, 'verify'])->middleware('throttle:mfa')->name('mfa.verify');
+    Route::post('/mfa/resend', [MfaController::class, 'resend'])->middleware('throttle:mfa')->name('mfa.resend');
 });
 
 Route::middleware('auth')->group(function () {
@@ -140,6 +141,7 @@ Route::middleware('auth')->group(function () {
                 ->middleware('throttle:sensitive')
                 ->name('users.verification-email');
             Route::post('/users/{user}/mfa/reset', [UserSecurityController::class, 'resetMfa'])->name('users.mfa.reset');
+            Route::put('/users/{user}/mfa/method', [UserSecurityController::class, 'setMfaMethod'])->name('users.mfa.method');
             Route::delete('/users/{user}/passkeys/{passkey}', [UserSecurityController::class, 'removePasskey'])->name('users.passkeys.remove');
             Route::post('/users/{user}/avatar-upload-link', [UserController::class, 'generateAvatarUploadLink'])
                 ->name('users.avatar-upload-link');

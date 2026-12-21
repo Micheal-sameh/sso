@@ -4,9 +4,16 @@ import { AuthHeading, AuthLogo, useMfaChallenge } from '@/features/auth'
 import AuthLayout from '@/shared/layouts/AuthLayout'
 import OtpInput from '@/shared/ui/OtpInput'
 
-export default function Mfa() {
+interface MfaProps {
+    method: 'authenticator' | 'email'
+    emailHint: string | null
+}
+
+export default function Mfa({ method, emailHint }: MfaProps) {
     const { t } = useTranslation('auth')
     const { form, mode, toggleMode, submit } = useMfaChallenge()
+    const byEmail = method === 'email'
+    const resend = () => router.post('/mfa/resend', {}, { preserveScroll: true })
 
     return (
         <AuthLayout>
@@ -22,7 +29,7 @@ export default function Mfa() {
             </div>
             <AuthHeading
                 title={t('mfa.title')}
-                subtitle={mode === 'totp' ? t('mfa.totpDescription') : t('mfa.recoveryDescription')}
+                subtitle={byEmail ? t('mfa.emailDescription', { email: emailHint }) : mode === 'totp' ? t('mfa.totpDescription') : t('mfa.recoveryDescription')}
             />
 
             <form onSubmit={submit}>
@@ -52,14 +59,21 @@ export default function Mfa() {
             </form>
 
             <div className="text-center">
-                <button
-                    type="button"
-                    className="btn btn-link text-ava-secondary text-decoration-none small"
-                    onClick={toggleMode}
-                >
-                    <i className={`bi ${mode === 'totp' ? 'bi-key' : 'bi-shield-lock'} me-1`} />
-                    {mode === 'totp' ? t('mfa.useRecoveryCodeInstead') : t('mfa.useAuthenticatorInstead')}
-                </button>
+                {byEmail ? (
+                    <button type="button" className="btn btn-link text-ava-secondary text-decoration-none small" onClick={resend}>
+                        <i className="bi bi-envelope me-1" />
+                        {t('mfa.resendCode')}
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        className="btn btn-link text-ava-secondary text-decoration-none small"
+                        onClick={toggleMode}
+                    >
+                        <i className={`bi ${mode === 'totp' ? 'bi-key' : 'bi-shield-lock'} me-1`} />
+                        {mode === 'totp' ? t('mfa.useRecoveryCodeInstead') : t('mfa.useAuthenticatorInstead')}
+                    </button>
+                )}
             </div>
 
             <div className="text-center mt-3 pt-3 border-top">

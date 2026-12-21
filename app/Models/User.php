@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\FamilyRole;
 use App\Enums\Gender;
+use App\Enums\MfaMethod;
 use App\Enums\UserRole;
 use App\Notifications\ResetPasswordNotification;
 use App\Traits\HasAuditLog;
@@ -61,6 +62,7 @@ class User extends Authenticatable implements HasMedia, PasskeyUser
             'gender' => Gender::class,
             'is_active' => 'boolean',
             'requires_data_update' => 'boolean',
+            'mfa_method' => MfaMethod::class,
             'email_verified_at' => 'datetime',
             'credentials_revoked_at' => 'datetime',
             'date_of_birth' => 'date',
@@ -73,6 +75,22 @@ class User extends Authenticatable implements HasMedia, PasskeyUser
         $this->addMediaCollection('avatar')
             ->singleFile()
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+    }
+
+    /**
+     * The second factor actually in force: email only while the account has a
+     * verified address to send to, otherwise the authenticator app.
+     */
+    public function mfaMethod(): MfaMethod
+    {
+        $emailUsable = $this->mfa_method === MfaMethod::Email && $this->email && $this->email_verified_at !== null;
+
+        return $emailUsable ? MfaMethod::Email : MfaMethod::Authenticator;
+    }
+
+    public function usesEmailMfa(): bool
+    {
+        return $this->mfaMethod() === MfaMethod::Email;
     }
 
     public function mfa(): HasOne

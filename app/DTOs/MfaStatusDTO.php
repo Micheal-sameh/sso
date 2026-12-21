@@ -12,17 +12,22 @@ readonly class MfaStatusDTO
         public ?string $enabledAt,
         public ?int $recoveryCodesRemaining,
         public int $recoveryCodesTotal,
+        public ?string $method = null,
+        public string $activeMethod = 'authenticator',
     ) {}
 
     public static function fromUser(User $user): self
     {
-        $enabled = $user->mfa?->is_enabled ?? false;
+        $enrolled = $user->mfa?->is_enabled ?? false;
 
         return new self(
-            enabled: $enabled,
-            enabledAt: $enabled ? $user->mfa->updated_at?->format('d M Y, H:i') : null,
-            recoveryCodesRemaining: $enabled ? count($user->mfa->recovery_codes ?? []) : null,
+            // Email codes need no enrolment, so they count as on.
+            enabled: $enrolled || $user->usesEmailMfa(),
+            enabledAt: $enrolled ? $user->mfa->updated_at?->format('d M Y, H:i') : null,
+            recoveryCodesRemaining: $enrolled ? count($user->mfa->recovery_codes ?? []) : null,
             recoveryCodesTotal: MfaService::RECOVERY_CODE_COUNT,
+            method: $user->mfa_method?->value,
+            activeMethod: $user->mfaMethod()->value,
         );
     }
 }

@@ -122,7 +122,7 @@ class AuthService
      */
     public function requiresMfa(User $user): bool
     {
-        return $user->mfa?->is_enabled ?? false;
+        return $user->usesEmailMfa() || ($user->mfa?->is_enabled ?? false);
     }
 
     /**

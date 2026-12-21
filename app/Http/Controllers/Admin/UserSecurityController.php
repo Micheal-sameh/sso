@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\MfaMethod;
 use App\Http\Controllers\BaseController;
 use App\Http\Traits\HandlesInertiaResponses;
 use App\Models\User;
@@ -12,6 +13,8 @@ use App\Services\PasswordResetService;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Laravel\Passkeys\Actions\DeletePasskey;
 use Laravel\Passkeys\Passkey;
 
@@ -64,6 +67,24 @@ class UserSecurityController extends BaseController
         app(DeletePasskey::class)($user, $passkey);
 
         return $this->redirectBack(__('messages.passkey_removed_for_user', ['name' => $user->name]), 'success');
+    }
+
+    /** Choose how the user proves their second factor: authenticator app, email code, or back to the default. */
+    public function setMfaMethod(User $user, Request $request): RedirectResponse
+    {
+        $this->authorize('manage', $user);
+
+        $method = $request->validate([
+            'method' => ['nullable', Rule::enum(MfaMethod::class)],
+        ])['method'] ?? null;
+
+        if ($method === MfaMethod::Email->value && (! $user->email || $user->email_verified_at === null)) {
+            return $this->redirectBack(__('messages.mfa_email_needs_verified_email', ['name' => $user->name]), 'error');
+        }
+
+        $user->forceFill(['mfa_method' => $method])->save();
+
+        return $this->redirectBack(__('messages.mfa_method_set', ['name' => $user->name]), 'success');
     }
 
     public function resetMfa(User $user): RedirectResponse
