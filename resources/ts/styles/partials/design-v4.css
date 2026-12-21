@@ -1317,3 +1317,6 @@ html[data-theme="dark"] .auth-card a.text-body { color: var(--ava-text) !importa
 .collection-tile-foot .btn { flex: 1 1 auto; }
 [dir="rtl"] .collection-tile-foot .bi-arrow-right { transform: scaleX(-1); }
 .family-hero-desc { margin: 0 0 12px; max-width: 60ch; color: rgba(255, 255, 255, 0.8); }
+
+/* The account pill's name uses text-body, which stays dark on the dark theme. */
+.topbar-actions .dropdown > .btn-link .text-body { color: var(--ava-text) !important; }

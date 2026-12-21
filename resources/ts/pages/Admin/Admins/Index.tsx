@@ -25,6 +25,7 @@ export default function Index({ admins, filters }: IndexProps) {
             <p className="text-ava-muted mb-4">{t('admins.description')}</p>
 
             <StatTiles
+                compact
                 tiles={[
                     { label: t('admins.stats.total'), value: admins.total },
                     { label: t('admins.stats.superAdminsPage'), value: superAdminCount },
