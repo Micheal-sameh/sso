@@ -1270,3 +1270,13 @@ html[data-theme="dark"] .auth-card a.text-body { color: var(--ava-text) !importa
 /* My Apps: the Avarewase Account picture leads the page. */
 .launcher-top-hero { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; margin: 0 0 20px !important; }
 .launcher-search { width: min(360px, 100%); margin-bottom: 16px; }
+
+/* ---------- Connected apps ---------- */
+.connected-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 8px !important; }
+.connected-count { display: inline-flex; padding: 6px 14px; border-radius: 999px; background: var(--ava-surface); border: 1px solid var(--ava-border); font-size: 0.8125rem; font-weight: 600; color: var(--ava-text); }
+.connected-sub { max-width: 60ch; margin: 0 0 22px; color: var(--ava-muted); }
+.connected-logo { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px; font-size: 0.95rem; }
+.connected-label { margin-bottom: 8px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ava-muted); }
+.connected-empty { max-width: 520px; margin: 8px auto 0; }
+.connected-tile .btn-outline-danger { border-radius: 10px; font-weight: 600; }
+.connected-empty .text-ava-muted { margin-top: 14px; }

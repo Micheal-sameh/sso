@@ -105,7 +105,15 @@
     "noAppsYet": "No connected apps yet",
     "revokeConfirm": "Revoke access for {{name}}?",
     "revoke": "Revoke",
-    "expires": "Expires {{date}}"
+    "expires": "Expires {{date}}",
+    "eyebrow": "Account access",
+    "subtitle": "These apps can sign you in with your Ava Rewase account. Revoke access to disconnect one.",
+    "count_one": "{{count}} connected app",
+    "count_other": "{{count}} connected apps",
+    "connectedOn": "Connected {{date}}",
+    "canAccess": "Can access",
+    "emptyHint": "Apps you sign in to with your Ava Rewase account will show up here.",
+    "browse": "Open My Apps"
   },
   "passkeys": {
     "title": "Passkeys",
