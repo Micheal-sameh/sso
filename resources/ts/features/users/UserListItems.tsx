@@ -32,7 +32,7 @@ export interface UserItemSelection {
 }
 
 function AdminAccessBadge({ user }: { user: User }) {
-    return <StatusBadge status={user.is_admin ? 'enabled' : 'disabled'} />
+    return <StatusBadge status={user.is_admin ? 'enabled' : 'disabled'} neutral={!user.is_admin} />
 }
 
 export function UserTableRow({ user, access, selection, actions }: UserListItemProps) {

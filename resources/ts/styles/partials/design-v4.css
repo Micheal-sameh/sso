@@ -486,7 +486,7 @@ html[data-theme="dark"] .scope-chip { color: var(--ava-text); }
 .info-item { background: var(--ava-surface); padding: 16px 20px; min-width: 0; }
 .info-item dt { margin-bottom: 6px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ava-muted); }
 .info-item dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-@container (min-width: 640px) { .info-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 760px) { .info-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Compact empty state: one quiet row, not a page-sized card. */
 .empty-compact { display: flex; align-items: center; gap: 12px; padding: 16px 20px; color: var(--ava-muted); font-size: 0.9rem; }
@@ -511,3 +511,82 @@ html[data-theme="dark"] .scope-chip { color: var(--ava-text); }
 
 /* Role chip for secretaries: the light-theme teal is too dim on dark surfaces. */
 html[data-theme="dark"] .role-chip-secretary { color: #5eead4; background: rgba(94, 234, 212, 0.12); }
+
+/* The theme/language buttons pin to the page corner, not to the form card (which is positioned and would trap them). */
+@media (min-width: 992px) {
+    .auth-card, .auth-card-wide { position: static; }
+}
+
+/* A normal "off" state (e.g. no admin access) is grey, so red stays reserved for problems. */
+.status-pill-neutral { background: var(--ava-surface-2); color: var(--ava-muted); }
+.status-pill-neutral .status-pill-dot { background: var(--ava-muted); opacity: 0.6; }
+
+/* ---------- Sidebar: labels always visible on desktop ----------
+   The icon-only rail asked people to guess what each icon meant. On desktop the
+   sidebar is the 240px "expanded" state that used to appear only on hover,
+   unless the user collapses it to the icon rail (html[data-sidebar="collapsed"]). (`body` raises specificity above the `:not(:hover)` rail rules.) */
+@media (min-width: 992px) {
+    html:not([data-sidebar="collapsed"]) .main-content-area { margin-left: 240px; }
+    html:not([data-sidebar="collapsed"])[dir="rtl"] .main-content-area { margin-left: 0; margin-right: 240px; }
+
+    html:not([data-sidebar="collapsed"]) body .sidebar-main { width: 240px; scrollbar-width: thin; }
+    html:not([data-sidebar="collapsed"]) body .sidebar-main::-webkit-scrollbar { display: block; width: 6px; }
+    html:not([data-sidebar="collapsed"]) body .sidebar-main .sidebar-link-label,
+    html:not([data-sidebar="collapsed"]) body .sidebar-main .sidebar-logo-row span { opacity: 1; max-width: 160px; }
+
+    html:not([data-sidebar="collapsed"]) body .sidebar-main .sidebar-logo-row {
+        padding-left: 1.5rem !important;
+        padding-right: 1.5rem !important;
+        justify-content: flex-start;
+    }
+    html:not([data-sidebar="collapsed"]) body .sidebar-main:not(:hover) .sidebar-group-header { display: flex; }
+    html:not([data-sidebar="collapsed"]) body .sidebar-main:not(:hover) .sidebar-group-items { max-height: 500px !important; }
+    html:not([data-sidebar="collapsed"]) body .sidebar-main:not(:hover) .sidebar-group.collapsed .sidebar-group-items { max-height: 0 !important; }
+
+    html:not([data-sidebar="collapsed"]) .sidebar-link { margin-inline: 12px; }
+    html:not([data-sidebar="collapsed"]) .sidebar-link-label { font-size: 0.9rem; }
+}
+
+/* Chips never break across lines. */
+.role-chip, .status-pill, .code-chip { white-space: nowrap; }
+
+/* Collapse / expand arrow: a small round button straddling the sidebar's edge (desktop only). */
+.sidebar-collapse-btn {
+    display: none;
+    position: fixed;
+    top: calc(30px + var(--safe-top));
+    inset-inline-start: 228px;
+    z-index: 1041;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--ava-border);
+    border-radius: 50%;
+    background: var(--ava-surface);
+    color: var(--ava-muted);
+    box-shadow: 0 2px 6px rgba(41, 57, 64, 0.18);
+    cursor: pointer;
+    transition: inset-inline-start 0.2s var(--ease-out), color 0.15s ease, border-color 0.15s ease;
+}
+.sidebar-collapse-btn:hover { color: var(--ava-secondary); border-color: var(--ava-secondary); }
+.sidebar-collapse-btn:focus-visible { outline: 2px solid var(--ava-secondary); outline-offset: 2px; }
+.sidebar-collapse-btn i { font-size: 0.75rem; line-height: 1; transition: transform 0.2s var(--ease-out); }
+@media (min-width: 992px) {
+    .sidebar-collapse-btn { display: grid; }
+}
+/* Points the way the sidebar will move: toward the edge to collapse, away from it to expand (mirrored in RTL). */
+html[dir="rtl"] .sidebar-collapse-btn i { transform: scaleX(-1); }
+html[data-sidebar="collapsed"] .sidebar-collapse-btn { inset-inline-start: 52px; }
+html[data-sidebar="collapsed"] .sidebar-collapse-btn i { transform: scaleX(-1); }
+html[dir="rtl"][data-sidebar="collapsed"] .sidebar-collapse-btn i { transform: none; }
+
+/* Collapsed means a plain 64px icon rail, as in the finance app: no hover-to-expand, names come from tooltips. */
+@media (min-width: 992px) {
+    html[data-sidebar="collapsed"] .sidebar-main:hover { width: 64px; }
+    html[data-sidebar="collapsed"] .sidebar-main .sidebar-link-label,
+    html[data-sidebar="collapsed"] .sidebar-main .sidebar-logo-row span { opacity: 0; max-width: 0; }
+    html[data-sidebar="collapsed"] .sidebar-main .sidebar-group-header { display: none; }
+    html[data-sidebar="collapsed"] .sidebar-main .sidebar-group-items { max-height: none !important; }
+    html[data-sidebar="collapsed"] .sidebar-main .sidebar-logo-row { padding-left: 8px !important; padding-right: 8px !important; justify-content: center; }
+}

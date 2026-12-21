@@ -20,9 +20,11 @@ import '@/styles/app.css'
 import { initRowLinks } from '@/lib/rowLink'
 import { initInstallPrompt } from '@/lib/installPrompt'
 import { initPwaReloader } from '@/lib/pwaReloader'
+import { initSidebarState } from '@/lib/sidebarState'
 import { initTheme } from '@/lib/theme'
 
 initTheme()
+initSidebarState()
 initRowLinks()
 initInstallPrompt()
 

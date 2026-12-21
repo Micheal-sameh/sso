@@ -1,5 +1,7 @@
 import { Link, usePage } from '@inertiajs/react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { applySidebarCollapsed, isSidebarCollapsed } from '@/lib/sidebarState'
 import AvaLogo from '@/shared/ui/AvaLogo'
 import { useDrawerDismiss } from './useDrawerDismiss'
 import { useSidebarGroups } from './useSidebarGroups'
@@ -27,6 +29,11 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
     const { t } = useTranslation('common')
     const { url } = usePage()
     const { isCollapsed: isGroupCollapsed, toggleGroup } = useSidebarGroups()
+    const [railOnly, setRailOnly] = useState(isSidebarCollapsed)
+    const toggleRail = () => {
+        applySidebarCollapsed(!railOnly)
+        setRailOnly(!railOnly)
+    }
     useDrawerDismiss(url, open, onClose)
 
     // Only the most specific matching link is active, so /account doesn't light up on /account/my-apps.
@@ -60,6 +67,7 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
                             <Link
                                 key={link.href}
                                 href={link.href}
+                                title={link.label}
                                 className={`sidebar-link ${link.href === activeHref ? 'active' : ''}`}
                             >
                                 <i className={`bi ${link.icon}`} />
@@ -90,7 +98,7 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
                 {footerLinks && footerLinks.length > 0 && (
                     <div className="border-top pt-2 mt-2">
                         {footerLinks.map((link) => (
-                            <Link key={link.href} href={link.href} className="sidebar-link">
+                            <Link key={link.href} href={link.href} className="sidebar-link" title={link.label}>
                                 <i className={`bi ${link.icon}`} />
                                 <span className="sidebar-link-label">{link.label}</span>
                             </Link>
@@ -98,6 +106,17 @@ export default function Sidebar({ groups, footerLinks, open, onClose }: SidebarP
                     </div>
                 )}
             </aside>
+            {/* Outside the aside (which clips its contents) so it can straddle the sidebar's edge. */}
+            <button
+                type="button"
+                className="sidebar-collapse-btn"
+                aria-expanded={!railOnly}
+                aria-label={railOnly ? t('sidebar.expand') : t('sidebar.collapse')}
+                title={railOnly ? t('sidebar.expand') : t('sidebar.collapse')}
+                onClick={toggleRail}
+            >
+                <i className="bi bi-chevron-left" />
+            </button>
         </>
     )
 }

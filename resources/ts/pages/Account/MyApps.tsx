@@ -16,8 +16,6 @@ export default function MyApps({ apps }: { apps: MyApp[] }) {
 
     return (
         <AppLayout>
-            <HeroImage alt={t('welcome.heroTitle')} sizes="(min-width: 700px) 640px, 100vw" className="hero-image-sm mb-4" />
-
             <div className="section-heading">
                 <div>
                     <span className="eyebrow">{t('brand.connectedServices')}</span>
@@ -41,7 +39,9 @@ export default function MyApps({ apps }: { apps: MyApp[] }) {
                 </div>
             )}
 
-            <PartnersBanner sizes="(min-width: 700px) 640px, 100vw" className="mt-5" />
+            <HeroImage alt={t('welcome.heroTitle')} sizes="(min-width: 700px) 640px, 100vw" className="hero-image-sm mt-5" />
+
+            <PartnersBanner sizes="(min-width: 700px) 640px, 100vw" className="mt-4" />
         </AppLayout>
     )
 }

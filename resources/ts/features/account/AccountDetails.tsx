@@ -16,8 +16,10 @@ function useDetailRows(user: User): DetailRow[] {
     const unknown = t('profile.unknown')
     const age = calculateAge(user.date_of_birth)
     const ageRows = age !== null ? [{ icon: 'bi-hourglass-split', label: t('profile.age'), value: t('profile.ageYears', { count: age }) }] : []
-    const emailVerified = user.email_verified_at
-        ? formatDateDMY(user.email_verified_at.slice(0, 10)) ?? t('profile.verified')
+    // The server may send an ISO date or an already formatted one ("04 Sep 2026, 15:47"); only reformat the first.
+    const verifiedAt = user.email_verified_at
+    const emailVerified = verifiedAt
+        ? (/^\d{4}-\d{2}-\d{2}/.test(verifiedAt) ? formatDateDMY(verifiedAt.slice(0, 10)) : verifiedAt) ?? t('profile.verified')
         : t('profile.notVerified')
 
     return [
@@ -70,7 +72,7 @@ function renderDetailRow(row: DetailRow) {
             </div>
             <div className="min-w-0">
                 <div className="record-card-label mb-1">{row.label}</div>
-                <div className={row.mono ? 'code-chip text-uppercase' : 'fw-semibold text-truncate'}>{row.value}</div>
+                <div className={row.mono ? 'code-chip text-uppercase' : 'fw-semibold text-break'}>{row.value}</div>
             </div>
         </li>
     )
