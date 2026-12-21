@@ -24,7 +24,7 @@ export default function FormModal({ title, submit, onClose, dialogClassName = ''
 
     return (
         <div className="modal d-block modal-backdrop-custom" tabIndex={-1}>
-            <div className={`modal-dialog ${dialogClassName}`.trim()}>
+            <div className={`modal-dialog modal-dialog-scrollable ${dialogClassName}`.trim()}>
                 <div className="modal-content">
                     <div className="modal-header">
                         <h5 className="modal-title">{title}</h5>

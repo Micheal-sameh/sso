@@ -652,3 +652,15 @@ html[data-theme="dark"] .btn-wish:hover, html[data-theme="dark"] .btn-wish:focus
 .form-grid > .form-span, .form-grid > :has(> #role) { grid-column: 1 / -1; }
 .form-footer { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 0; background: linear-gradient(to top, var(--ava-bg, var(--ava-surface-2)) 70%, transparent); }
 .form-footer .btn { min-width: 120px; }
+
+/* ---------- Modals: grouped sections and proper switches ---------- */
+.modal-section-title { margin: 4px 0 14px; padding-top: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ava-muted); }
+.modal-section-title:not(:first-child) { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--ava-border); }
+.modal-body .form-grid { gap: 0 16px; }
+.form-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-inline-start: 0; }
+.form-switch .form-check-input { float: none; margin: 0; flex: 0 0 auto; }
+.form-switch .form-check-label { font-weight: 600; }
+.form-switch > p, .form-switch > .form-text { flex: 1 0 100%; margin: 0; }
+.modal-dialog-scrollable .modal-content { max-height: calc(100dvh - 2rem); }
+/* The form sits between .modal-content and its body: make it the flex column so only the body scrolls. */
+.modal-dialog-scrollable .modal-content > form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow: hidden; }

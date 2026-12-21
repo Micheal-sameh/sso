@@ -85,6 +85,9 @@
       "saved": "I've saved it"
     },
     "modal": {
+      "sectionApp": "Application",
+      "sectionBehaviour": "Behaviour",
+      "sectionAccess": "Who can sign in",
       "editTitle": "Edit {{name}}",
       "createTitle": "Register New Client",
       "appName": "App Name",

@@ -96,14 +96,28 @@ export default function ClientFormModal({ form, editingClient, options, onClose 
                 onSubmit: submit,
             }}
             onClose={onClose}
+            dialogClassName="modal-lg"
         >
-            <TextField form={form} field="name" label={t('clients.modal.appName')} />
-            <TextField form={form} field="redirect" label={t('clients.modal.redirectUri')} />
-            <TextField form={form} field="homepage_url" label={t('clients.modal.homepageUrl')} />
-            <TextField form={form} field="logout_uri" label={t('clients.modal.logoutUri')} help={t('clients.modal.logoutUriHelp')} />
-            <LogoField preview={logoPreview} error={form.errors.app_logo} onChange={onLogoChange} />
+            <h6 className="modal-section-title">{t('clients.modal.sectionApp')}</h6>
+            <div className="form-grid">
+                <TextField form={form} field="name" label={t('clients.modal.appName')} />
+                <TextField form={form} field="homepage_url" label={t('clients.modal.homepageUrl')} />
+                <div className="form-span">
+                    <TextField form={form} field="redirect" label={t('clients.modal.redirectUri')} />
+                </div>
+                <div className="form-span">
+                    <TextField form={form} field="logout_uri" label={t('clients.modal.logoutUri')} help={t('clients.modal.logoutUriHelp')} />
+                </div>
+                <div className="form-span">
+                    <LogoField preview={logoPreview} error={form.errors.app_logo} onChange={onLogoChange} />
+                </div>
+            </div>
+
+            <h6 className="modal-section-title">{t('clients.modal.sectionBehaviour')}</h6>
             <ClientSwitches form={form} canManageUserSync={options.canManageUserSync} />
             {!editingClient && <GrantTypeFields form={form} />}
+
+            <h6 className="modal-section-title">{t('clients.modal.sectionAccess')}</h6>
             <AccessModeSelect form={form} />
             <AccessTargetPicker form={form} stages={options.stages} users={options.users} groups={options.groups} />
         </FormModal>

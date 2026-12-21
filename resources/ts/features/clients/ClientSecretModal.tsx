@@ -13,11 +13,13 @@ export default function ClientSecretModal({ clientSecret, logoutSecret, onDismis
 
     return (
         <div className="modal d-block modal-backdrop-custom" tabIndex={-1}>
-            <div className="modal-dialog">
+            <div className="modal-dialog modal-dialog-centered">
                 <div className="modal-content">
                     <div className="modal-header">
-                        <h5 className="modal-title">
-                            <i className="bi bi-key-fill text-ava-secondary me-2" />
+                        <h5 className="modal-title d-flex align-items-center">
+                            <span className="icon-tile icon-tile-sm me-2" aria-hidden="true">
+                                <i className="bi bi-key-fill" />
+                            </span>
                             {t('clients.secretModal.title')}
                         </h5>
                     </div>
@@ -46,6 +48,7 @@ interface SecretFieldProps {
 }
 
 function SecretField({ description, secret, className }: SecretFieldProps) {
+    const { t } = useTranslation('admin')
     const clipboard = useCopyToClipboard()
     const copied = clipboard.isCopied()
 
@@ -56,7 +59,7 @@ function SecretField({ description, secret, className }: SecretFieldProps) {
             <p className="text-ava-muted small">{description}</p>
             <div className={className}>
                 <input type="text" readOnly className="form-control font-monospace small" value={secret} />
-                <button type="button" className="btn btn-outline-primary" onClick={copy}>
+                <button type="button" className="btn btn-outline-primary" onClick={() => copy().catch(() => undefined)} aria-label={t('clients.copyId')}>
                     <i className={`bi ${copied ? 'bi-check-lg' : 'bi-clipboard'}`} />
                 </button>
             </div>

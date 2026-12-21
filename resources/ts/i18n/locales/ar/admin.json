@@ -85,6 +85,9 @@
       "saved": "لقد حفظته"
     },
     "modal": {
+      "sectionApp": "التطبيق",
+      "sectionBehaviour": "السلوك",
+      "sectionAccess": "من يمكنه تسجيل الدخول",
       "editTitle": "تعديل {{name}}",
       "createTitle": "تسجيل تطبيق جديد",
       "appName": "اسم التطبيق",
