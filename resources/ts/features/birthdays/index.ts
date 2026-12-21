@@ -1,5 +1,4 @@
-export * from './BirthdayCard'
 export * from './BirthdayFilters'
-export * from './BirthdayRow'
+export * from './BirthdayTile'
 export * from './types'
 export * from './useBirthdays'

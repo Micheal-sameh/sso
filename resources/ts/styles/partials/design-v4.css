@@ -1009,3 +1009,19 @@ section.d-flex > .ava-card.flex-grow-1 > .family-member, section.d-flex > .ava-c
 .family-tile-person { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; }
 .family-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ava-border); }
 [dir="rtl"] .family-tile-foot .bi-arrow-right { transform: scaleX(-1); }
+
+/* ---------- Birthdays ---------- */
+.birthday-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; margin-bottom: 20px; border: 1px solid var(--ava-border); border-radius: 18px; background: var(--ava-surface); }
+.birthday-nav-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.birthday-nav-date { font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 700; letter-spacing: -0.02em; }
+.birthday-date-input { width: auto; min-width: 150px; }
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+[dir="rtl"] .birthday-nav-main .bi-chevron-left, [dir="rtl"] .birthday-nav-main .bi-chevron-right { transform: scaleX(-1); }
+.birthday-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.birthday-tile { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border: 1px solid var(--ava-border); border-radius: 18px; background: var(--ava-surface); transition: border-color .18s, transform .18s var(--ease-out), box-shadow .18s; }
+.birthday-tile:hover { border-color: color-mix(in srgb, var(--ava-secondary) 55%, var(--ava-border)); transform: translateY(-2px); box-shadow: var(--ava-shadow-sm); }
+.birthday-tile.is-today { background: linear-gradient(135deg, color-mix(in srgb, var(--ava-gold-text) 12%, var(--ava-surface)), var(--ava-surface) 65%); }
+.birthday-tile-head { display: flex; align-items: center; gap: 14px; }
+.birthday-tile-name { font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.birthday-day { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 12px; background: var(--ava-surface-2); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
+.birthday-tile-foot { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ava-border); }

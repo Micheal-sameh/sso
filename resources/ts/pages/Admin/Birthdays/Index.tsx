@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import {
-    BirthdayCard,
     BirthdayFilters,
-    BirthdayRow,
+    BirthdayTile,
     useBirthdays,
     type BirthdayUser,
     type BirthdayView,
 } from '@/features/birthdays'
 import AdminLayout from '@/shared/layouts/AdminLayout'
-import DataTable from '@/shared/ui/DataTable'
 import EmptyState from '@/shared/ui/EmptyState'
 
 interface IndexProps {
@@ -31,15 +29,6 @@ export default function Index({ users, date, to, today }: IndexProps) {
           ? t('birthdays.todayDescription')
           : t('birthdays.onDateDescription', { date })
 
-    const rowProps = (user: BirthdayUser) => ({
-        user,
-        view,
-        copied: birthdays.isCopied(user.id),
-        onWish: () => birthdays.sendWhatsApp(user),
-        onCopy: () => birthdays.copyMessage(user),
-    })
-    const empty = users.length === 0 && <EmptyState icon="bi-cake2" message={t('birthdays.empty')} />
-
     return (
         <AdminLayout title={t('birthdays.title')}>
             <BirthdayFilters
@@ -54,29 +43,22 @@ export default function Index({ users, date, to, today }: IndexProps) {
                 {users.length > 0 && <span className="role-chip">{t('birthdays.count', { count: users.length })}</span>}
             </p>
 
-            {/* Table view (md and up) */}
-            <DataTable
-                columns={[
-                    t('table.name'),
-                    t('table.stage'),
-                    ...(isRange ? [t('birthdays.table.birthday')] : []),
-                    t('birthdays.table.dob'),
-                    t('birthdays.table.age'),
-                ]}
-                footer={empty}
-            >
-                {users.map((user) => (
-                    <BirthdayRow key={user.id} {...rowProps(user)} />
-                ))}
-            </DataTable>
-
-            {/* Card view (below md) */}
-            <div className="d-md-none">
-                {users.map((user) => (
-                    <BirthdayCard key={user.id} {...rowProps(user)} />
-                ))}
-                {empty}
-            </div>
+            {users.length === 0 ? (
+                <EmptyState icon="bi-cake2" message={t('birthdays.empty')} />
+            ) : (
+                <div className="birthday-grid">
+                    {users.map((user) => (
+                        <BirthdayTile
+                            key={user.id}
+                            user={user}
+                            view={view}
+                            copied={birthdays.isCopied(user.id)}
+                            onWish={() => birthdays.sendWhatsApp(user)}
+                            onCopy={() => birthdays.copyMessage(user)}
+                        />
+                    ))}
+                </div>
+            )}
         </AdminLayout>
     )
 }
