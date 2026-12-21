@@ -1266,3 +1266,7 @@ html[data-theme="dark"] .auth-card a.text-body { color: var(--ava-text) !importa
 /* Short windows drop the decorative tile so the form still fits without scrolling. */
 @media (min-width: 992px) and (max-height: 760px) { .auth-icon-tile { display: none; } }
 .auth-card form > .mb-3 + .btn-primary:last-child { margin-top: 8px; }
+
+/* My Apps: the Avarewase Account picture leads the page. */
+.launcher-top-hero { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; margin: 0 0 20px !important; }
+.launcher-search { width: min(360px, 100%); margin-bottom: 16px; }
