@@ -15,15 +15,18 @@ export default function EmailField({ label, value, error, onChange, autoFocus }:
     return (
         <div className="mb-3">
             <label className="form-label" htmlFor="email">{label}</label>
-            <input
-                id="email"
-                type="email"
-                className="form-control"
-                placeholder={t('placeholders.email')}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                autoFocus={autoFocus}
-            />
+            <div className="input-icon-field">
+                <i className="bi bi-envelope input-icon" />
+                <input
+                    id="email"
+                    type="email"
+                    className="form-control"
+                    placeholder={t('placeholders.email')}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    autoFocus={autoFocus}
+                />
+            </div>
             {error && <div className="text-danger small mt-1">{error}</div>}
         </div>
     )

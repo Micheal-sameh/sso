@@ -26,6 +26,7 @@ export default function ForgotPassword() {
                 <i className="bi bi-arrow-left" />
                 {t('forgotPassword.backToSignIn')}
             </a>
+            <div className="auth-icon-tile" aria-hidden="true"><i className="bi bi-key" /></div>
             <AuthHeading title={t('forgotPassword.resetYourPassword')} subtitle={t('forgotPassword.subtitle')} />
 
             <form onSubmit={submit}>
@@ -40,6 +41,7 @@ export default function ForgotPassword() {
 
                 <button type="submit" className="btn btn-primary w-100" disabled={form.processing}>
                     {t('forgotPassword.sendResetLink')}
+                    <i className="bi bi-send ms-2 rtl-flip" />
                 </button>
             </form>
         </AuthLayout>

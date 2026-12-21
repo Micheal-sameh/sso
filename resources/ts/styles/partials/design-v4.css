@@ -1231,3 +1231,38 @@ html[data-theme="dark"] .sidebar-link.active {
 
 /* The help address uses text-body, which reads as near-black on the dark card. */
 html[data-theme="dark"] .auth-card a.text-body { color: var(--ava-text) !important; }
+
+/* ---------- Forgot password: icon tile, pill back link ---------- */
+.auth-icon-tile {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 18px 0 14px;
+    border-radius: 16px;
+    font-size: 1.4rem;
+    color: var(--ava-gold-text);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ava-gold) 24%, transparent), color-mix(in srgb, var(--ava-gold) 8%, transparent));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ava-gold) 30%, transparent) inset;
+}
+.auth-card .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 6px 9px;
+    border-radius: 999px;
+    background: var(--ava-surface-2);
+    box-shadow: 0 0 0 1px var(--ava-border) inset;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+[dir="rtl"] .auth-card .back-link { padding: 6px 9px 6px 12px; }
+.auth-card .back-link:hover { background: color-mix(in srgb, var(--ava-secondary) 12%, var(--ava-surface-2)); }
+.auth-card .back-link i { margin: 0; transition: transform 0.2s var(--ease-out); }
+.auth-card .back-link:hover i { transform: translateX(-2px); }
+[dir="rtl"] .auth-card .back-link:hover i { transform: scaleX(-1) translateX(-2px); }
+/* Short windows drop the decorative tile so the form still fits without scrolling. */
+@media (min-width: 992px) and (max-height: 760px) { .auth-icon-tile { display: none; } }
+.auth-card form > .mb-3 + .btn-primary:last-child { margin-top: 8px; }
