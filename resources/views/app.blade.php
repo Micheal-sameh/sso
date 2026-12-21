@@ -13,7 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title inertia>{{ config('app.name', 'Ava Rewase Auth') }}</title>
+    <title inertia>{{ config('app.name', 'Ava Rewase Development Center') }}</title>
 
     @if ($installable)
         <link rel="manifest" href="/manifest.webmanifest">

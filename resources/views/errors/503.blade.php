@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Down for Maintenance - {{ config('app.name', 'Ava Rewase Auth') }}</title>
+    <title>Down for Maintenance - {{ config('app.name', 'Ava Rewase Development Center') }}</title>
     <style>
         * { box-sizing: border-box; }
         body {

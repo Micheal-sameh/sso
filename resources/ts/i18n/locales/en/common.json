@@ -124,7 +124,7 @@
     "signIn": "Sign In",
     "eyebrow": "Identity & Access Management",
     "heroTitle": "One identity for every Ava Rewase app",
-    "heroDescription": "Ava Rewase Auth is the central sign-on provider for your organization — a single secure account that connects to every app you use, protected by two-factor authentication and managed from one admin console.",
+    "heroDescription": "Ava Rewase Development Center is the central sign-on provider for your organization — a single secure account that connects to every app you use, protected by two-factor authentication and managed from one admin console.",
     "signInToYourAccount": "Sign In to Your Account",
     "signedInAs": "Signed in as {{name}}",
     "signedInHint": "You are signed in. Return to your app to continue.",
@@ -133,7 +133,7 @@
     "noApps": "No apps have been shared with your account yet.",
     "openApp": "Open",
     "learnMore": "Learn More",
-    "footer": "© {{year}} Ava Rewase Auth. All rights reserved.",
+    "footer": "© {{year}} Ava Rewase Development Center. All rights reserved.",
     "features": {
       "sso": {
         "title": "Single Sign-On",
@@ -171,7 +171,7 @@
     "choosePhoto": "Choose a photo",
     "uploadPhoto": "Upload Photo",
     "removePhoto": "Remove photo",
-    "poweredBy": "Powered by Ava Rewase Auth"
+    "poweredBy": "Powered by Ava Rewase Development Center"
   },
   "about": {
     "eyebrow": "About",

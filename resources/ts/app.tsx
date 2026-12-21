@@ -32,7 +32,7 @@ const MIN_SPLASH_MS = 120
 const splashStartedAt = performance.now()
 
 createInertiaApp({
-    title: (title) => (title ? `${title} - Ava Rewase Auth` : 'Ava Rewase Auth'),
+    title: (title) => (title ? `${title} - Ava Rewase Development Center` : 'Ava Rewase Development Center'),
     resolve: async (name) => {
         // Admin strings are split out of the main locale chunk; fetch them
         // alongside the page component so admin pages never render raw keys.
