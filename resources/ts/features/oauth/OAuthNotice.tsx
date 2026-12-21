@@ -25,10 +25,10 @@ export default function OAuthNotice({ section, icon, clientName }: OAuthNoticePr
         <AuthLayout>
             <AuthLogo />
             <div className="text-center">
-                <div className="icon-circle text-ava-primary mx-auto mb-3">
-                    <i className={`bi ${icon}`} />
+                <div className="icon-tile notice-icon mx-auto mb-4">
+                    <i className={`bi ${icon}`} aria-hidden="true" />
                 </div>
-                <h4 className="mb-2">{t(`${section}.title`)}</h4>
+                <h3 className="mb-2">{t(`${section}.title`)}</h3>
                 <p className="text-ava-muted mb-4">
                     <Trans t={t} i18nKey={`${section}.description`} values={{ clientName }} components={{ strong: <strong /> }} />
                 </p>

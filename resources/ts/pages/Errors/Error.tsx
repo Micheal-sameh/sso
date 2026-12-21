@@ -61,6 +61,9 @@ const VARIANT_KEYS: Record<string, { icon: string; titleKey: string; description
     },
 }
 
+/** Statuses that mean the server failed, shown in red; the rest are the visitor's to fix. */
+const SERVER_STATUSES = new Set([500, 502, 503])
+
 export default function Error({ status, message, variant }: ErrorProps) {
     const { t } = useTranslation('errors')
     const content = (variant && VARIANT_KEYS[variant]) || STATUS_KEYS[status] || DEFAULT_KEYS
@@ -68,15 +71,15 @@ export default function Error({ status, message, variant }: ErrorProps) {
     return (
         <AuthLayout>
             <div className="text-center py-3">
-                <div className="d-flex justify-content-center mb-4">
+                <div className="d-flex justify-content-center mb-4 d-lg-none">
                     <AvaLogo size={40} />
                 </div>
 
-                <div className="icon-tile text-ava-secondary mx-auto mb-4" style={{ width: 72, height: 72 }}>
-                    <i className={`bi ${content.icon}`} style={{ fontSize: 32 }} />
+                <div className={`icon-tile notice-icon mx-auto mb-4${SERVER_STATUSES.has(status) || variant ? ' notice-icon-danger' : ''}`}>
+                    <i className={`bi ${content.icon}`} aria-hidden="true" />
                 </div>
 
-                <p className="text-ava-muted text-tiny fw-semibold mb-1 text-uppercase">{t('error.errorLabel', { status })}</p>
+                <p className="notice-code">{t('error.errorLabel', { status })}</p>
                 <h3 className="mb-2">{t(content.titleKey)}</h3>
                 <p className="text-ava-muted mb-4">{message || t(content.descriptionKey)}</p>
 
