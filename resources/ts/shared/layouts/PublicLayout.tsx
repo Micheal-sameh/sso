@@ -22,7 +22,11 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     <AvaLogo size={36} />
                 </Link>
                 <div className="d-flex align-items-center gap-3">
-                    {!url.startsWith('/about') && (
+                    {url.startsWith('/about') ? (
+                        <Link href="/" className="text-reset text-decoration-none fw-medium">
+                            {t('nav.home')}
+                        </Link>
+                    ) : (
                         <Link href="/about" className="text-reset text-decoration-none fw-medium">
                             {t('nav.about')}
                         </Link>
