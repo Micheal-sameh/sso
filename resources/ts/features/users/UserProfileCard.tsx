@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 import AvatarInitials from '@/shared/ui/AvatarInitials'
 import RoleChip from '@/shared/ui/RoleChip'
 import StatusBadge from '@/shared/ui/StatusBadge'
@@ -32,48 +33,69 @@ function ContactLine({ user }: { user: User }) {
     const dobAge = calculateAge(user.date_of_birth)
 
     return (
-        <div className="text-ava-muted fs-6 mb-3 d-flex flex-wrap align-items-center gap-3">
+        <ul className="profile-facts">
             {user.email && (
-                <span className="d-inline-flex align-items-center gap-1">
-                    {user.email}
-                    <a href={`mailto:${user.email}`} className="text-ava-muted" title={t('users.emailUser', { name: user.name })}>
-                        <i className="bi bi-envelope" />
+                <li className="profile-fact">
+                    <i className="bi bi-envelope" aria-hidden="true" />
+                    <a href={`mailto:${user.email}`} title={t('users.emailUser', { name: user.name })} dir="ltr">
+                        {user.email}
                     </a>
-                </span>
+                </li>
             )}
             {user.phone && (
-                <span className="d-inline-flex align-items-center gap-1">
-                    {user.phone}
-                    <a
-                        href={whatsAppUrl(user.phone)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-success"
-                        title={t('users.whatsappUser', { name: user.name })}
-                    >
-                        <i className="bi bi-whatsapp" />
+                <li className="profile-fact">
+                    <i className="bi bi-whatsapp text-success" aria-hidden="true" />
+                    <a href={whatsAppUrl(user.phone)} target="_blank" rel="noopener noreferrer" title={t('users.whatsappUser', { name: user.name })} dir="ltr">
+                        {user.phone}
                     </a>
-                </span>
+                </li>
             )}
-            <span className="d-inline-flex align-items-center gap-1">
-                <i className="bi bi-cake2" />
-                {formatDateDMY(user.date_of_birth) ?? t('users.dobNotSet')}
-                {dobAge !== null && <span>&nbsp;{t('users.ageYears', { age: dobAge })}</span>}
-            </span>
+            <li className="profile-fact">
+                <i className="bi bi-cake2" aria-hidden="true" />
+                <span>
+                    {formatDateDMY(user.date_of_birth) ?? t('users.dobNotSet')}
+                    {dobAge !== null && <span className="text-ava-muted">&nbsp;· {t('users.ageYears', { age: dobAge })}</span>}
+                </span>
+            </li>
             {user.gender && (
-                <span className="d-inline-flex align-items-center gap-1">
-                    <i className={`bi ${user.gender === 'male' ? 'bi-gender-male' : 'bi-gender-female'}`} />
-                    {t(`users.gender.${user.gender}`)}
-                </span>
+                <li className="profile-fact">
+                    <i className={`bi ${user.gender === 'male' ? 'bi-gender-male' : 'bi-gender-female'}`} aria-hidden="true" />
+                    <span>{t(`users.gender.${user.gender}`)}</span>
+                </li>
             )}
-        </div>
+        </ul>
+    )
+}
+
+/** The membership code as a chip that copies it to the clipboard when pressed. */
+function CopyCodeChip({ code }: { code: string }) {
+    const { t } = useTranslation(['admin', 'common'])
+    const clipboard = useCopyToClipboard()
+    const copied = clipboard.isCopied()
+
+    return (
+        <span className="code-chip code-copy text-uppercase">
+            {code}
+            <button
+                type="button"
+                className={`code-copy-btn${copied ? ' is-copied' : ''}`}
+                title={t('users.copyMembershipCode')}
+                aria-label={t('users.copyMembershipCode')}
+                onClick={() => clipboard.copy(code).catch(() => undefined)}
+            >
+                <i className={`bi ${copied ? 'bi-check2' : 'bi-copy'}`} aria-hidden="true" />
+            </button>
+            <span className="visually-hidden" role="status">
+                {copied ? t('actions.copied') : ''}
+            </span>
+        </span>
     )
 }
 
 function StatusChips({ user }: { user: User }) {
     return (
-        <div className="d-flex flex-wrap gap-2 chips-lg">
-            <span className="code-chip text-uppercase">{user.membership_code}</span>
+        <div className="d-flex flex-wrap gap-2 chips-lg profile-hero-chips">
+            <CopyCodeChip code={user.membership_code} />
             <span className="role-chip">{user.stage.name}</span>
             <RoleChip role={user.role} />
             <StatusBadge status={user.is_active ? 'active' : 'revoked'} />

@@ -36,3 +36,6 @@ Thumbs.db
 
 # WordPress SSO plugin (distributed separately, not part of this app)
 /wordpress/
+
+# Local MCP server config
+/.mcp.json

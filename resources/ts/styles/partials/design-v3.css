@@ -17,6 +17,7 @@
     --ava-secondary-dark: #325650;
     --ava-tertiary: #e0ebe7;
     --ava-gold: #9a845a;
+    --ava-gold-text: #78653d; /* gold as text: 4.6:1 or better on every light surface */
 
     --ava-bg: #f2f4f0;
     --ava-surface: #fbfbf9;
@@ -49,6 +50,7 @@ html[data-theme="dark"] {
     --ava-secondary-dark: #9cc4ba;
     --ava-tertiary: #223430;
     --ava-gold: #c2aa78;
+    --ava-gold-text: #c2aa78;
 
     --ava-bg: #131817;
     --ava-surface: #1b2120;

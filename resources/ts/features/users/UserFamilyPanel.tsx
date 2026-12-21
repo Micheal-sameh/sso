@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import AvatarInitials from '@/shared/ui/AvatarInitials'
 import EmptyCard from '@/shared/ui/EmptyCard'
 import SectionHeader from '@/shared/ui/SectionHeader'
 import type { User } from '@/types'
@@ -61,8 +62,9 @@ function FamilyMembers({ user }: { user: User }) {
         <div className="ava-card">
             <ul className="list-group list-group-flush">
                 {members.map((member) => (
-                    <li key={member.id} className="list-group-item d-flex justify-content-between align-items-center p-3 gap-3">
-                        <a href={`/admin/users/${member.id}`} className="fw-semibold">
+                    <li key={member.id} className="list-group-item list-row position-relative">
+                        <AvatarInitials name={member.name} size={38} />
+                        <a href={`/admin/users/${member.id}`} className="fw-semibold stretched-link text-decoration-none text-truncate flex-grow-1">
                             {member.name}
                         </a>
                         <span className="role-chip">{t(`familyShow.${member.role}`)}</span>

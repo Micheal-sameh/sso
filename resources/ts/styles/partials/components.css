@@ -370,11 +370,11 @@ code {
 
 /* ---------- Figma theme accents ---------- */
 
-.text-ava-gold { color: var(--ava-gold); }
+.text-ava-gold { color: var(--ava-gold-text); }
 .eyebrow {
     display: block;
     margin-bottom: 4px;
-    color: var(--ava-gold);
+    color: var(--ava-gold-text);
     font-size: 0.625rem;
     font-weight: 800;
     letter-spacing: 0.14em;

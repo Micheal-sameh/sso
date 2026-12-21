@@ -193,7 +193,7 @@ html[data-theme="dark"] .sidebar-link.active {
     background: #d8c496;
 }
 [dir="rtl"] .sidebar-link.active::before { border-radius: 3px 0 0 3px; }
-.sidebar-group-header { color: rgba(234, 242, 239, 0.45); }
+.sidebar-group-header { color: rgba(234, 242, 239, 0.62); }
 .sidebar-group-header:hover { color: rgba(234, 242, 239, 0.8); }
 .sidebar-main .border-top { border-color: rgba(255, 255, 255, 0.08) !important; }
 
@@ -224,7 +224,7 @@ html[data-theme="dark"] .sidebar-link.active {
 .page-header .eyebrow {
     display: block;
     margin-bottom: 6px;
-    color: var(--ava-gold);
+    color: var(--ava-gold-text);
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -287,7 +287,7 @@ html[data-theme="dark"] .sidebar-link.active {
 
 /* ---------- Account & My Apps ---------- */
 
-.section-heading .eyebrow { display: block; margin-bottom: 4px; color: var(--ava-gold); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.section-heading .eyebrow { display: block; margin-bottom: 4px; color: var(--ava-gold-text); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .section-heading h3, .section-heading h2 { letter-spacing: -0.03em; font-size: clamp(1.35rem, 2.2vw, 1.7rem); }
 .panel, .feature-card { box-shadow: none; border-radius: 16px; }
 
@@ -351,7 +351,7 @@ html[data-theme="dark"] .sidebar-link.active {
     .profile-hero > .p-4 { align-items: flex-start !important; }
     .profile-hero > .p-4 > .min-w-0 { padding-top: 14px; }
 }
-.profile-hero .eyebrow { color: var(--ava-gold); font-weight: 700; letter-spacing: 0.14em; }
+.profile-hero .eyebrow { color: var(--ava-gold-text); font-weight: 700; letter-spacing: 0.14em; }
 .profile-hero h4 { font-size: 1.5rem; letter-spacing: -0.03em; }
 
 /* ---------- OAuth consent ---------- */
@@ -384,7 +384,7 @@ html[data-theme="dark"] .sidebar-link.active {
 .auth-card-wide h4 { font-size: clamp(1.25rem, 2.4vw, 1.5rem); letter-spacing: -0.03em; line-height: 1.25; }
 
 .user-summary { border-radius: 14px; background: var(--ava-surface-2); border-color: transparent; }
-.user-summary-code { color: var(--ava-gold); letter-spacing: 0.12em; }
+.user-summary-code { color: var(--ava-gold-text); letter-spacing: 0.12em; }
 
 /* Permissions read as one list inside a single rounded box. */
 .consent-permissions { border: 1px solid var(--ava-border); border-radius: 14px; background: var(--ava-surface); overflow: hidden; }
@@ -511,6 +511,38 @@ html[data-theme="dark"] .scope-chip { color: var(--ava-text); }
 
 /* Role chip for secretaries: the light-theme teal is too dim on dark surfaces. */
 html[data-theme="dark"] .role-chip-secretary { color: #5eead4; background: rgba(94, 234, 212, 0.12); }
+
+/* ---------- Admin user detail: profile header facts and list rows ---------- */
+
+/* Contact facts: icon, then value; wraps into columns instead of one long line. */
+.profile-facts { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, max-content)); gap: 8px 28px; }
+.profile-fact { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 0.9375rem; color: var(--ava-text); overflow-wrap: anywhere; }
+.profile-fact > i { flex: 0 0 auto; width: 18px; text-align: center; color: var(--ava-muted); }
+.profile-fact > i.text-success { color: var(--ava-success) !important; }
+.profile-fact a { color: inherit; text-decoration: none; border-radius: 4px; }
+.profile-fact a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.profile-fact a:focus-visible { outline: 2px solid var(--ava-secondary); outline-offset: 2px; }
+.profile-hero-chips { padding-top: 16px; border-top: 1px solid var(--ava-border); }
+
+/* One row pattern for people, passkeys and the like: leading visual, text, trailing control. */
+.list-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px !important; }
+.list-row:has(a.stretched-link:hover) { background: color-mix(in srgb, var(--ava-tertiary) 45%, transparent); }
+.list-row:has(a.stretched-link:focus-visible) { outline: 2px solid var(--ava-secondary); outline-offset: -2px; }
+.icon-tile-sm { width: 36px; height: 36px; border-radius: 11px; font-size: 1rem; }
+
+/* Touch screens: keep row buttons at a comfortable target size. */
+@media (pointer: coarse) {
+    .action-row-buttons .btn, .list-row .btn { min-height: 40px; }
+}
+
+/* Membership code chip with its copy button inside, at the trailing edge. */
+.code-copy { display: inline-flex; align-items: center; gap: 10px; padding-inline-end: 6px; }
+.code-copy-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ava-secondary-dark); font-size: 0.9rem; cursor: pointer; transition: background-color 0.12s ease; }
+html[data-theme="dark"] .code-copy-btn { color: var(--ava-text); }
+.code-copy-btn:hover { background: var(--ava-tertiary); }
+.code-copy-btn:focus-visible { outline: 2px solid var(--ava-secondary); outline-offset: 1px; }
+.code-copy-btn.is-copied { color: var(--ava-success); }
+@media (pointer: coarse) { .code-copy-btn { width: 34px; height: 34px; } }
 
 /* The theme/language buttons pin to the page corner, not to the form card (which is positioned and would trap them). */
 @media (min-width: 992px) {

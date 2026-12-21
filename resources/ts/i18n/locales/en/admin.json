@@ -348,6 +348,7 @@
     "profilePicture": "Profile Picture",
     "profilePictureHelp": "One-time upload link, no login required.",
     "emailUser": "Email {{name}}",
+    "copyMembershipCode": "Copy membership code",
     "whatsappUser": "WhatsApp {{name}}",
     "loggedInApps": "Logged-In Apps",
     "forceLogoutAll": "Force Logout All",

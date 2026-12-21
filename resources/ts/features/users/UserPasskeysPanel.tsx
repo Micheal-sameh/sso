@@ -29,8 +29,11 @@ export default function UserPasskeysPanel({ userId, passkeys }: UserPasskeysPane
                 ) : (
                     <ul className="list-group list-group-flush">
                         {passkeys.map((passkey) => (
-                            <li key={passkey.id} className="list-group-item d-flex justify-content-between align-items-center p-3 gap-2">
-                                <div className="min-w-0">
+                            <li key={passkey.id} className="list-group-item list-row">
+                                <div className="icon-tile icon-tile-sm flex-shrink-0">
+                                    <i className="bi bi-fingerprint" aria-hidden="true" />
+                                </div>
+                                <div className="min-w-0 flex-grow-1">
                                     <div className="fw-semibold text-truncate">{passkey.name}</div>
                                     <div className="text-ava-muted text-tiny">
                                         {passkey.last_used_at

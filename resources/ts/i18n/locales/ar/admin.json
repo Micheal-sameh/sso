@@ -352,6 +352,7 @@
     "profilePicture": "صورة الملف الشخصي",
     "profilePictureHelp": "رابط رفع لمرة واحدة، لا يتطلب تسجيل دخول.",
     "emailUser": "مراسلة {{name}} عبر البريد",
+    "copyMembershipCode": "نسخ رمز العضوية",
     "whatsappUser": "مراسلة {{name}} عبر واتساب",
     "loggedInApps": "التطبيقات المسجّل الدخول إليها",
     "forceLogoutAll": "تسجيل الخروج من الكل",
