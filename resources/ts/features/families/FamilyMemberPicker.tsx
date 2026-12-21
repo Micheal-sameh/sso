@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import AvatarInitials from '@/shared/ui/AvatarInitials'
 import { assignableUsers } from '@/lib/familyCode'
 import type { FamilyMemberOption } from '@/types'
 
@@ -20,24 +21,31 @@ export default function FamilyMemberPicker({ users, familyBase, onPick }: Family
             {familyBase !== undefined && (
                 <p className="text-ava-muted text-tiny mb-2">{t('familyShow.restrictedToCode', { base: familyBase })}</p>
             )}
-            <input
-                type="text"
-                className="form-control mb-2"
-                placeholder={t('familyShow.searchPlaceholder')}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-            />
-            <div className="permission-list scroll-picker">
+            <div className="search-field mb-2">
+                <i className="bi bi-search" aria-hidden="true" />
+                <input
+                    type="search"
+                    className="form-control"
+                    placeholder={t('familyShow.searchPlaceholder')}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+            </div>
+            <div className="permission-list scroll-picker picker-list">
                 <div className="list-group">
                     {filteredUsers.map((u) => (
                         <button
                             key={u.id}
                             type="button"
-                            className="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                            className="list-group-item list-group-item-action list-row"
                             onClick={() => onPick(u.id)}
                         >
-                            {u.name}
-                            <span className="text-ava-muted text-tiny ms-1">{u.email}</span>
+                            <AvatarInitials name={u.name} size={32} />
+                            <span className="min-w-0 flex-grow-1 text-start">
+                                <span className="d-block fw-semibold text-truncate">{u.name}</span>
+                                {u.email && <span className="d-block text-ava-muted text-tiny text-truncate">{u.email}</span>}
+                            </span>
+                            <i className="bi bi-plus-lg text-ava-muted" aria-hidden="true" />
                         </button>
                     ))}
                 </div>

@@ -664,3 +664,7 @@ html[data-theme="dark"] .btn-wish:hover, html[data-theme="dark"] .btn-wish:focus
 .modal-dialog-scrollable .modal-content { max-height: calc(100dvh - 2rem); }
 /* The form sits between .modal-content and its body: make it the flex column so only the body scrolls. */
 .modal-dialog-scrollable .modal-content > form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow: hidden; }
+
+/* Pick-a-person lists (family members): tighter rows than page lists. */
+.picker-list .list-row { padding: 8px 12px !important; gap: 12px; }
+.picker-list .list-group-item-action:hover i.bi-plus-lg { color: var(--ava-secondary) !important; }

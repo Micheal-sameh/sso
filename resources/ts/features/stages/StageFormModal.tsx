@@ -18,7 +18,9 @@ export default function StageFormModal({ crud }: { crud: CrudModal<Stage, StageF
             <FormField label={t('stages.modal.code')} htmlFor="code" error={form.errors.code}>
                 <input
                     id="code"
-                    className="form-control"
+                    className="form-control font-monospace"
+                    autoComplete="off"
+                    spellCheck={false}
                     placeholder={t('stages.modal.codePlaceholder')}
                     value={form.data.code}
                     onChange={(e) => form.setData('code', e.target.value)}
