@@ -153,7 +153,7 @@ class ClientSharedClaimsTest extends MysqlFeatureTestCase
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
         // Chose name, stage and services; an internal app is also always sent its phone number and membership code.
-        $this->assertEqualsCanonicalizing(['sub', 'name', 'phone_number', 'membership_code', 'stage', 'services'], array_keys($data));
+        $this->assertEqualsCanonicalizing(['sub', 'aud', 'name', 'phone_number', 'membership_code', 'stage', 'services'], array_keys($data));
         $this->assertCount(1, $data['services']);
     }
 
@@ -166,7 +166,7 @@ class ClientSharedClaimsTest extends MysqlFeatureTestCase
 
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
-        $this->assertEqualsCanonicalizing(['sub', 'name'], array_keys($data));
+        $this->assertEqualsCanonicalizing(['sub', 'aud', 'name'], array_keys($data));
     }
 
     public function test_a_choice_can_hold_a_third_party_app_below_what_the_user_consented_to(): void
@@ -177,7 +177,19 @@ class ClientSharedClaimsTest extends MysqlFeatureTestCase
 
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
-        $this->assertEqualsCanonicalizing(['sub', 'name'], array_keys($data));
+        $this->assertEqualsCanonicalizing(['sub', 'aud', 'name'], array_keys($data));
+    }
+
+    public function test_userinfo_names_the_client_the_token_was_issued_to_whatever_the_app_chose_to_receive(): void
+    {
+        $user = $this->userWithAffiliations();
+
+        foreach ([['shared_claims' => ['name']], ['is_internal' => true]] as $meta) {
+            $client = $this->app($meta);
+            Passport::actingAs($user, ['openid'], 'api', $client);
+
+            $this->getJson('/api/userinfo')->assertOk()->assertJsonPath('data.aud', (string) $client->getKey());
+        }
     }
 
     public function test_user_updated_notifications_follow_each_apps_choice(): void

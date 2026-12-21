@@ -256,7 +256,7 @@ class AuditFixesTest extends TestCase
 
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
-        $this->assertSame(['sub'], array_keys($data));
+        $this->assertSame(['sub', 'aud'], array_keys($data));
         $this->assertSame($user->uuid, $data['sub']);
     }
 
@@ -269,7 +269,7 @@ class AuditFixesTest extends TestCase
 
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
-        $this->assertEqualsCanonicalizing(['sub', 'email'], array_keys($data));
+        $this->assertEqualsCanonicalizing(['sub', 'aud', 'email'], array_keys($data));
         foreach (['phone_number', 'birthdate', 'membership_code', 'groups', 'stage', 'is_admin', 'mfa_enabled', 'role'] as $claim) {
             $this->assertArrayNotHasKey($claim, $data);
         }
@@ -282,7 +282,7 @@ class AuditFixesTest extends TestCase
 
         $data = $this->getJson('/api/userinfo')->assertOk()->json('data');
 
-        $this->assertEqualsCanonicalizing(['sub', 'membership_code'], array_keys($data));
+        $this->assertEqualsCanonicalizing(['sub', 'aud', 'membership_code'], array_keys($data));
         $this->assertSame($user->membership_code, $data['membership_code']);
     }
 
@@ -295,7 +295,7 @@ class AuditFixesTest extends TestCase
 
         // No consent screen, so no scope is needed; an internal app that was never
         // configured gets name, phone number and membership code (see UserClaim::defaults()).
-        $this->assertEqualsCanonicalizing(['sub', 'name', 'phone_number', 'membership_code'], array_keys($data));
+        $this->assertEqualsCanonicalizing(['sub', 'aud', 'name', 'phone_number', 'membership_code'], array_keys($data));
         $this->assertSame('01001234567', $data['phone_number']);
     }
 
