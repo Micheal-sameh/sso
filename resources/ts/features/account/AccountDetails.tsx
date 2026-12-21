@@ -6,11 +6,12 @@ interface DetailRow {
     icon: string
     label: string
     value: string
-    mono?: boolean
+    /** Unset values are shown muted. */
+    muted?: boolean
 }
 
-/** The profile facts shown on the account page, in display order. */
-function useDetailRows(user: User): DetailRow[] {
+/** The profile facts, in two groups: who the person is, and the state of the account. */
+function useDetailGroups(user: User): { id: string; title: string; rows: DetailRow[] }[] {
     const { t } = useTranslation('account')
     const notSet = t('profile.notSet')
     const unknown = t('profile.unknown')
@@ -21,59 +22,65 @@ function useDetailRows(user: User): DetailRow[] {
     const emailVerified = verifiedAt
         ? (/^\d{4}-\d{2}-\d{2}/.test(verifiedAt) ? formatDateDMY(verifiedAt.slice(0, 10)) : verifiedAt) ?? t('profile.verified')
         : t('profile.notVerified')
+    const optional = (icon: string, label: string, value: string | null | undefined): DetailRow => ({ icon, label, value: value || notSet, muted: !value })
 
     return [
-        { icon: 'bi-credit-card-2-front', label: t('profile.membershipCode'), value: user.membership_code, mono: true },
-        { icon: 'bi-telephone', label: t('profile.phone'), value: user.phone ?? notSet },
-        { icon: 'bi-envelope', label: t('profile.email'), value: user.email ?? notSet },
-        { icon: 'bi-cake2', label: t('profile.dateOfBirth'), value: formatDateDMY(user.date_of_birth) ?? notSet },
-        ...ageRows,
-        { icon: 'bi-signpost-split', label: t('profile.stage'), value: user.stage.name },
         {
-            icon: 'bi-collection',
-            label: t('profile.groups'),
-            value: user.groups.length > 0 ? user.groups.map((g) => g.name).join(', ') : t('profile.none'),
+            id: 'personal',
+            title: t('profile.personal'),
+            rows: [
+                optional('bi-telephone', t('profile.phone'), user.phone),
+                optional('bi-envelope', t('profile.email'), user.email),
+                optional('bi-cake2', t('profile.dateOfBirth'), formatDateDMY(user.date_of_birth)),
+                ...ageRows,
+                { icon: 'bi-signpost-split', label: t('profile.stage'), value: user.stage.name },
+                {
+                    icon: 'bi-collection',
+                    label: t('profile.groups'),
+                    value: user.groups.length > 0 ? user.groups.map((g) => g.name).join(', ') : t('profile.none'),
+                    muted: user.groups.length === 0,
+                },
+            ],
         },
-        { icon: 'bi-patch-check', label: t('profile.emailVerified'), value: emailVerified },
         {
-            icon: 'bi-shield-lock',
-            label: t('profile.twoFactorAuthentication'),
-            value: user.mfa_enabled ? t('profile.enabled') : t('profile.disabled'),
+            id: 'account',
+            title: t('profile.accountSection'),
+            rows: [
+                { icon: 'bi-patch-check', label: t('profile.emailVerified'), value: emailVerified, muted: !verifiedAt },
+                { icon: 'bi-shield-lock', label: t('profile.twoFactorAuthentication'), value: user.mfa_enabled ? t('profile.enabled') : t('profile.disabled'), muted: !user.mfa_enabled },
+                { icon: 'bi-calendar-plus', label: t('profile.accountCreated'), value: user.created_at ?? unknown },
+                { icon: 'bi-clock-history', label: t('profile.lastUpdated'), value: user.updated_at ?? unknown },
+            ],
         },
-        { icon: 'bi-calendar-plus', label: t('profile.accountCreated'), value: user.created_at ?? unknown },
-        { icon: 'bi-clock-history', label: t('profile.lastUpdated'), value: user.updated_at ?? unknown },
     ]
 }
 
-/** The account details card: the profile facts split over two columns. */
+/** The account details: a card per group, each fact with an icon tile. */
 export default function AccountDetails({ user }: { user: User }) {
-    const detailRows = useDetailRows(user)
-    const midpoint = Math.ceil(detailRows.length / 2)
+    const groups = useDetailGroups(user)
 
     return (
-        <div className="ava-card h-100">
-            <div className="row g-0">
-                <div className="col-md-6 border-end">
-                    <ul className="list-group list-group-flush">{detailRows.slice(0, midpoint).map(renderDetailRow)}</ul>
-                </div>
-                <div className="col-md-6">
-                    <ul className="list-group list-group-flush">{detailRows.slice(midpoint).map(renderDetailRow)}</ul>
-                </div>
-            </div>
+        <div className="d-flex flex-column gap-4">
+            {groups.map((group) => (
+                <section key={group.id} aria-labelledby={`details-${group.id}`}>
+                    <h2 id={`details-${group.id}`} className="section-head-title mb-3">
+                        {group.title}
+                    </h2>
+                    <div className="ava-card info-card">
+                        <dl className="info-grid info-grid-2">
+                            {group.rows.map((row) => (
+                                <div key={row.label} className="info-item">
+                                    <i className={`bi ${row.icon} info-icon`} aria-hidden="true" />
+                                    <div className="min-w-0">
+                                        <dt>{row.label}</dt>
+                                        <dd className={row.muted ? 'text-ava-muted fw-normal' : undefined}>{row.value}</dd>
+                                    </div>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
+                </section>
+            ))}
         </div>
-    )
-}
-
-function renderDetailRow(row: DetailRow) {
-    return (
-        <li key={row.label} className="list-group-item d-flex align-items-center gap-3 p-3">
-            <div className="icon-tile text-ava-primary flex-shrink-0">
-                <i className={`bi ${row.icon}`} />
-            </div>
-            <div className="min-w-0">
-                <div className="record-card-label mb-1">{row.label}</div>
-                <div className={row.mono ? 'code-chip text-uppercase' : 'fw-semibold text-break'}>{row.value}</div>
-            </div>
-        </li>
     )
 }

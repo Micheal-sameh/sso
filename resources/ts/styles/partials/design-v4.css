@@ -834,7 +834,7 @@ html[data-theme="dark"] .admin-badge { color: var(--ava-gold-text, #d8c496); }
 .profile-tab.is-active { color: var(--ava-brand-deep); border-bottom-color: var(--ava-brand-deep); }
 .profile-tab:focus-visible { outline: 2px solid var(--ava-brand-deep); outline-offset: -2px; border-radius: 8px; }
 [data-bs-theme="dark"] .profile-tab.is-active { color: var(--ava-gold-text); border-bottom-color: var(--ava-gold-text); }
-.profile-hero { margin-bottom: 0 !important; }
+.profile-hero:has(+ .profile-tabs) { margin-bottom: 0 !important; }
 .profile-tabs { margin-top: 20px; }
 @media (min-width: 1200px) { #user-panel-access { columns: 1; } }
 #user-panel-access > section + section { margin-top: 24px; }
@@ -879,3 +879,10 @@ html[data-theme="dark"] .info-icon { color: var(--ava-text); }
 .hero-stat { min-width: 0; padding: 10px 16px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px); text-align: start; }
 .hero-stat dt { justify-content: flex-start; color: rgba(255, 255, 255, 0.78); }
 .hero-stat dd, html[data-theme="dark"] .hero-stat dd { color: #fff; font-size: 1.4rem; }
+
+/* ---------- Account page ---------- */
+.info-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (max-width: 575.98px) { .info-grid-2 { grid-template-columns: minmax(0, 1fr) !important; } }
+.profile-hero-action { align-self: flex-start; padding-top: 14px; }
+@media (max-width: 575.98px) { .profile-hero-action { padding-top: 0; } }
+.info-grid-2 > .info-item:last-child:nth-child(odd) { grid-column: 1 / -1; }

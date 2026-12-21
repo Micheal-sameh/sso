@@ -23,6 +23,8 @@
     "requiresDataUpdate": "Your account needs updated information before you can sign in to other Ava Rewase apps. Contact an administrator to update your details.",
     "happyBirthday": "Happy Birthday, {{name}}!",
     "accountDetails": "Account Details",
+    "personal": "Personal",
+    "accountSection": "Account",
     "changePassword": "Change Password",
     "managedByChurchSecretary": "Your profile details and photo are managed by a Church Secretary. Please visit them to update.",
     "close": "Close",

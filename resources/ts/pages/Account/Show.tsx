@@ -17,19 +17,17 @@ export default function Show({ user, connectedApps }: ShowProps) {
         <AppLayout title={t('profile.title')}>
             <ProfileNotices user={user} />
 
-            <ProfileHeaderCard user={user} />
+            <ProfileHeaderCard
+                user={user}
+                action={
+                    <button type="button" className="btn btn-outline-primary btn-sm text-nowrap" onClick={passwordModal.open}>
+                        <i className="bi bi-shield-lock me-1" />
+                        {t('profile.changePassword')}
+                    </button>
+                }
+            />
 
-            <div className="section-heading">
-                <div>
-                    <span className="eyebrow">{t('profile.membershipCode')}</span>
-                    <h5 className="mb-0">{t('profile.accountDetails')}</h5>
-                </div>
-                <button type="button" className="btn btn-outline-primary btn-sm" onClick={passwordModal.open}>
-                    <i className="bi bi-shield-lock me-1" />
-                    {t('profile.changePassword')}
-                </button>
-            </div>
-            <div className="row g-3">
+            <div className="row g-4">
                 <div className="col-lg-8">
                     <AccountDetails user={user} />
                 </div>

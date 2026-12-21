@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import RoleChip from '@/shared/ui/RoleChip'
 import StatusBadge from '@/shared/ui/StatusBadge'
@@ -30,16 +31,17 @@ export function ProfileNotices({ user }: { user: User }) {
 }
 
 /** Photo, membership code, name, role, status and groups. */
-export default function ProfileHeaderCard({ user }: { user: User }) {
+export default function ProfileHeaderCard({ user, action }: { user: User; action?: ReactNode }) {
     return (
         <div className="ava-card profile-hero mb-4">
             <div className="card-accent card-accent-primary" />
             <div className="p-4 d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-                <UserAvatar name={user.name} src={user.avatar} size={72} alt={user.name} className="rounded-circle object-fit-cover profile-hero-avatar" />
-                <div className="min-w-0">
-                    <span className="eyebrow">{user.membership_code.toUpperCase()}</span>
-                    <h4 className="mb-2">{user.name}</h4>
-                    <div className="d-flex flex-wrap gap-2">
+                <UserAvatar name={user.name} src={user.avatar} size={96} alt={user.name} className="rounded-circle object-fit-cover profile-hero-avatar" />
+                <div className="min-w-0 flex-grow-1">
+                    <h3 className="mb-2">{user.name}</h3>
+                    <div className="d-flex flex-wrap gap-2 align-items-center">
+                        <span className="code-chip text-uppercase">{user.membership_code}</span>
+                        <span className="role-chip">{user.stage.name}</span>
                         <RoleChip role={user.role} />
                         <StatusBadge status={user.is_active ? 'active' : 'revoked'} />
                         {user.groups.map((group) => (
@@ -49,6 +51,7 @@ export default function ProfileHeaderCard({ user }: { user: User }) {
                         ))}
                     </div>
                 </div>
+                {action && <div className="profile-hero-action">{action}</div>}
             </div>
         </div>
     )
