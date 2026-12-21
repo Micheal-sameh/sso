@@ -3,12 +3,12 @@ interface AddButtonProps {
     onClick: () => void
 }
 
-/** The "+" button in an admin page header; the label is hidden on the smallest screens. */
+/** The "+" button in an admin page header; on phones it floats bottom-corner as a round "+" so it stays reachable while scrolling. */
 export default function AddButton({ label, onClick }: AddButtonProps) {
     return (
-        <button type="button" className="btn btn-primary btn-sm" onClick={onClick}>
+        <button type="button" className="btn btn-primary btn-sm add-fab" aria-label={label} onClick={onClick}>
             <i className="bi bi-plus-lg" />
-            <span className="d-none d-sm-inline ms-1">{label}</span>
+            <span className="add-fab-label ms-1">{label}</span>
         </button>
     )
 }
