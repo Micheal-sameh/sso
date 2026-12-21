@@ -68,6 +68,19 @@ if [ ! -L public/storage ]; then
     php artisan storage:link || echo "WARNING: public/storage link missing; run storage:link on the host."
 fi
 
+# The classmap in the persistent vendor/ volume is authoritative, so classes
+# added to app/ since it was generated are invisible to the autoloader. The
+# lock-hash check above doesn't catch that (composer.lock didn't change), so
+# regenerate it, but only when needed: some PHP file under app/ or database/
+# is newer than the classmap (a new or edited class since it was generated).
+CLASSMAP="vendor/composer/autoload_classmap.php"
+if [ ! -f "$CLASSMAP" ] || [ -n "$(find app database -name '*.php' -newer "$CLASSMAP" -print -quit 2>/dev/null)" ]; then
+    echo "Application classes changed since the classmap was built, running composer dump-autoload..."
+    composer dump-autoload --optimize --no-dev --no-interaction
+else
+    echo "Autoload classmap is up to date, skipping dump-autoload."
+fi
+
 # Rebuild config/route/view/event caches for this release (clearing first so a
 # stale cache from a previous image never survives a deploy).
 php artisan optimize:clear
