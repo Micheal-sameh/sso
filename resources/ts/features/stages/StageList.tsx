@@ -26,11 +26,20 @@ export function StageTable({ stages, onEdit, onDelete }: StageListProps) {
         >
             {stages.map((stage) => (
                 <tr key={stage.id}>
-                    <td className="fw-semibold">{stage.name}</td>
+                    <td>
+                        <div className="d-flex align-items-center gap-3">
+                            <span className="icon-tile icon-tile-sm" aria-hidden="true">
+                                <i className="bi bi-signpost-split" />
+                            </span>
+                            <span className="fw-semibold">{stage.name}</span>
+                        </div>
+                    </td>
                     <td>
                         <span className="code-chip">{stage.code}</span>
                     </td>
-                    <td className="text-ava-muted">{stage.users_count ?? 0}</td>
+                    <td>
+                        <span className="role-chip">{stage.users_count ?? 0}</span>
+                    </td>
                     <td className="text-end">
                         <ActionMenu
                             items={[

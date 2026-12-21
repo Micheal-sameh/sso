@@ -238,6 +238,7 @@
     "confirmDelete": "Delete the \"{{name}}\" stage?"
   },
   "tokens": {
+    "empty": "No tokens have been issued yet.",
     "title": "Tokens",
     "table": {
       "user": "User",

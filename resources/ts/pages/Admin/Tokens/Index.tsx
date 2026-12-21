@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useConfirmedDelete } from '@/lib/useConfirmedDelete'
 import AdminLayout from '@/shared/layouts/AdminLayout'
 import DataTable from '@/shared/ui/DataTable'
+import EmptyState from '@/shared/ui/EmptyState'
 import Pagination from '@/shared/ui/Pagination'
 import RecordCardRow from '@/shared/ui/RecordCardRow'
 import StatusBadge from '@/shared/ui/StatusBadge'
@@ -32,11 +33,12 @@ export default function Index({ tokens }: IndexProps) {
                     t('tokens.table.expires'),
                     t('table.status'),
                 ]}
+                footer={tokens.data.length === 0 && <EmptyState icon="bi-ticket-perforated" message={t('tokens.empty')} />}
             >
                 {tokens.data.map((token) => (
                     <tr key={token.id}>
                         <td>{token.user ? <UserCell user={token.user} /> : '—'}</td>
-                        <td>{token.client.name}</td>
+                        <td className="fw-semibold">{token.client.name}</td>
                         <td>
                             {token.scopes.map((scope) => (
                                 <span key={scope} className="scope-chip me-1">
@@ -44,12 +46,12 @@ export default function Index({ tokens }: IndexProps) {
                                 </span>
                             ))}
                         </td>
-                        <td>{token.created_at}</td>
-                        <td>{token.expires_at}</td>
+                        <td className="text-ava-muted text-nowrap">{token.created_at}</td>
+                        <td className="text-ava-muted text-nowrap">{token.expires_at}</td>
                         <td>
                             <StatusBadge status={token.revoked ? 'revoked' : 'active'} />
                         </td>
-                        <td>
+                        <td className="text-end">
                             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => revoke(token)}>
                                 {t('actions.revoke')}
                             </button>
@@ -96,6 +98,7 @@ export default function Index({ tokens }: IndexProps) {
                         </div>
                     </div>
                 ))}
+                {tokens.data.length === 0 && <div className="ava-card text-center text-ava-muted py-4">{t('tokens.empty')}</div>}
             </div>
 
             <div className="mt-3">

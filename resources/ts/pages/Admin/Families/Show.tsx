@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { FamilyMemberPicker, ChildMembers, FamilyRoleCard, ParentMember, useFamilyMembers } from '@/features/families'
 import SummaryCard from '@/shared/ui/SummaryCard'
 import AdminLayout from '@/shared/layouts/AdminLayout'
-import BackButton from '@/shared/ui/BackButton'
 import { familyCodeBase, familyMemberCount, type FamilyRole } from '@/lib/familyCode'
 import type { Family, FamilyMemberOption } from '@/types'
 
@@ -32,10 +31,13 @@ export default function Show({ family, users }: ShowProps) {
     return (
         <AdminLayout
             title={t('families.manageMembers')}
-            action={<BackButton href="/admin/families" label={t('familyShow.backToFamilies')} />}
+            back={{ href: '/admin/families', label: t('familyShow.backToFamilies') }}
         >
-            <SummaryCard bodyClassName="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
+            <SummaryCard bodyClassName="group-hero flex-wrap">
+                <span className="icon-tile group-hero-icon" aria-hidden="true">
+                    <i className="bi bi-house-heart" />
+                </span>
+                <div className="min-w-0 flex-grow-1">
                     <h3 className="mb-1">{family.display_name}</h3>
                     <span className="role-chip">{t('familyShow.memberCount', { count: memberCount })}</span>
                 </div>

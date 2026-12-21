@@ -43,9 +43,18 @@ export function FamilyTableRow({ family, onOpen, onRemove }: FamilyItemProps) {
 
     return (
         <tr className="cursor-pointer" {...rowLinkHost}>
-            <td className="fw-semibold">{family.father?.name ?? t('families.notSet')}</td>
+            <td className="fw-semibold">
+                <span className="d-flex align-items-center gap-3">
+                    <span className="icon-tile icon-tile-sm" aria-hidden="true">
+                        <i className="bi bi-house-heart" />
+                    </span>
+                    {family.father?.name ?? t('families.notSet')}
+                </span>
+            </td>
             <td className="text-ava-muted">{family.mother?.name ?? t('families.notSet')}</td>
-            <td className="text-ava-muted">{family.children?.length ?? 0}</td>
+            <td>
+                <span className="role-chip">{family.children?.length ?? 0}</span>
+            </td>
             <td className="text-nowrap" {...rowIgnore}>
                 <div className="d-flex align-items-center justify-content-end gap-2">
                     <ManageMembersButton family={family} onOpen={onOpen} />

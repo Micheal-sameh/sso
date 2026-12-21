@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import AvatarInitials from '@/shared/ui/AvatarInitials'
+import SectionHeader from '@/shared/ui/SectionHeader'
 import type { FamilyMemberSummary } from '@/types'
 
 interface FamilyRoleCardProps {
@@ -14,16 +16,20 @@ interface FamilyRoleCardProps {
 /** Card frame for one family role: heading with a change/add button, the members, then the picker when open. */
 export function FamilyRoleCard({ title, pickerToggle, className = '', picker, children }: FamilyRoleCardProps) {
     return (
-        <div className={`ava-card p-3 ${className}`.trim()}>
-            <div className="d-flex justify-content-between align-items-center mb-2">
-                <h5 className="mb-0">{title}</h5>
-                <button type="button" className="btn btn-sm btn-outline-primary" onClick={pickerToggle.onClick}>
-                    {pickerToggle.label}
-                </button>
+        <section className={className}>
+            <SectionHeader
+                title={title}
+                action={
+                    <button type="button" className="btn btn-sm btn-outline-primary" onClick={pickerToggle.onClick}>
+                        {pickerToggle.label}
+                    </button>
+                }
+            />
+            <div className="ava-card">
+                {children}
+                {picker && <div className="p-3 border-top">{picker}</div>}
             </div>
-            {children}
-            {picker}
-        </div>
+        </section>
     )
 }
 
@@ -36,15 +42,16 @@ export function ParentMember({ member, onRemove }: ParentMemberProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     if (!member) {
-        return <p className="text-ava-muted mb-0">{t('familyShow.notAssigned')}</p>
+        return <p className="empty-compact mb-0">{t('familyShow.notAssigned')}</p>
     }
 
     return (
-        <div className="d-flex justify-content-between align-items-center">
-            <a href={`/admin/users/${member.id}`} className="fw-semibold">
+        <div className="list-row position-relative">
+            <AvatarInitials name={member.name} size={38} />
+            <a href={`/admin/users/${member.id}`} className="fw-semibold stretched-link text-decoration-none text-truncate flex-grow-1">
                 {member.name}
             </a>
-            <button type="button" className="btn btn-sm btn-link text-danger" onClick={() => onRemove(member.id)}>
+            <button type="button" className="btn btn-sm btn-link text-danger position-relative" style={{ zIndex: 2 }} onClick={() => onRemove(member.id)}>
                 {t('actions.remove')}
             </button>
         </div>
@@ -60,15 +67,18 @@ export function ChildMembers({ members, onRemove }: ChildMembersProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     if (members.length === 0) {
-        return <p className="text-ava-muted mb-0">{t('familyShow.noChildren')}</p>
+        return <p className="empty-compact mb-0">{t('familyShow.noChildren')}</p>
     }
 
     return (
         <ul className="list-group list-group-flush">
             {members.map((child) => (
-                <li key={child.id} className="list-group-item d-flex justify-content-between align-items-center px-0">
-                    <a href={`/admin/users/${child.id}`}>{child.name}</a>
-                    <button type="button" className="btn btn-sm btn-link text-danger" onClick={() => onRemove(child.id)}>
+                <li key={child.id} className="list-group-item list-row position-relative">
+                    <AvatarInitials name={child.name} size={38} />
+                    <a href={`/admin/users/${child.id}`} className="stretched-link text-decoration-none text-truncate flex-grow-1">
+                        {child.name}
+                    </a>
+                    <button type="button" className="btn btn-sm btn-link text-danger position-relative" style={{ zIndex: 2 }} onClick={() => onRemove(child.id)}>
                         {t('actions.remove')}
                     </button>
                 </li>
