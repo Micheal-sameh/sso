@@ -31,18 +31,23 @@ export default function Welcome({ apps = [] }: { apps?: AccessibleApp[] }) {
 
     return (
         <PublicLayout>
-            <section className="container pt-4 pt-md-5 pb-4">
-                <HeroImage alt={t('welcome.heroTitle')} sizes="(min-width: 920px) 880px, 100vw" className="hero-image-md" />
-                <div className="d-flex gap-2 flex-wrap justify-content-center mt-3">
-                    {!user && (
-                        <Link href="/login" className="btn btn-primary">
-                            {t('welcome.signInToYourAccount')}
-                        </Link>
-                    )}
-                    <a href="#features" className="btn btn-outline-primary">
-                        {t('welcome.learnMore')}
-                    </a>
+            <section className="container home-hero pt-4 pt-lg-5 pb-4">
+                <div className="home-hero-copy">
+                    <span className="eyebrow">{t('welcome.eyebrow')}</span>
+                    <h1 className="home-hero-title">{t('welcome.heroTitle')}</h1>
+                    <p className="home-hero-text">{t('welcome.heroDescription')}</p>
+                    <div className="d-flex gap-2 flex-wrap">
+                        {!user && (
+                            <Link href="/login" className="btn btn-primary btn-lg">
+                                {t('welcome.signInToYourAccount')}
+                            </Link>
+                        )}
+                        <a href="#features" className={`btn btn-lg ${user ? 'btn-primary' : 'btn-outline-primary'}`}>
+                            {t('welcome.learnMore')}
+                        </a>
+                    </div>
                 </div>
+                <HeroImage alt={t('welcome.heroTitle')} sizes="(min-width: 992px) 560px, 100vw" className="home-hero-image" />
             </section>
 
             {user && (

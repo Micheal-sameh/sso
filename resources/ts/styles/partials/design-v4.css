@@ -668,3 +668,17 @@ html[data-theme="dark"] .btn-wish:hover, html[data-theme="dark"] .btn-wish:focus
 /* Pick-a-person lists (family members): tighter rows than page lists. */
 .picker-list .list-row { padding: 8px 12px !important; gap: 12px; }
 .picker-list .list-group-item-action:hover i.bi-plus-lg { color: var(--ava-secondary) !important; }
+
+/* ---------- Public pages: Welcome and About ---------- */
+.home-hero { display: grid; gap: 28px; align-items: center; }
+@media (min-width: 992px) { .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; padding-block: 48px 24px; } }
+.home-hero .eyebrow { display: block; margin-bottom: 12px; color: var(--ava-gold-text); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.home-hero-title { margin: 0 0 16px; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.home-hero-text { margin: 0 0 28px; max-width: 54ch; font-size: 1.0625rem; line-height: 1.6; color: var(--ava-muted); }
+.home-hero-image { display: block; width: 100%; height: auto; }
+
+.about-hero { margin-bottom: 40px; padding: clamp(28px, 5vw, 56px); border-radius: 24px; color: #fff; background: radial-gradient(120% 140% at 100% 0%, rgba(216, 196, 150, 0.16), transparent 55%), linear-gradient(145deg, var(--ava-brand-deep), var(--ava-brand-deeper)); }
+.about-hero .eyebrow { display: block; margin-bottom: 10px; color: #d8c496; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.about-hero-title { margin: 0 0 14px; font-size: clamp(1.75rem, 3.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; color: #fff; text-wrap: balance; }
+.about-hero-text { margin: 0; max-width: 62ch; font-size: 1.0625rem; line-height: 1.65; color: rgba(255, 255, 255, 0.78); }
+.about-cta { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }

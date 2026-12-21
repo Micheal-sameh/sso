@@ -20,9 +20,11 @@ export default function About() {
     return (
         <PublicLayout>
             <section className="container about-page py-4 py-md-5">
-                <span className="eyebrow">{t('about.eyebrow')}</span>
-                <h1 className="h2 mt-1 mb-3">{t('about.title')}</h1>
-                <p className="text-ava-muted lead mb-5">{t('about.intro')}</p>
+                <header className="about-hero">
+                    <span className="eyebrow">{t('about.eyebrow')}</span>
+                    <h1 className="about-hero-title">{t('about.title')}</h1>
+                    <p className="about-hero-text">{t('about.intro')}</p>
+                </header>
 
                 <div className="row g-3 mb-5">
                     {POINTS.map(({ key, icon }) => (
@@ -49,7 +51,7 @@ export default function About() {
                 <h2 className="h4 mb-2">{t('about.builtByTitle')}</h2>
                 <p className="text-ava-muted mb-5">{t('about.builtBy')}</p>
 
-                <div className="d-flex gap-2 flex-wrap">
+                <div className="about-cta">
                     {user ? (
                         <Link href="/" className="btn btn-primary">
                             {t('about.goHome')}
