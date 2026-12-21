@@ -826,3 +826,15 @@ html[data-theme="dark"] .admin-badge { color: var(--ava-gold-text, #d8c496); }
 .action-menu .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; font-weight: 500; }
 .action-menu .dropdown-item i { width: 18px; text-align: center; color: var(--ava-muted); }
 .action-menu .dropdown-item:disabled { opacity: 0.45; }
+
+/* ---------- User detail tabs ---------- */
+.profile-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--ava-border); overflow-x: auto; scrollbar-width: none; }
+.profile-tab { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ava-muted); font-weight: 600; white-space: nowrap; transition: color .15s, border-color .15s; }
+.profile-tab:hover { color: var(--ava-text); }
+.profile-tab.is-active { color: var(--ava-brand-deep); border-bottom-color: var(--ava-brand-deep); }
+.profile-tab:focus-visible { outline: 2px solid var(--ava-brand-deep); outline-offset: -2px; border-radius: 8px; }
+[data-bs-theme="dark"] .profile-tab.is-active { color: var(--ava-gold-text); border-bottom-color: var(--ava-gold-text); }
+.profile-hero { margin-bottom: 0 !important; }
+.profile-tabs { margin-top: 20px; }
+@media (min-width: 1200px) { #user-panel-access { columns: 1; } }
+#user-panel-access > section + section { margin-top: 24px; }

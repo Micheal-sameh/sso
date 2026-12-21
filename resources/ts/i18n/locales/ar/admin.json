@@ -351,6 +351,7 @@
     "editTitle": "تعديل المستخدم",
     "indexTitle": "المستخدمون",
     "showTitle": "تفاصيل المستخدم",
+    "tabs": { "label": "الأقسام", "overview": "نظرة عامة", "access": "الوصول", "security": "الأمان" },
     "createUser": "إنشاء مستخدم",
     "backToUser": "الرجوع إلى {{name}}",
     "form": {
