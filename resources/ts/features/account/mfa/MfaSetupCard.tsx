@@ -21,8 +21,8 @@ function QrCodePanel({ qrCodeSvg, secret, onCopySecret }: { qrCodeSvg?: string; 
     const { t } = useTranslation('account')
 
     return (
-        <div className="d-flex flex-column flex-sm-row gap-4 align-items-center align-items-sm-start bg-light rounded p-3 border">
-            {qrCodeSvg && <img src={qrCodeSrc(qrCodeSvg)} alt={t('mfa.scanQrCode')} width={200} height={200} />}
+        <div className="qr-panel">
+            {qrCodeSvg && <img className="qr-image" src={qrCodeSrc(qrCodeSvg)} alt={t('mfa.scanQrCode')} width={176} height={176} />}
             <div className="flex-grow-1 w-100">
                 <p className="small fw-semibold mb-1">{t('mfa.cantScan')}</p>
                 <p className="text-ava-muted small mb-2">{t('mfa.enterSetupKeyManually')}</p>
@@ -46,7 +46,7 @@ function ScanStep({ setup, qrCodeSvg, secret }: MfaSetupCardProps) {
     const { t } = useTranslation('account')
 
     return (
-        <div className="d-flex gap-3">
+        <div className="setup-step">
             <div className="step-badge step-badge-active">1</div>
             <div className="flex-grow-1">
                 <h6 className="mb-2">{t('mfa.scanQrCode')}</h6>
@@ -72,7 +72,7 @@ function VerifyStep({ setup }: { setup: MfaSetup }) {
     const { t } = useTranslation('account')
 
     return (
-        <div className="d-flex gap-3">
+        <div className="setup-step">
             <div className="step-badge step-badge-pending">2</div>
             <div className="flex-grow-1">
                 <h6 className="mb-2">{t('mfa.verifyConnection')}</h6>
@@ -94,7 +94,7 @@ export default function MfaSetupCard({ setup, qrCodeSvg, secret }: MfaSetupCardP
                 <p className="text-ava-muted small mb-0">{t('mfa.configureSubtitle')}</p>
             </div>
 
-            <div className="p-4 d-flex flex-column gap-4">
+            <div className="p-4 d-flex flex-column setup-steps">
                 <ScanStep setup={setup} qrCodeSvg={qrCodeSvg} secret={secret} />
                 {setup.step === 2 && <VerifyStep setup={setup} />}
             </div>

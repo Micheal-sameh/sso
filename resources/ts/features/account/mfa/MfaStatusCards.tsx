@@ -2,30 +2,34 @@ import { useTranslation } from 'react-i18next'
 import StatusBadge from '@/shared/ui/StatusBadge'
 import type { RecoveryCodesState } from './useMfa'
 
-export function MfaStatusCard({ enabled }: { enabled: boolean }) {
+/** The top of the security page: is the account protected, and by which methods. */
+export function MfaStatusCard({ enabled, passkeyCount }: { enabled: boolean; passkeyCount: number }) {
     const { t } = useTranslation('account')
 
     return (
-        <div className="ava-card">
-            <div className="card-accent card-accent-secondary" />
-            <div className="p-4">
-                <div className="d-flex align-items-center justify-content-between mb-3">
-                    <span className="fw-semibold">
-                        <i className="bi bi-patch-check-fill text-ava-secondary me-2" />
-                        {t('mfa.status')}
-                    </span>
-                    <StatusBadge status={enabled ? 'enabled' : 'disabled'} />
-                </div>
-                <p className="text-ava-muted small">{t('mfa.statusDescription')}</p>
-                <div className="d-flex align-items-start gap-2 bg-light rounded p-3 border">
-                    <i className="bi bi-phone text-ava-muted mt-1" />
-                    <div>
-                        <p className="fw-semibold small mb-1">{t('mfa.authenticatorApp')}</p>
-                        <p className="text-ava-muted small mb-0">{t('mfa.authenticatorAppHint')}</p>
-                    </div>
-                </div>
+        <section className={`ava-card security-overview ${enabled ? 'is-protected' : 'is-open'}`} aria-labelledby="security-overview-title">
+            <div className="security-overview-icon" aria-hidden="true">
+                <i className={`bi ${enabled ? 'bi-shield-fill-check' : 'bi-shield-exclamation'}`} />
             </div>
-        </div>
+            <div className="min-w-0 flex-grow-1">
+                <h2 id="security-overview-title" className="security-overview-title">
+                    {enabled ? t('mfa.protectedTitle') : t('mfa.unprotectedTitle')}
+                </h2>
+                <p className="text-ava-muted mb-0">{enabled ? t('mfa.protectedBody') : t('mfa.unprotectedBody')}</p>
+            </div>
+            <ul className="security-methods">
+                <li className={enabled ? 'is-on' : undefined}>
+                    <i className={`bi ${enabled ? 'bi-check-circle-fill' : 'bi-circle'}`} aria-hidden="true" />
+                    {t('mfa.authenticatorApp')}
+                    <StatusBadge status={enabled ? 'enabled' : 'disabled'} />
+                </li>
+                <li className={passkeyCount > 0 ? 'is-on' : undefined}>
+                    <i className={`bi ${passkeyCount > 0 ? 'bi-check-circle-fill' : 'bi-circle'}`} aria-hidden="true" />
+                    {t('passkeys.title')}
+                    <span className="text-ava-muted">{t('mfa.passkeyCount', { count: passkeyCount })}</span>
+                </li>
+            </ul>
+        </section>
     )
 }
 

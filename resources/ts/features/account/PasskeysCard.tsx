@@ -32,7 +32,7 @@ export default function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] 
     }
 
     return (
-        <div className="ava-card mb-4">
+        <div className="ava-card">
             <div className="card-accent card-accent-secondary" />
             <div className="p-4">
                 <h5 className="mb-2">
@@ -67,12 +67,17 @@ export default function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] 
                                     </form>
                                 ) : (
                                     <>
-                                        <div className="min-w-0">
-                                            <div className="fw-semibold text-truncate">{passkey.name}</div>
-                                            <div className="text-ava-muted text-tiny">
-                                                {passkey.last_used_at
-                                                    ? t('passkeys.lastUsed', { date: formatDate(passkey.last_used_at) })
-                                                    : t('passkeys.neverUsed')}
+                                        <div className="d-flex align-items-center gap-3 min-w-0">
+                                            <div className="icon-tile flex-shrink-0" aria-hidden="true">
+                                                <i className="bi bi-key" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="fw-semibold text-truncate">{passkey.name}</div>
+                                                <div className="text-ava-muted text-tiny">
+                                                    {passkey.last_used_at
+                                                        ? t('passkeys.lastUsed', { date: formatDate(passkey.last_used_at) })
+                                                        : t('passkeys.neverUsed')}
+                                                </div>
                                             </div>
                                         </div>
                                         <div className="d-flex gap-2">

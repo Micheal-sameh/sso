@@ -22,20 +22,14 @@ export default function Mfa({ mfa, qrCodeSvg, secret, recoveryCodes, passkeys }:
         <AppLayout title={t('mfa.title')}>
             <p className="text-ava-muted mb-4">{t('mfa.subtitle')}</p>
 
-            <div className="row g-4">
-                <div className="col-lg-4 d-flex flex-column gap-4">
-                    <MfaStatusCard enabled={Boolean(mfa?.is_enabled)} />
-                    {recoveryCodes && <RecoveryCodesCard codes={recoveryCodes} state={recovery} />}
-                </div>
+            <MfaStatusCard enabled={Boolean(mfa?.is_enabled)} passkeyCount={passkeys.length} />
 
-                <div className="col-lg-8">
-                    <PasskeysCard passkeys={passkeys} />
-
+            <div className="row g-4 mt-0">
+                <div className="col-lg-7">
                     {!mfa?.is_enabled && <MfaSetupCard setup={setup} qrCodeSvg={qrCodeSvg} secret={secret} />}
 
                     {mfa?.is_enabled && (
-                        <div className="ava-card">
-                            <div className="card-accent card-accent-primary" />
+                        <div className="ava-card danger-zone">
                             <div className="p-4">
                                 <h5 className="mb-2">{t('mfa.disableTitle')}</h5>
                                 <p className="text-ava-muted small mb-3">{t('mfa.disableSubtitle')}</p>
@@ -43,6 +37,11 @@ export default function Mfa({ mfa, qrCodeSvg, secret, recoveryCodes, passkeys }:
                             </div>
                         </div>
                     )}
+                </div>
+
+                <div className="col-lg-5 d-flex flex-column gap-4">
+                    <PasskeysCard passkeys={passkeys} />
+                    {recoveryCodes && <RecoveryCodesCard codes={recoveryCodes} state={recovery} />}
                 </div>
             </div>
         </AppLayout>

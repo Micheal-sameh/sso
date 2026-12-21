@@ -886,3 +886,30 @@ html[data-theme="dark"] .info-icon { color: var(--ava-text); }
 .profile-hero-action { align-self: flex-start; padding-top: 14px; }
 @media (max-width: 575.98px) { .profile-hero-action { padding-top: 0; } }
 .info-grid-2 > .info-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ---------- Security page ---------- */
+.security-overview { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 24px; margin-bottom: 24px; }
+.security-overview-icon { flex: 0 0 auto; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; font-size: 1.7rem; }
+.security-overview.is-protected { background: linear-gradient(135deg, color-mix(in srgb, var(--ava-success) 11%, var(--ava-surface)), var(--ava-surface) 70%); }
+.security-overview.is-protected .security-overview-icon { background: color-mix(in srgb, var(--ava-success) 16%, transparent); color: var(--ava-success); }
+.security-overview.is-open { background: linear-gradient(135deg, color-mix(in srgb, var(--ava-danger) 9%, var(--ava-surface)), var(--ava-surface) 70%); }
+.security-overview.is-open .security-overview-icon { background: color-mix(in srgb, var(--ava-danger) 14%, transparent); color: var(--ava-danger); }
+.security-overview-title { margin: 0 0 4px; font-size: 1.3rem; letter-spacing: -0.02em; }
+.security-methods { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 240px; }
+.security-methods li { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; color: var(--ava-muted); }
+.security-methods li.is-on { color: var(--ava-text); }
+.security-methods li.is-on > i { color: var(--ava-success); }
+.security-methods li > :last-child { margin-inline-start: auto; font-weight: 500; }
+@media (max-width: 767.98px) { .security-methods { width: 100%; } }
+
+.setup-steps { gap: 0; }
+.setup-step { position: relative; display: flex; gap: 16px; padding-bottom: 28px; }
+.setup-step:last-child { padding-bottom: 0; }
+.setup-step:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 15px; top: 36px; bottom: 4px; width: 2px; background: var(--ava-border); }
+.qr-panel { display: flex; flex-direction: column; flex-wrap: wrap; gap: 20px; align-items: center; padding: 18px; border: 1px solid var(--ava-border); border-radius: 16px; background: var(--ava-surface-2); }
+@media (min-width: 576px) { .qr-panel { flex-direction: row; align-items: flex-start; } }
+.qr-image { padding: 10px; border-radius: 12px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.qr-panel > .flex-grow-1 { min-width: 200px; }
+.danger-zone { border-color: color-mix(in srgb, var(--ava-danger) 30%, var(--ava-border)); }
+.danger-zone > .p-4 > h5 { color: var(--ava-danger); }
+.qr-panel > .w-100 { width: auto !important; flex: 1 1 220px; }
