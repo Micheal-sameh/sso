@@ -27,9 +27,15 @@ class ProfileController extends BaseController
             ->unique()
             ->values();
 
+        // The services the user is in and their role (servant or student) in each.
+        $services = $user->services()->orderBy('services.name')->get()
+            ->map(fn ($service) => ['id' => $service->id, 'name' => $service->name, 'role' => $service->pivot->role])
+            ->values();
+
         return $this->inertia('Account/Show', [
             'user' => UserDTO::fromModel($user)->toArray(),
             'connectedApps' => $connectedApps,
+            'services' => $services,
         ]);
     }
 }

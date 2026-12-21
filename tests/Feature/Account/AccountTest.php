@@ -3,6 +3,7 @@
 namespace Tests\Feature\Account;
 
 use App\Enums\UserRole;
+use App\Models\Service;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -32,6 +33,21 @@ class AccountTest extends MysqlFeatureTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Account/Show')
                 ->where('user.id', $user->id));
+    }
+
+    public function test_identity_page_lists_the_users_services_with_their_role(): void
+    {
+        $user = $this->actingAsRole(UserRole::User);
+        $service = Service::factory()->create(['name' => 'Prep']);
+        $user->services()->attach($service->id, ['role' => 'servant']);
+        Service::factory()->create();
+
+        $this->get(route('account.show'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('services', 1)
+                ->where('services.0.name', 'Prep')
+                ->where('services.0.role', 'servant'));
     }
 
     public function test_plain_user_is_signed_out_of_the_dashboard(): void

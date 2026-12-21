@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next'
-import { AccountDetails, ChangePasswordModal, ProfileHeaderCard, ProfileNotices, ConnectedAppsPanel, SecurityPanel } from '@/features/account'
+import { AccountDetails, ChangePasswordModal, ProfileHeaderCard, ProfileNotices, ConnectedAppsPanel, SecurityPanel, ServicesPanel } from '@/features/account'
 import { useDisclosure } from '@/lib/useDisclosure'
 import AppLayout from '@/shared/layouts/AppLayout'
+import type { AccountService } from '@/features/account'
 import type { User } from '@/types'
 
 interface ShowProps {
     user: User
     connectedApps: string[]
+    services: AccountService[]
 }
 
-export default function Show({ user, connectedApps }: ShowProps) {
+export default function Show({ user, connectedApps, services }: ShowProps) {
     const { t } = useTranslation('account')
     const passwordModal = useDisclosure()
 
@@ -34,6 +36,7 @@ export default function Show({ user, connectedApps }: ShowProps) {
 
                 <aside className="col-lg-4 d-flex flex-column gap-3">
                     <SecurityPanel mfaEnabled={user.mfa_enabled} />
+                    <ServicesPanel services={services} />
                     <ConnectedAppsPanel connectedApps={connectedApps} />
                 </aside>
             </div>

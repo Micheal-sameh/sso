@@ -58,3 +58,35 @@ export function ConnectedAppsPanel({ connectedApps }: { connectedApps: string[] 
         </section>
     )
 }
+
+export interface AccountService {
+    id: number
+    name: string
+    role: 'servant' | 'student'
+}
+
+/** The services the user is in, with their role in each. */
+export function ServicesPanel({ services }: { services: AccountService[] }) {
+    const { t } = useTranslation('account')
+
+    return (
+        <section className="panel">
+            <div className="status-row">
+                <h2 className="panel-title">{t('profile.services')}</h2>
+                <i className="bi bi-journal-bookmark text-ava-muted" aria-hidden="true" />
+            </div>
+            {services.length > 0 ? (
+                <ul className="list-unstyled mt-3 mb-0">
+                    {services.map((service) => (
+                        <li key={service.id} className="d-flex align-items-center justify-content-between gap-2 py-2 border-top">
+                            <span className="fw-semibold text-truncate">{service.name}</span>
+                            <span className="role-chip">{t(`profile.serviceRoles.${service.role}`)}</span>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="text-ava-muted small mt-3 mb-0">{t('profile.noServices')}</p>
+            )}
+        </section>
+    )
+}

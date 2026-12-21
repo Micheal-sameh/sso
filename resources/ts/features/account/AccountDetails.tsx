@@ -14,7 +14,6 @@ interface DetailRow {
 function useDetailGroups(user: User): { id: string; title: string; rows: DetailRow[] }[] {
     const { t } = useTranslation('account')
     const notSet = t('profile.notSet')
-    const unknown = t('profile.unknown')
     const age = calculateAge(user.date_of_birth)
     const ageRows = age !== null ? [{ icon: 'bi-hourglass-split', label: t('profile.age'), value: t('profile.ageYears', { count: age }) }] : []
     // The server may send an ISO date or an already formatted one ("04 Sep 2026, 15:47"); only reformat the first.
@@ -48,8 +47,6 @@ function useDetailGroups(user: User): { id: string; title: string; rows: DetailR
             rows: [
                 { icon: 'bi-patch-check', label: t('profile.emailVerified'), value: emailVerified, muted: !verifiedAt },
                 { icon: 'bi-shield-lock', label: t('profile.twoFactorAuthentication'), value: user.mfa_enabled ? t('profile.enabled') : t('profile.disabled'), muted: !user.mfa_enabled },
-                { icon: 'bi-calendar-plus', label: t('profile.accountCreated'), value: user.created_at ?? unknown },
-                { icon: 'bi-clock-history', label: t('profile.lastUpdated'), value: user.updated_at ?? unknown },
             ],
         },
     ]
