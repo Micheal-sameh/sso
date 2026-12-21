@@ -1126,3 +1126,108 @@ html[data-theme="dark"] .sidebar-link.active {
 [dir="rtl"] .topbar-actions .dropdown > .btn-link { padding: 4px 4px 4px 12px !important; }
 .topbar-actions .dropdown > .btn-link:hover { background: var(--ava-surface-2); }
 .topbar-actions .dropdown > .btn-link[aria-expanded="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ava-secondary) 25%, transparent); }
+
+/* ---------- Auth polish: brand lockup, elevated form card, passkey tile ---------- */
+@media (min-width: 992px) {
+    /* A second, softer ring set and a gold wash at the foot give the panel depth. */
+    .auth-brand::after {
+        content: "";
+        position: absolute;
+        inset-block-end: -220px;
+        inset-inline-start: -160px;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        background: repeating-radial-gradient(circle, transparent 0 46px, rgba(216, 196, 150, 0.07) 46px 47px);
+    }
+    .auth-brand-logo {
+        box-sizing: content-box;
+        padding: 14px 16px;
+        border-radius: 20px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 14px 30px -14px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(6px);
+    }
+    .auth-brand-sub { max-width: 34ch; }
+    .auth-brand-points { gap: 10px; }
+    .auth-brand-points li {
+        padding: 10px 14px 10px 10px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+        transition: background 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+    }
+    .auth-brand-points li:hover { background: rgba(255, 255, 255, 0.09); transform: translateX(3px); }
+    [dir="rtl"] .auth-brand-points li { padding: 10px 10px 10px 14px; }
+    [dir="rtl"] .auth-brand-points li:hover { transform: translateX(-3px); }
+    .auth-brand-points i { background: rgba(216, 196, 150, 0.16); box-shadow: 0 0 0 1px rgba(216, 196, 150, 0.22) inset; }
+
+    /* The form becomes a real card on a softly tinted page. */
+    .auth-main {
+        background:
+            radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--ava-gold) 10%, transparent), transparent 70%),
+            radial-gradient(50% 45% at 0% 100%, color-mix(in srgb, var(--ava-secondary) 9%, transparent), transparent 70%);
+    }
+    .auth-card .ava-card, .auth-card-wide .ava-card {
+        background: var(--ava-surface);
+        border: 1px solid var(--ava-border);
+        border-radius: 24px;
+        box-shadow: 0 1px 2px rgba(18, 40, 36, 0.04), 0 24px 48px -28px rgba(18, 40, 36, 0.28);
+        position: relative;
+    }
+    /* A thin gold-to-sage line along the top edge marks the card as the way in. */
+    .auth-card .ava-card::before, .auth-card-wide .ava-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 28px auto 28px;
+        height: 3px;
+        border-radius: 0 0 4px 4px;
+        background: linear-gradient(90deg, var(--ava-gold), var(--ava-secondary));
+        opacity: 0.85;
+    }
+}
+
+/* Inputs: roomier, with the leading icon in a quiet tile. */
+.auth-card .input-icon-field > .input-icon { color: var(--ava-secondary); }
+.auth-card .form-control { background: var(--ava-surface-2); border-color: color-mix(in srgb, var(--ava-border) 85%, transparent); }
+.auth-card .form-control:focus { background: var(--ava-surface); }
+
+/* Primary action: an arrow that leans in on hover. */
+.auth-card .btn-primary { font-weight: 600; letter-spacing: 0.01em; border-radius: 14px; }
+.auth-card .btn-primary .bi-arrow-right { transition: transform 0.2s var(--ease-out); }
+.auth-card .btn-primary:hover:not(:disabled) .bi-arrow-right { transform: translateX(4px); }
+[dir="rtl"] .auth-card .btn-primary:hover:not(:disabled) .bi-arrow-right { transform: scaleX(-1) translateX(4px); }
+
+/* Passkey: a secondary action with a gold fingerprint disc. */
+.auth-card .btn-outline-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 14px;
+    min-height: 48px;
+    font-weight: 600;
+    background: var(--ava-surface);
+}
+.auth-card .btn-outline-secondary .bi-fingerprint {
+    margin: 0 !important;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 1rem;
+    color: var(--ava-gold-text);
+    background: color-mix(in srgb, var(--ava-gold) 20%, transparent);
+}
+.auth-card .btn-outline-secondary:hover:not(:disabled) { border-color: var(--ava-secondary); background: var(--ava-surface-2); }
+
+/* The viewport-fit rules squeeze the card's padding; a card needs air above its heading. */
+@media (min-width: 992px) {
+    html .auth-card .ava-card > div, html .auth-card-wide .ava-card > div {
+        padding: clamp(22px, 4vh, 40px) clamp(22px, 3vw, 40px) !important;
+    }
+}
+
+/* The help address uses text-body, which reads as near-black on the dark card. */
+html[data-theme="dark"] .auth-card a.text-body { color: var(--ava-text) !important; }
