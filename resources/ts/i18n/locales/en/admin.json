@@ -49,6 +49,10 @@
     "byNameEmailMembership": "Search by name, email, or membership code",
     "users": "Search users...",
     "noUsersMatch": "No users match your search.",
+    "groups": "Search groups...",
+    "services": "Search services...",
+    "noGroupsMatch": "No groups match your search.",
+    "noServicesMatch": "No services match your search.",
     "noGroupsYet": "No groups exist yet.",
     "noGroupsCreateFirst": "No groups exist yet. Create one on the Groups page first.",
     "noServicesCreateFirst": "No services yet. Create one first."

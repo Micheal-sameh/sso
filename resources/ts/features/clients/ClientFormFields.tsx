@@ -250,6 +250,8 @@ interface AccessTargetPickerProps {
 export function AccessTargetPicker({ form, stages, users, groups, services }: AccessTargetPickerProps) {
     const { t } = useTranslation(['admin', 'common'])
     const [userSearch, setUserSearch] = useState('')
+    const [groupSearch, setGroupSearch] = useState('')
+    const [serviceSearch, setServiceSearch] = useState('')
 
     const search = userSearch.toLowerCase()
     const userItems = users
@@ -264,6 +266,23 @@ export function AccessTargetPicker({ form, stages, users, groups, services }: Ac
             ),
         }))
     const userSearchBox = { value: userSearch, onChange: setUserSearch, placeholder: t('search.users') }
+
+    const named = (list: { id: number; name: string; abbreviation: string | null; description: string | null }[], term: string) => {
+        const needle = term.trim().toLowerCase()
+        const matches = list.filter((item) => [item.name, item.abbreviation, item.description].some((field) => (field ?? '').toLowerCase().includes(needle)))
+
+        return matches.map((item) => ({
+            id: item.id,
+            label: (
+                <>
+                    {item.name}
+                    {item.abbreviation && <span className="role-chip ms-1">{item.abbreviation}</span>}
+                </>
+            ),
+        }))
+    }
+    // A short list reads fine as a grid; a long one needs a search box and its own scroll.
+    const SEARCH_FROM = 8
 
     const stagePicker: CheckboxPickerConfig = {
         field: 'stage_ids',
@@ -283,15 +302,17 @@ export function AccessTargetPicker({ form, stages, users, groups, services }: Ac
         field: 'group_ids',
         label: t('clients.modal.allowedGroups'),
         idPrefix: 'group',
-        items: groups.map((group) => ({ id: group.id, label: group.name })),
-        emptyMessage: t('search.noGroupsCreateFirst'),
+        items: named(groups, groupSearch),
+        search: groups.length > SEARCH_FROM ? { value: groupSearch, onChange: setGroupSearch, placeholder: t('search.groups') } : undefined,
+        emptyMessage: groups.length === 0 ? t('search.noGroupsCreateFirst') : t('search.noGroupsMatch'),
     }
     const servicePicker: CheckboxPickerConfig = {
         field: 'service_ids',
         label: t('clients.modal.allowedServices'),
         idPrefix: 'service',
-        items: services.map((service) => ({ id: service.id, label: service.name })),
-        emptyMessage: t('search.noServicesCreateFirst'),
+        items: named(services, serviceSearch),
+        search: services.length > SEARCH_FROM ? { value: serviceSearch, onChange: setServiceSearch, placeholder: t('search.services') } : undefined,
+        emptyMessage: services.length === 0 ? t('search.noServicesCreateFirst') : t('search.noServicesMatch'),
     }
 
     if (form.data.access_mode === 'all_except_users') {
