@@ -6,6 +6,7 @@ use App\DTOs\GroupDTO;
 use App\Models\Group;
 use App\Models\User;
 use App\Repositories\Eloquent\GroupRepository;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 class GroupService
@@ -21,6 +22,17 @@ class GroupService
     public function listAll(): Collection
     {
         return $this->groupRepository->all();
+    }
+
+    public function paginate(int $perPage, ?string $search): LengthAwarePaginator
+    {
+        return $this->groupRepository->paginate($perPage, $search);
+    }
+
+    /** @return array{groups: int, users: int} */
+    public function totals(): array
+    {
+        return $this->groupRepository->totals();
     }
 
     /**

@@ -6,16 +6,18 @@ import type { Service } from '@/types'
 
 interface ServiceListProps {
     services: Service[]
+    /** Shown when there is nothing to list; defaults to the "none yet" text. */
+    emptyMessage?: string
     onEdit: (service: Service) => void
     onDelete: (service: Service) => void
 }
 
 /** The services as cards with their servant and student counts; the whole card opens the member list. */
-export function ServiceTiles({ services, onEdit, onDelete }: ServiceListProps) {
+export function ServiceTiles({ services, emptyMessage, onEdit, onDelete }: ServiceListProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     if (services.length === 0) {
-        return <EmptyState icon="bi-journal-bookmark" message={t('services.empty')} />
+        return <EmptyState icon="bi-journal-bookmark" message={emptyMessage ?? t('services.empty')} />
     }
 
     return (

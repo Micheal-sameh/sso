@@ -3,7 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Group;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class GroupRepository
 {
@@ -13,6 +15,35 @@ class GroupRepository
     public function all(): Collection
     {
         return Group::withCount('users')->orderBy('name')->get();
+    }
+
+    /**
+     * One page of groups ordered by name with member counts, optionally
+     * filtered by a search term on name, abbreviation or description.
+     */
+    public function paginate(int $perPage, ?string $search = null): LengthAwarePaginator
+    {
+        $like = $search === null ? null : '%'.addcslashes($search, '%_\\').'%';
+
+        return Group::withCount('users')
+            ->when($search, fn ($query) => $query->where(
+                fn ($q) => $q->where('name', 'like', $like)
+                    ->orWhere('abbreviation', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+            ))
+            ->orderBy('name')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    /**
+     * Totals over every group (not just one page) for the summary strip.
+     *
+     * @return array{groups: int, users: int}
+     */
+    public function totals(): array
+    {
+        return ['groups' => Group::count(), 'users' => DB::table('user_group')->count()];
     }
 
     /**

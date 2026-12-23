@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Repositories\Eloquent\UserRepository;
 use App\Services\ServiceService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Response;
 
 class ServiceController extends BaseController
@@ -26,10 +27,16 @@ class ServiceController extends BaseController
         protected UserRepository $userRepository,
     ) {}
 
-    public function index(): Response
+    private const PER_PAGE = 24;
+
+    public function index(Request $request): Response
     {
+        $search = trim($request->string('search')->toString()) ?: null;
+
         return $this->inertia('Admin/Services/Index', [
-            'services' => $this->serviceService->listAll(),
+            'services' => $this->serviceService->paginate(self::PER_PAGE, $search),
+            'totals' => $this->serviceService->totals(),
+            'filters' => ['search' => $search ?? ''],
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Enums\ServiceRole;
 use App\Models\Service;
 use App\Models\User;
 use App\Repositories\Eloquent\ServiceRepository;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 class ServiceService
@@ -19,6 +20,17 @@ class ServiceService
     public function listAll(): Collection
     {
         return $this->serviceRepository->all();
+    }
+
+    public function paginate(int $perPage, ?string $search): LengthAwarePaginator
+    {
+        return $this->serviceRepository->paginate($perPage, $search);
+    }
+
+    /** @return array{services: int, servants: int, students: int} */
+    public function totals(): array
+    {
+        return $this->serviceRepository->totals();
     }
 
     public function create(ServiceDTO $dto): Service

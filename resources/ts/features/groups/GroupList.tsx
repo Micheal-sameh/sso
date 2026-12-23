@@ -6,16 +6,18 @@ import type { Group } from '@/types'
 
 interface GroupListProps {
     groups: Group[]
+    /** Shown when there is nothing to list; defaults to the "none yet" text. */
+    emptyMessage?: string
     onEdit: (group: Group) => void
     onDelete: (group: Group) => void
 }
 
 /** The groups as cards with their member count; the whole card opens the member list. */
-export function GroupTiles({ groups, onEdit, onDelete }: GroupListProps) {
+export function GroupTiles({ groups, emptyMessage, onEdit, onDelete }: GroupListProps) {
     const { t } = useTranslation(['admin', 'common'])
 
     if (groups.length === 0) {
-        return <EmptyState icon="bi-collection" message={t('groups.empty')} />
+        return <EmptyState icon="bi-collection" message={emptyMessage ?? t('groups.empty')} />
     }
 
     return (

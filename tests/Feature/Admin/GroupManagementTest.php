@@ -48,6 +48,42 @@ class GroupManagementTest extends MysqlFeatureTestCase
                 ->where('users', fn ($users) => collect($users)->firstWhere('id', $member->id)['is_member'] === true));
     }
 
+    public function test_the_list_is_paginated_24_at_a_time_with_totals_over_all_groups(): void
+    {
+        Group::factory()->count(30)->create();
+        Group::first()->users()->attach($this->makeUser());
+        $this->actingAsRole(UserRole::Admin);
+
+        $this->get(route('admin.groups.index'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Admin/Groups/Index')
+                ->where('groups.total', 30)
+                ->has('groups.data', 24)
+                ->where('totals', ['groups' => 30, 'users' => 1]));
+
+        $this->get(route('admin.groups.index', ['page' => 2]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('groups.data', 6));
+    }
+
+    public function test_the_list_can_be_searched_by_name_abbreviation_or_description(): void
+    {
+        Group::factory()->create(['name' => 'Volunteers', 'abbreviation' => 'VOL', 'description' => 'Helpers']);
+        Group::factory()->create(['name' => 'Choir', 'abbreviation' => 'CH', 'description' => 'Singers']);
+        $this->actingAsRole(UserRole::Admin);
+
+        foreach (['Volun', 'VOL', 'helper'] as $term) {
+            $this->get(route('admin.groups.index', ['search' => $term]))
+                ->assertInertia(fn (AssertableInertia $page) => $page
+                    ->where('groups.total', 1)
+                    ->where('groups.data.0.name', 'Volunteers')
+                    ->where('totals.groups', 2));
+        }
+
+        $this->get(route('admin.groups.index', ['search' => '_']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('groups.total', 0));
+    }
+
     public function test_abbreviation_is_saved_and_optional(): void
     {
         $this->actingAsRole(UserRole::Admin);

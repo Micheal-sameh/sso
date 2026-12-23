@@ -44,8 +44,8 @@ class ServiceManagementTest extends MysqlFeatureTestCase
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Admin/Services/Index')
-                ->where('services.0.servants_count', 1)
-                ->where('services.0.students_count', 1));
+                ->where('services.data.0.servants_count', 1)
+                ->where('services.data.0.students_count', 1));
 
         $this->get(route('admin.services.show', $service))
             ->assertOk()
@@ -97,6 +97,44 @@ class ServiceManagementTest extends MysqlFeatureTestCase
                     $student->id => 'student',
                     $none->id => null,
                 ]));
+    }
+
+    public function test_the_list_is_paginated_24_at_a_time_with_totals_over_all_services(): void
+    {
+        Service::factory()->count(30)->create();
+        Service::first()->users()->attach($this->makeUser(), ['role' => ServiceRole::Servant->value]);
+        $this->actingAsRole(UserRole::Admin);
+
+        $this->get(route('admin.services.index'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Admin/Services/Index')
+                ->where('services.total', 30)
+                ->where('services.per_page', 24)
+                ->has('services.data', 24)
+                ->where('totals', ['services' => 30, 'servants' => 1, 'students' => 0]));
+
+        $this->get(route('admin.services.index', ['page' => 2]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('services.data', 6));
+    }
+
+    public function test_the_list_can_be_searched_by_name_abbreviation_or_description(): void
+    {
+        Service::factory()->create(['name' => 'Kindergarten', 'abbreviation' => 'KG1', 'description' => 'Little ones']);
+        Service::factory()->create(['name' => 'Youth', 'abbreviation' => 'YTH', 'description' => 'Teens']);
+        $this->actingAsRole(UserRole::Admin);
+
+        foreach (['Kinder', 'KG1', 'little'] as $term) {
+            $this->get(route('admin.services.index', ['search' => $term]))
+                ->assertInertia(fn (AssertableInertia $page) => $page
+                    ->where('services.total', 1)
+                    ->where('services.data.0.name', 'Kindergarten')
+                    ->where('filters.search', $term)
+                    ->where('totals.services', 2));
+        }
+
+        $this->get(route('admin.services.index', ['search' => '%']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('services.total', 0));
     }
 
     public function test_abbreviation_is_saved_and_optional(): void

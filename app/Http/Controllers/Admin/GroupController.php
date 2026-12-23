@@ -11,6 +11,7 @@ use App\Repositories\Eloquent\UserRepository;
 use App\Services\GroupService;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Response;
 
 class GroupController extends BaseController
@@ -23,10 +24,16 @@ class GroupController extends BaseController
         protected UserService $userService,
     ) {}
 
-    public function index(): Response
+    private const PER_PAGE = 24;
+
+    public function index(Request $request): Response
     {
+        $search = trim($request->string('search')->toString()) ?: null;
+
         return $this->inertia('Admin/Groups/Index', [
-            'groups' => $this->groupService->listAll(),
+            'groups' => $this->groupService->paginate(self::PER_PAGE, $search),
+            'totals' => $this->groupService->totals(),
+            'filters' => ['search' => $search ?? ''],
         ]);
     }
 

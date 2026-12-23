@@ -166,6 +166,10 @@
     "title": "Groups",
     "addGroup": "Add Group",
     "description": "Users can belong to any number of groups. Groups can also be used to restrict which users are allowed to authenticate with a given OAuth client.",
+    "search": "Search groups",
+    "searchPlaceholder": "Search by name, abbreviation or description",
+    "noMatch": "No groups match your search.",
+    "showing": "Showing {{from}}–{{to}} of {{total}} groups",
     "manageUsers": "Manage Users",
     "empty": "No groups yet.",
     "modal": {
@@ -183,6 +187,10 @@
     "title": "Services",
     "addService": "Add Service",
     "description": "Each user can be a servant or a student in a service, and a different one in each: for example a servant in one service and a student in another.",
+    "search": "Search services",
+    "searchPlaceholder": "Search by name, abbreviation or description",
+    "noMatch": "No services match your search.",
+    "showing": "Showing {{from}}–{{to}} of {{total}} services",
     "manageUsers": "Manage Users",
     "empty": "No services yet.",
     "modal": {
