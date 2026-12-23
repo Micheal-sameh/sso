@@ -25,6 +25,7 @@ export function GroupTiles({ groups, onEdit, onDelete }: GroupListProps) {
                     key={group.id}
                     icon="bi-collection"
                     name={group.name}
+                    abbreviation={group.abbreviation}
                     description={group.description}
                     openLabel={t('groups.manageUsers')}
                     onOpen={() => router.visit(`/admin/groups/${group.id}`)}

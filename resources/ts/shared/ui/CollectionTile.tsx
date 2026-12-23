@@ -5,6 +5,8 @@ import { rowIgnore, rowLink, rowLinkHost } from '@/lib/rowLink'
 interface CollectionTileProps {
     icon: string
     name: string
+    /** Short form of the name, shown as a chip beside the counters. */
+    abbreviation?: string | null
     description: string | null
     /** Counters or chips shown in the footer, beside the open button. */
     facts: ReactNode
@@ -14,7 +16,7 @@ interface CollectionTileProps {
 }
 
 /** A named collection (group, service) as a card: icon, name, description, counters and the way in. The whole card opens it. */
-export default function CollectionTile({ icon, name, description, facts, openLabel, onOpen, menu }: CollectionTileProps) {
+export default function CollectionTile({ icon, name, abbreviation, description, facts, openLabel, onOpen, menu }: CollectionTileProps) {
 
     return (
         <article className="collection-tile cursor-pointer" {...rowLinkHost}>
@@ -29,7 +31,14 @@ export default function CollectionTile({ icon, name, description, facts, openLab
             </header>
 
             {description && <p className="collection-tile-desc">{description}</p>}
-            <div className="collection-tile-facts">{facts}</div>
+            <div className="collection-tile-facts">
+                {abbreviation && (
+                    <span className="role-chip fw-bold" dir="auto">
+                        {abbreviation}
+                    </span>
+                )}
+                {facts}
+            </div>
 
             <footer className="collection-tile-foot">
                 <button type="button" className="btn btn-sm btn-primary" onClick={onOpen} {...rowLink}>

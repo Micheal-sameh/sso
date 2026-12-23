@@ -25,6 +25,7 @@ export function ServiceTiles({ services, onEdit, onDelete }: ServiceListProps) {
                     key={service.id}
                     icon="bi-journal-bookmark"
                     name={service.name}
+                    abbreviation={service.abbreviation}
                     description={service.description}
                     openLabel={t('services.manageUsers')}
                     onOpen={() => router.visit(`/admin/services/${service.id}`)}
