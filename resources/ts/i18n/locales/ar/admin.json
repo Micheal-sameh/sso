@@ -173,6 +173,8 @@
       "createTitle": "إضافة مجموعة",
       "name": "الاسم",
       "namePlaceholder": "مثال: المتطوعون",
+      "abbreviation": "الاختصار",
+      "abbreviationPlaceholder": "مثال: متط",
       "description": "الوصف"
     },
     "confirmDelete": "هل تريد حذف مجموعة \"{{name}}\"؟"
@@ -188,6 +190,8 @@
       "createTitle": "إضافة خدمة",
       "name": "الاسم",
       "namePlaceholder": "مثال: مدارس الأحد",
+      "abbreviation": "الاختصار",
+      "abbreviationPlaceholder": "مثال: ع.أ",
       "description": "الوصف"
     },
     "confirmDelete": "هل تريد حذف خدمة \"{{name}}\"؟"

@@ -18,6 +18,7 @@ class ServiceRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('services', 'name')->ignore($service?->id)],
+            'abbreviation' => ['nullable', 'string', 'max:20'],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }

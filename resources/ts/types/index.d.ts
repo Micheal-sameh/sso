@@ -26,6 +26,7 @@ export interface GroupMemberOption extends GroupMember {
 export interface Group {
     id: number
     name: string
+    abbreviation: string | null
     description: string | null
     users_count?: number
     users?: GroupMember[]
@@ -215,6 +216,7 @@ export type ServiceRole = 'servant' | 'student'
 export interface Service {
     id: number
     name: string
+    abbreviation: string | null
     description: string | null
     servants_count?: number
     students_count?: number

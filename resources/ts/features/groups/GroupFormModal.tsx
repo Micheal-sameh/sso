@@ -6,6 +6,7 @@ import type { Group } from '@/types'
 
 export interface GroupForm {
     name: string
+    abbreviation: string
     description: string
 }
 
@@ -15,6 +16,16 @@ export default function GroupFormModal({ crud }: { crud: CrudModal<Group, GroupF
 
     return (
         <NamedRecordFormModal section="groups" createLabel={t('groups.addGroup')} crud={crud}>
+            <FormField label={t('groups.modal.abbreviation')} htmlFor="abbreviation" error={form.errors.abbreviation}>
+                <input
+                    id="abbreviation"
+                    className="form-control"
+                    maxLength={20}
+                    placeholder={t('groups.modal.abbreviationPlaceholder')}
+                    value={form.data.abbreviation}
+                    onChange={(e) => form.setData('abbreviation', e.target.value)}
+                />
+            </FormField>
             <FormField label={t('groups.modal.description')} htmlFor="description" error={form.errors.description}>
                 <textarea
                     id="description"

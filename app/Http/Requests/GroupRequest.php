@@ -18,6 +18,7 @@ class GroupRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('groups', 'name')->ignore($group?->id)],
+            'abbreviation' => ['nullable', 'string', 'max:20'],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }

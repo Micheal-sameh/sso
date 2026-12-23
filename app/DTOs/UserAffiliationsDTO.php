@@ -9,7 +9,7 @@ readonly class UserAffiliationsDTO
 {
     public function __construct(
         public StageDTO $stage,
-        /** @var array<int, array{id: int, name: string}> */
+        /** @var array<int, array{id: int, name: string, abbreviation: ?string}> */
         public array $groups,
         /** @var array{id: int, role: ?string, father: ?array{id: int, name: string}, mother: ?array{id: int, name: string}, children: array<int, array{id: int, name: string}>}|null */
         public ?array $family,
@@ -19,7 +19,7 @@ readonly class UserAffiliationsDTO
     {
         return new self(
             stage: StageDTO::fromModel($user->stage),
-            groups: $user->groups->map(fn ($group) => ['id' => $group->id, 'name' => $group->name])->all(),
+            groups: $user->groups->map(fn ($group) => ['id' => $group->id, 'name' => $group->name, 'abbreviation' => $group->abbreviation])->all(),
             family: $user->family === null ? null : [
                 'id' => $user->family->id,
                 'role' => $user->family_role?->value,

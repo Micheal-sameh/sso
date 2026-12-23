@@ -10,14 +10,14 @@ interface IndexProps {
     groups: Group[]
 }
 
-const emptyForm: GroupForm = { name: '', description: '' }
+const emptyForm: GroupForm = { name: '', abbreviation: '', description: '' }
 
 export default function Index({ groups }: IndexProps) {
     const { t } = useTranslation(['admin', 'common'])
     const crud = useCrudModal<Group, GroupForm>({
         url: '/admin/groups',
         initialData: emptyForm,
-        toFormData: (group) => ({ name: group.name, description: group.description ?? '' }),
+        toFormData: (group) => ({ name: group.name, abbreviation: group.abbreviation ?? '', description: group.description ?? '' }),
         confirmDeleteKey: 'groups.confirmDelete',
     })
 

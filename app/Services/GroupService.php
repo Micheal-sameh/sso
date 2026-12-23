@@ -30,6 +30,7 @@ class GroupService
     {
         return $this->groupRepository->create([
             'name' => $dto->name,
+            'abbreviation' => $dto->abbreviation,
             'description' => $dto->description,
         ]);
     }
@@ -41,6 +42,7 @@ class GroupService
     {
         return $this->groupRepository->update($group, [
             'name' => $dto->name,
+            'abbreviation' => $dto->abbreviation,
             'description' => $dto->description,
         ]);
     }

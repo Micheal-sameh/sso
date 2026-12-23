@@ -42,7 +42,7 @@ class ClientClaimsService
     /**
      * The services the user is in, with their role in each.
      *
-     * @return array<int, array{id: int, name: string, role: string}>
+     * @return array<int, array{id: int, name: string, abbreviation: ?string, role: string}>
      */
     private function services(User $user): array
     {
@@ -54,6 +54,7 @@ class ClientClaimsService
             ->map(fn ($service) => [
                 'id' => $service->id,
                 'name' => $service->name,
+                'abbreviation' => $service->abbreviation,
                 'role' => $service->pivot->role,
             ])
             ->all();

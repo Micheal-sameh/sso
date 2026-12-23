@@ -99,6 +99,18 @@ class ServiceManagementTest extends MysqlFeatureTestCase
                 ]));
     }
 
+    public function test_abbreviation_is_saved_and_optional(): void
+    {
+        $this->actingAsRole(UserRole::Admin);
+
+        $this->post(route('admin.services.store'), ['name' => 'Sunday School', 'abbreviation' => 'SS'])->assertRedirect(route('admin.services.index'));
+        $this->post(route('admin.services.store'), ['name' => 'Choir'])->assertRedirect(route('admin.services.index'));
+        $this->post(route('admin.services.store'), ['name' => 'Long', 'abbreviation' => str_repeat('x', 21)])->assertSessionHasErrors('abbreviation');
+
+        $this->assertDatabaseHas('services', ['name' => 'Sunday School', 'abbreviation' => 'SS']);
+        $this->assertDatabaseHas('services', ['name' => 'Choir', 'abbreviation' => null]);
+    }
+
     public function test_admin_can_create_a_service(): void
     {
         $this->actingAsRole(UserRole::Admin);

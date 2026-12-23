@@ -10,14 +10,14 @@ interface IndexProps {
     services: Service[]
 }
 
-const emptyForm: ServiceForm = { name: '', description: '' }
+const emptyForm: ServiceForm = { name: '', abbreviation: '', description: '' }
 
 export default function Index({ services }: IndexProps) {
     const { t } = useTranslation(['admin', 'common'])
     const crud = useCrudModal<Service, ServiceForm>({
         url: '/admin/services',
         initialData: emptyForm,
-        toFormData: (service) => ({ name: service.name, description: service.description ?? '' }),
+        toFormData: (service) => ({ name: service.name, abbreviation: service.abbreviation ?? '', description: service.description ?? '' }),
         confirmDeleteKey: 'services.confirmDelete',
     })
 

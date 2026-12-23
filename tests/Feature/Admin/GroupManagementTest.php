@@ -48,6 +48,18 @@ class GroupManagementTest extends MysqlFeatureTestCase
                 ->where('users', fn ($users) => collect($users)->firstWhere('id', $member->id)['is_member'] === true));
     }
 
+    public function test_abbreviation_is_saved_and_optional(): void
+    {
+        $this->actingAsRole(UserRole::Admin);
+
+        $this->post(route('admin.groups.store'), ['name' => 'Choir', 'abbreviation' => 'CH'])->assertRedirect(route('admin.groups.index'));
+        $this->post(route('admin.groups.store'), ['name' => 'Ushers'])->assertRedirect(route('admin.groups.index'));
+        $this->post(route('admin.groups.store'), ['name' => 'Long', 'abbreviation' => str_repeat('x', 21)])->assertSessionHasErrors('abbreviation');
+
+        $this->assertDatabaseHas('groups', ['name' => 'Choir', 'abbreviation' => 'CH']);
+        $this->assertDatabaseHas('groups', ['name' => 'Ushers', 'abbreviation' => null]);
+    }
+
     public function test_admin_can_create_a_group(): void
     {
         $this->actingAsRole(UserRole::Admin);

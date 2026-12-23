@@ -60,8 +60,8 @@ class ClientSharedClaimsTest extends MysqlFeatureTestCase
     private function userWithAffiliations(): User
     {
         $user = $this->makeUser();
-        $user->groups()->attach(Group::factory()->create());
-        $user->services()->attach(Service::factory()->create(['name' => 'Choir']), ['role' => 'servant']);
+        $user->groups()->attach(Group::factory()->create(['abbreviation' => 'VOL']));
+        $user->services()->attach(Service::factory()->create(['name' => 'Choir', 'abbreviation' => 'CH']), ['role' => 'servant']);
 
         return $user;
     }
@@ -88,10 +88,11 @@ class ClientSharedClaimsTest extends MysqlFeatureTestCase
 
         $only = $this->claimsFor($servicesOnly, $user);
         $this->assertArrayNotHasKey('groups', $only);
-        $this->assertSame([['id' => $only['services'][0]['id'], 'name' => 'Choir', 'role' => 'servant']], $only['services']);
+        $this->assertSame([['id' => $only['services'][0]['id'], 'name' => 'Choir', 'abbreviation' => 'CH', 'role' => 'servant']], $only['services']);
 
         $all = $this->claimsFor($both, $user);
         $this->assertCount(1, $all['groups']);
+        $this->assertSame('VOL', $all['groups'][0]['abbreviation']);
         $this->assertCount(1, $all['services']);
     }
 

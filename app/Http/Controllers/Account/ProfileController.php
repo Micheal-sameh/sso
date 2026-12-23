@@ -29,7 +29,7 @@ class ProfileController extends BaseController
 
         // The services the user is in and their role (servant or student) in each.
         $services = $user->services()->orderBy('services.name')->get()
-            ->map(fn ($service) => ['id' => $service->id, 'name' => $service->name, 'role' => $service->pivot->role])
+            ->map(fn ($service) => ['id' => $service->id, 'name' => $service->name, 'abbreviation' => $service->abbreviation, 'role' => $service->pivot->role])
             ->values();
 
         return $this->inertia('Account/Show', [

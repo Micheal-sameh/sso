@@ -173,6 +173,8 @@
       "createTitle": "Add Group",
       "name": "Name",
       "namePlaceholder": "e.g. Volunteers",
+      "abbreviation": "Abbreviation",
+      "abbreviationPlaceholder": "e.g. VOL",
       "description": "Description"
     },
     "confirmDelete": "Delete the \"{{name}}\" group?"
@@ -188,6 +190,8 @@
       "createTitle": "Add Service",
       "name": "Name",
       "namePlaceholder": "e.g. Sunday School",
+      "abbreviation": "Abbreviation",
+      "abbreviationPlaceholder": "e.g. SS",
       "description": "Description"
     },
     "confirmDelete": "Delete the \"{{name}}\" service?"

@@ -8,6 +8,7 @@ readonly class ServiceDTO
 {
     public function __construct(
         public string $name,
+        public ?string $abbreviation,
         public ?string $description,
     ) {}
 
@@ -15,6 +16,7 @@ readonly class ServiceDTO
     {
         return new self(
             name: $request->string('name')->toString(),
+            abbreviation: $request->string('abbreviation')->trim()->toString() ?: null,
             description: $request->string('description')->toString() ?: null,
         );
     }

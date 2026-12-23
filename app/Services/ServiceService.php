@@ -25,6 +25,7 @@ class ServiceService
     {
         return $this->serviceRepository->create([
             'name' => $dto->name,
+            'abbreviation' => $dto->abbreviation,
             'description' => $dto->description,
         ]);
     }
@@ -33,6 +34,7 @@ class ServiceService
     {
         return $this->serviceRepository->update($service, [
             'name' => $dto->name,
+            'abbreviation' => $dto->abbreviation,
             'description' => $dto->description,
         ]);
     }
