@@ -34,14 +34,14 @@ describe('Pagination', () => {
     it('decodes Laravel entity labels to plain text', () => {
         render(<Pagination pagination={paginator(2, 3)} />)
 
-        expect(within(desktop()).getByRole('button', { name: '« Previous' })).toBeInTheDocument()
-        expect(within(desktop()).getByRole('button', { name: 'Next »' })).toBeInTheDocument()
+        expect(within(desktop()).getByRole('button', { name: 'Previous' })).toBeInTheDocument()
+        expect(within(desktop()).getByRole('button', { name: 'Next' })).toBeInTheDocument()
     })
 
     it('disables Previous on the first page', () => {
         render(<Pagination pagination={paginator(1, 3)} />)
 
-        expect(within(desktop()).getByRole('button', { name: '« Previous' })).toBeDisabled()
+        expect(within(desktop()).getByRole('button', { name: 'Previous' })).toBeDisabled()
     })
 
     it('visits the page URL, keeping the other query params', async () => {

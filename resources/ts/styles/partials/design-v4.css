@@ -1332,3 +1332,27 @@ html[data-theme="dark"] .auth-card a.text-body { color: var(--ava-text) !importa
 [dir="rtl"] :is(.eyebrow, .stat-strip-item dt, .stat-tile-label, .client-tile-facts dt, .connected-label, .family-tile-role,
     .tpl-insert-label, .user-menu .dropdown-header, .table thead th) { font-size: 0.8125rem; }
 [dir="rtl"] .sidebar-group-label { font-size: 0.8125rem; }
+
+/* Pagination: rounded, separated buttons in the theme colours (Bootstrap's default is joined and blue). */
+html .pagination { gap: 6px; justify-content: center; }
+html .pagination .page-item .page-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.5rem; height: 2.5rem; padding: 0 0.75rem; margin: 0;
+    border: 1px solid var(--ava-border); border-radius: 10px;
+    background: var(--ava-surface); color: var(--ava-text);
+    font-size: 0.875rem; font-weight: 500; line-height: 1;
+    box-shadow: none; transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+html .pagination .page-item .page-link:hover {
+    background: var(--ava-tertiary); border-color: var(--ava-secondary); color: var(--ava-secondary-dark);
+}
+html .pagination .page-item .page-link:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ava-ring); }
+html .pagination .page-item.active .page-link {
+    background: var(--ava-secondary); border-color: var(--ava-secondary-dark); color: #fff;
+}
+html[data-theme="dark"] .pagination .page-item.active .page-link { color: #0f1715; }
+html .pagination .page-item.disabled .page-link {
+    background: transparent; border-color: var(--ava-border); color: var(--ava-muted); opacity: 0.55;
+}
+.pagination .page-arrow { font-size: 0.75rem; }
+[dir="rtl"] .pagination .page-arrow { transform: scaleX(-1); }

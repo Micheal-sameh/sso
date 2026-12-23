@@ -29,6 +29,25 @@ function labelText(label: string): string {
     return new DOMParser().parseFromString(label, 'text/html').body.textContent ?? ''
 }
 
+/** Previous/next button content: a chevron, plus the word from sm up (the button keeps its name through aria-label). */
+function ArrowLabel({ direction }: { direction: 'previous' | 'next' }) {
+    const { t } = useTranslation('common')
+    const text = t(`pagination.${direction}`)
+    const icon = <i className={`bi bi-chevron-${direction === 'previous' ? 'left' : 'right'} page-arrow`} aria-hidden="true" />
+
+    return direction === 'previous' ? (
+        <>
+            {icon}
+            <span className="d-none d-sm-inline ms-1">{text}</span>
+        </>
+    ) : (
+        <>
+            <span className="d-none d-sm-inline me-1">{text}</span>
+            {icon}
+        </>
+    )
+}
+
 function visit(url: string | null) {
     if (!url) {
         return
@@ -53,18 +72,24 @@ function DesktopPagination({ links }: { links: PaginatedData<unknown>['links'] }
     return (
         <nav aria-label={t('pagination.ariaLabel')} className="pagination-scroll d-none d-lg-block">
             <ul className="pagination flex-nowrap mb-0">
-                {keyed.map(({ key, link }) => (
-                    <li key={key} className={`page-item ${link.active ? 'active' : ''} ${!link.url ? 'disabled' : ''}`}>
-                        <button
-                            type="button"
-                            className="page-link"
-                            disabled={!link.url}
-                            onClick={() => visit(link.url)}
-                        >
-                            {labelText(link.label)}
-                        </button>
-                    </li>
-                ))}
+                {keyed.map(({ key, link }, i) => {
+                    const arrow = i === 0 ? 'previous' : i === keyed.length - 1 ? 'next' : null
+
+                    return (
+                        <li key={key} className={`page-item ${link.active ? 'active' : ''} ${!link.url ? 'disabled' : ''}`}>
+                            <button
+                                type="button"
+                                className="page-link"
+                                disabled={!link.url}
+                                aria-label={arrow ? t(`pagination.${arrow}`) : undefined}
+                                aria-current={link.active ? 'page' : undefined}
+                                onClick={() => visit(link.url)}
+                            >
+                                {arrow ? <ArrowLabel direction={arrow} /> : labelText(link.label)}
+                            </button>
+                        </li>
+                    )
+                })}
             </ul>
         </nav>
     )
@@ -110,9 +135,10 @@ function MobilePagination({
                         type="button"
                         className="page-link"
                         disabled={!previous.url}
+                        aria-label={t('pagination.previous')}
                         onClick={() => visit(previous.url)}
                     >
-                        {labelText(previous.label)}
+                        <ArrowLabel direction="previous" />
                     </button>
                 </li>
                 {pages.map((page) =>
@@ -122,7 +148,7 @@ function MobilePagination({
                         </li>
                     ) : (
                         <li key={page} className={`page-item ${page === currentPage ? 'active' : ''}`}>
-                            <button type="button" className="page-link" onClick={() => visit(urlForPage(links, page))}>
+                            <button type="button" className="page-link" aria-current={page === currentPage ? 'page' : undefined} onClick={() => visit(urlForPage(links, page))}>
                                 {page}
                             </button>
                         </li>
@@ -133,9 +159,10 @@ function MobilePagination({
                         type="button"
                         className="page-link"
                         disabled={!next.url}
+                        aria-label={t('pagination.next')}
                         onClick={() => visit(next.url)}
                     >
-                        {labelText(next.label)}
+                        <ArrowLabel direction="next" />
                     </button>
                 </li>
             </ul>

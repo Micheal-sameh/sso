@@ -93,7 +93,9 @@
     "mayNotDisplayCorrectly": "قد لا يظهر هذا الموقع بشكل صحيح هنا."
   },
   "pagination": {
-    "ariaLabel": "التنقل بين الصفحات"
+    "ariaLabel": "التنقل بين الصفحات",
+    "previous": "السابق",
+    "next": "التالي"
   },
   "roleChip": {
     "superadmin": "مدير عام",

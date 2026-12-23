@@ -89,7 +89,9 @@
     "mayNotDisplayCorrectly": "This site may not display correctly here."
   },
   "pagination": {
-    "ariaLabel": "Pagination"
+    "ariaLabel": "Pagination",
+    "previous": "Previous",
+    "next": "Next"
   },
   "roleChip": {
     "superadmin": "Super Admin",
